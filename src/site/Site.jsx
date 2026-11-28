@@ -10,6 +10,7 @@ import About from './pages/About'
 import { useScrollReveal } from './motion/useScrollReveal'
 
 const ButterflyLab = lazy(() => import('../lab/ButterflyLab'))
+const ElephantApp = lazy(() => import('../elephant/ElephantApp'))
 
 /** Figma's multiplayer-style arrow: pink fill, white outline, soft shadow. Tip at (4, 3). */
 function arrowCursor(fill) {
@@ -36,6 +37,14 @@ export default function Site() {
     return (
       <Suspense fallback={null}>
         <ButterflyLab />
+      </Suspense>
+    )
+  }
+
+  if (route === '/garden/elephant') {
+    return (
+      <Suspense fallback={null}>
+        <ElephantApp />
       </Suspense>
     )
   }

@@ -1,0 +1,2174 @@
+/* Elephant app — tokens and components from the "Final Mockup v2" Figma page.
+   Everything is scoped under .el-page so it can't leak into the portfolio. */
+
+.el-page {
+  /* surfaces */
+  --surface-page: #faf8f7;
+  --surface-default: #ffffff;
+  --surface-muted: #dbc7bc;
+  --surface-subtle: #f7ece6;
+  --surface-action: #6c7b58;
+  --surface-action-subtle: #e2e5de;
+  --surface-scrim: rgba(66, 55, 48, 0.45);
+  /* text */
+  --text-primary: #423730;
+  --text-secondary: #75645b;
+  --text-disabled: #c1ada2;
+  --text-accent: #852727;
+  --text-action: #6c7b58;
+  --text-on-action: #faf8f7;
+  /* borders + icons */
+  --border-default: #a79489;
+  --border-subtle: #dbc7bc;
+  --border-action: #6c7b58;
+  --icon-default: #5b4d45;
+  --icon-subtle: #a79489;
+  --maroon: #852727;
+  /* space */
+  --space-xs: 4px;
+  --space-tight: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-section: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-screen-top: 56px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --font-head: 'Space Grotesk', 'Figtree', system-ui, sans-serif;
+  --font-text: 'Roboto', system-ui, -apple-system, sans-serif;
+
+  min-height: 100svh;
+  background: var(--bg, #efe7e2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 56px 16px 24px;
+  position: relative;
+}
+
+.el-backlink {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font: 500 15px/1 var(--font-body, system-ui);
+  color: var(--ink, #292329);
+  text-decoration: none;
+  padding: 8px 4px;
+}
+.el-backlink:hover {
+  text-decoration: underline;
+}
+.el-pagenote {
+  font: 400 13px/1.4 var(--font-body, system-ui);
+  color: var(--ink-soft, #5f5159);
+  margin: 0;
+}
+
+.el-phone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 390px;
+  height: min(844px, calc(100svh - 112px));
+  min-height: 600px;
+  border-radius: 44px;
+  background: var(--surface-page);
+  box-shadow:
+    0 0 0 10px #2b2420,
+    0 30px 80px rgba(41, 35, 41, 0.35);
+  color: var(--text-primary);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.el-phone) *,
+:where(.el-phone) *::before,
+:where(.el-phone) *::after {
+  box-sizing: border-box;
+}
+:where(.el-phone) :is(p, h1, h2, h3) {
+  margin: 0;
+}
+:where(.el-phone) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+:where(.el-phone) button:disabled {
+  cursor: default;
+}
+:where(.el-phone) :is(input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(.el-phone) :focus-visible {
+  outline: 2px solid var(--border-action);
+  outline-offset: 2px;
+}
+:where(.el-phone) svg {
+  display: block;
+  overflow: visible;
+}
+
+/* phones: the app is the page */
+@media (max-width: 600px), (max-height: 640px) {
+  .el-page {
+    padding: 0;
+    display: block;
+  }
+  .el-backlink,
+  .el-pagenote {
+    display: none;
+  }
+  .el-phone {
+    width: 100%;
+    height: 100svh;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ── routes + screens ─────────────────────────────────────────────────────── */
+.el-route {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: el-in 0.22s ease-out;
+}
+@keyframes el-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.el-screen {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.el-screen::-webkit-scrollbar {
+  display: none;
+}
+.el-pad {
+  padding: var(--space-screen-top) var(--space-xl) var(--space-2xl);
+}
+.el-withnav {
+  padding-bottom: 160px;
+}
+.el-between {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+}
+.el-stack4,
+.el-stack8,
+.el-stack12,
+.el-stack16,
+.el-stack24,
+.el-stack32 {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.el-stack4 {
+  gap: 4px;
+}
+.el-stack8 {
+  gap: 8px;
+}
+.el-stack12 {
+  gap: 12px;
+}
+.el-stack16 {
+  gap: 16px;
+}
+.el-stack24 {
+  gap: 24px;
+}
+.el-stack32 {
+  gap: 32px;
+}
+.el-w100 {
+  width: 100%;
+}
+.el-grow {
+  flex: 1 1 0;
+}
+.el-minw0 {
+  min-width: 0;
+}
+.el-block {
+  display: block;
+}
+.el-mt8 {
+  margin-top: 8px;
+}
+.el-mt24 {
+  margin-top: 24px;
+}
+.el-mlauto {
+  margin-left: auto;
+}
+.el-center {
+  text-align: center;
+}
+.el-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.el-clamp2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.el-pre {
+  white-space: pre-wrap;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────────── */
+.el-display {
+  font: 700 36px/40px var(--font-head);
+}
+.el-display--sm {
+  font-size: 28px;
+  line-height: 32px;
+}
+.el-title {
+  font: 700 32px/32px var(--font-head);
+}
+.el-h1 {
+  font: 700 24px/32px var(--font-head);
+  letter-spacing: -0.15px;
+}
+.el-h2 {
+  font: 700 20px/24px var(--font-head);
+  letter-spacing: -0.15px;
+}
+.el-h3 {
+  font: 700 16px/20px var(--font-head);
+  letter-spacing: -0.15px;
+}
+.el-body {
+  font: 400 16px/24px var(--font-text);
+  letter-spacing: -0.15px;
+}
+.el-body2 {
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+}
+.el-caption {
+  font: 400 12px/16px var(--font-text);
+  letter-spacing: -0.15px;
+}
+.el-bodybold {
+  font: 700 16px/20px var(--font-text);
+}
+.el-label {
+  font: 700 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+}
+.el-strong {
+  font-weight: 500;
+}
+.el-secondary {
+  color: var(--text-secondary);
+}
+.el-disabled {
+  color: var(--text-disabled);
+}
+.el-accent {
+  color: var(--text-accent);
+}
+.el-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.el-textbtn {
+  font: 700 14px/20px var(--font-text);
+  color: var(--text-action);
+  align-self: flex-start;
+}
+
+/* ── icons ────────────────────────────────────────────────────────────────── */
+.el-icon12 {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.el-icon14 {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--text-action);
+}
+.el-icon16 {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.el-icon20 {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.el-icon22 {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.el-icon24 {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.el-icon28 {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.el-icon32 {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.el-icon-default {
+  color: var(--icon-default);
+}
+.el-subtle {
+  color: var(--icon-subtle);
+}
+
+/* ── buttons ──────────────────────────────────────────────────────────────── */
+.el-phone .el-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: 9999px;
+  font: 700 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  text-align: center;
+  transition:
+    transform 0.12s,
+    opacity 0.12s;
+}
+.el-phone .el-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.el-phone .el-btn:disabled {
+  opacity: 0.45;
+}
+.el-phone .el-btn--primary {
+  background: var(--surface-action);
+  color: var(--text-on-action);
+}
+.el-phone .el-btn--secondary {
+  background: var(--surface-page);
+  border: 2px solid var(--border-action);
+  color: var(--text-action);
+  padding: 10px 16px;
+}
+.el-phone .el-btn--danger {
+  background: var(--maroon);
+  color: var(--text-on-action);
+}
+.el-phone .el-btn--white {
+  background: var(--surface-default);
+  color: var(--text-primary);
+}
+.el-phone .el-iconbtn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  color: var(--icon-default);
+  display: grid;
+  place-items: center;
+}
+.el-phone .el-iconbtn--outline {
+  width: 40px;
+  height: 40px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-default);
+}
+.el-phone .el-smallpill {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: var(--surface-default);
+  color: var(--text-action);
+  font: 700 12px/16px var(--font-text);
+}
+.el-phone .el-smallpill--muted {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+.el-phone .el-smallpill:disabled {
+  opacity: 0.5;
+}
+.el-phone .el-pillbtn {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-default);
+  font: 700 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  color: var(--text-primary);
+}
+.el-phone .el-pillbtn.is-on {
+  border-color: var(--border-action);
+  background: var(--surface-action-subtle);
+}
+
+/* ── header ───────────────────────────────────────────────────────────────── */
+.el-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.el-header-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.el-homehead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.el-greeting {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.el-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: var(--text-on-action);
+  font-family: var(--font-head);
+  font-weight: 700;
+}
+.el-phone .el-avatarbtn {
+  border-radius: 50%;
+}
+
+/* ── nav bar ──────────────────────────────────────────────────────────────── */
+.el-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 104px;
+  z-index: 20;
+  background: var(--surface-default);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 60px;
+  padding-top: 17px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.el-phone .el-tab {
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--icon-subtle);
+  font: 500 12px/16px var(--font-text);
+  letter-spacing: -0.15px;
+}
+.el-tab span {
+  color: var(--text-secondary);
+}
+.el-phone .el-tab.is-active {
+  color: var(--text-action);
+}
+.el-tab.is-active span {
+  color: var(--text-action);
+}
+.el-tab-home {
+  width: 32px;
+  height: 35px;
+}
+.el-phone .el-add {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-action);
+  color: var(--text-on-action);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 3.85px rgba(0, 0, 0, 0.25));
+  transition: transform 0.15s;
+}
+.el-phone .el-add:active {
+  transform: scale(0.94);
+}
+
+/* ── cards ────────────────────────────────────────────────────────────────── */
+.el-animal {
+  position: absolute;
+  pointer-events: none;
+}
+.el-bigcard {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: var(--space-section);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 216px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x pan-y;
+}
+.el-bigcard-art.el-animal--elephant {
+  right: -42px;
+  top: 78px;
+  width: 220px;
+  height: 135.68px;
+}
+.el-bigcard-art.el-animal--bear {
+  right: -42px;
+  top: 16px;
+  width: 200.6px;
+  height: 198px;
+}
+.el-bigcard-art.el-animal--gorilla {
+  right: -42px;
+  top: 8px;
+  width: 189px;
+  height: 205.9px;
+}
+.el-bigcard-info,
+.el-bigcard-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.el-bigcard-info {
+  gap: 4px;
+}
+.el-bigcard-action {
+  gap: 12px;
+  align-items: flex-start;
+}
+.el-bigcard-action .el-bodybold {
+  width: 140px;
+}
+.el-takebite {
+  background: var(--surface-default);
+  border-radius: 9999px;
+  padding: 12px 20px;
+  font: 700 14px/20px var(--font-text);
+  color: var(--text-action);
+}
+.el-due {
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  color: var(--text-primary);
+}
+.el-due.is-soon {
+  color: var(--text-accent);
+}
+
+.el-pinrow {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-right: -24px;
+  padding-right: 24px;
+  scrollbar-width: none;
+}
+.el-pinrow::-webkit-scrollbar {
+  display: none;
+}
+.el-pinrow > .el-bigcard {
+  flex: 0 0 calc(100% - 24px);
+  scroll-snap-align: start;
+}
+.el-pinrow > .el-bigcard:only-child {
+  flex-basis: 100%;
+}
+.el-pinrow:has(> .el-bigcard:only-child) {
+  margin-right: 0;
+  padding-right: 0;
+}
+.el-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.el-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--icon-subtle);
+  transition: all 0.2s;
+}
+.el-dots span.is-on {
+  width: 8px;
+  height: 8px;
+  background: var(--icon-default);
+}
+
+.el-deck {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+.el-deckcard {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--surface-page);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 12px rgba(66, 54, 48, 0.08);
+  padding: var(--space-section);
+  margin-bottom: -36px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s;
+}
+.el-deckcard:last-child {
+  margin-bottom: 0;
+}
+.el-deckcard + .el-deckcard {
+  padding-top: 56px;
+}
+.el-deckcard-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 72px;
+}
+.el-deckcard-art {
+  right: -22px;
+  top: 15px;
+  height: 48px;
+  width: 77.8px;
+}
+.el-deckcard-art.el-animal--bear,
+.el-deckcard-art.el-animal--gorilla {
+  width: 50px;
+  right: 6px;
+  top: 8px;
+  height: 52px;
+}
+.el-deckcard + .el-deckcard .el-deckcard-art {
+  top: 51px;
+}
+.el-deckcard + .el-deckcard .el-deckcard-art.el-animal--bear,
+.el-deckcard + .el-deckcard .el-deckcard-art.el-animal--gorilla {
+  top: 44px;
+}
+
+/* ── sheets, scrim, modal, toast ──────────────────────────────────────────── */
+.el-sheet-layer,
+.el-modal-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+}
+.el-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-scrim);
+  animation: el-fade 0.22s ease-out both;
+}
+.el-sheet-layer.is-closing .el-scrim {
+  animation: el-fade 0.2s ease-in reverse both;
+}
+@keyframes el-fade {
+  from {
+    opacity: 0;
+  }
+}
+.el-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 90%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--surface-page);
+  border-radius: 24px 24px 0 0;
+  padding: 0 24px calc(36px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition: transform 0.2s;
+  animation: el-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.el-sheet-layer.is-closing .el-sheet {
+  animation: el-down 0.2s ease-in both;
+}
+@keyframes el-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes el-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+.el-grabber-hit {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 0;
+  cursor: grab;
+  touch-action: none;
+  position: sticky;
+  top: 0;
+  background: var(--surface-page);
+  z-index: 2;
+}
+.el-grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--border-default);
+}
+
+.el-modal-layer {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.el-modal {
+  position: relative;
+  background: var(--surface-page);
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: el-pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+.el-modal .el-btn {
+  margin-top: 8px;
+}
+@keyframes el-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.el-toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 120px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #423730;
+  color: var(--text-on-action);
+  font: 400 14px/20px var(--font-text);
+  box-shadow: 0 8px 24px rgba(66, 55, 48, 0.25);
+  animation: el-pop 0.22s ease-out both;
+}
+.el-toast span {
+  flex: 1;
+  min-width: 0;
+}
+.el-phone .el-toast-undo {
+  font-weight: 700;
+  color: var(--text-on-action);
+}
+
+/* ── press and hold ───────────────────────────────────────────────────────── */
+.el-hold {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+}
+.el-cutout {
+  position: absolute;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 3px var(--surface-page),
+    0 0 0 2000px var(--surface-scrim);
+  pointer-events: none;
+  animation: el-fade 0.18s ease-out both;
+}
+.el-cutout.is-steady {
+  animation: none; /* during the tour the screen is already dark: no flash */
+}
+.el-hold-actions {
+  position: absolute;
+  display: flex;
+  gap: 12px;
+  animation: el-pop 0.2s ease-out both;
+}
+.el-hold-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.el-phone .el-roundbtn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-default);
+  color: var(--icon-default);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.el-phone .el-roundbtn--danger {
+  background: var(--maroon);
+  color: var(--text-on-action);
+}
+.el-pill-label {
+  background: var(--surface-page);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font: 700 12px/16px var(--font-text);
+}
+
+/* ── eating sheet ─────────────────────────────────────────────────────────── */
+.el-sheetcard {
+  position: relative;
+  width: 100%;
+  min-height: 186px;
+  border-radius: var(--radius-lg);
+  padding: 20px 20px 32px;
+  overflow: visible;
+}
+.el-sheetcard-art {
+  right: -8px;
+  bottom: 6px;
+  width: 172.5px;
+  height: 106.4px;
+}
+.el-sheetcard-art.el-animal--bear,
+.el-sheetcard-art.el-animal--gorilla {
+  width: 130px;
+  height: 140px;
+  right: 8px;
+  bottom: 0;
+}
+.el-sheetcard {
+  overflow: hidden;
+}
+.el-sheetcard-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.el-sheetcard-top .el-title {
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+.el-phone .el-more {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--icon-default);
+}
+.el-menu {
+  position: absolute;
+  right: 0;
+  top: 36px;
+  z-index: 5;
+  min-width: 170px;
+  background: var(--surface-default);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(66, 55, 48, 0.2);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  animation: el-pop 0.16s ease-out both;
+}
+.el-phone .el-menu button {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: 400 14px/20px var(--font-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.el-phone .el-menu button:hover {
+  background: var(--surface-subtle);
+}
+.el-phone .el-menu button.is-danger {
+  color: var(--text-accent);
+}
+.el-phone .el-bite {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--border-default);
+  background: var(--surface-default);
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  color: var(--text-secondary);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.el-phone .el-bite.is-eating {
+  opacity: 0;
+  transform: translateX(24px);
+  transition-delay: 0.08s;
+}
+.el-phone .el-bite.is-done {
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+}
+.el-bite.is-done span:last-child {
+  text-decoration: line-through;
+  color: var(--text-disabled);
+}
+.el-check {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-page);
+  display: grid;
+  place-items: center;
+  color: var(--text-on-action);
+  transition: background 0.15s;
+}
+.el-check.is-done {
+  background: var(--text-secondary);
+  border-color: var(--text-secondary);
+}
+.el-check svg {
+  width: 18px;
+  height: 18px;
+}
+.el-phone .el-addbite {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.el-addbite-input,
+.el-row-input,
+.el-bare {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 14px/20px var(--font-text);
+}
+.el-phone .el-eatenhead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+}
+.el-chev {
+  transition: transform 0.2s;
+}
+.el-chev.is-open {
+  transform: rotate(90deg);
+}
+
+/* ── tour ─────────────────────────────────────────────────────────────────── */
+.el-tour {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.el-tour-dim {
+  position: absolute;
+  inset: 0;
+}
+/* the spotlight (and its white ring) fades in where the target has come to rest */
+.el-tour-hole {
+  animation: el-fade 0.35s ease-out both;
+}
+.el-tip {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  pointer-events: auto;
+  background: var(--surface-default);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(66, 55, 48, 0.2);
+  animation: el-fade 0.35s ease-out both;
+}
+.el-tip.is-above {
+  transform: translateY(-100%);
+}
+.el-tip::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow-x) - 20px + 8px);
+  width: 14px;
+  height: 14px;
+  background: var(--surface-default);
+  transform: rotate(45deg);
+}
+.el-tip.is-below::before {
+  top: -6px;
+}
+.el-tip.is-above::before {
+  bottom: -6px;
+}
+.el-tip-title {
+  font: 700 14px/20px var(--font-text);
+}
+.el-tip-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+/* ── splash + celebration: pieces roll in and snap together ───────────────── */
+.el-splash {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.el-splash-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.el-splash-mark svg {
+  width: 136px;
+  height: 84px;
+}
+.el-wordmark {
+  font: 700 22px/1 var(--font-head);
+  color: #5b4d45;
+  letter-spacing: 0.01em;
+  animation: el-fade 0.4s ease-out 1.6s both;
+}
+.el-roll path,
+.el-roll g {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* logo pieces */
+.el-roll .p-Rectangle7,
+.el-roll .p-Neck {
+  animation: el-roll-base 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both;
+}
+.el-roll .p-Subtract,
+.el-roll .p-Legs {
+  animation: el-roll-legs 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s both;
+}
+.el-roll .p-Subtract_2,
+.el-roll .p-Head {
+  animation: el-roll-head 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) 0.6s both;
+}
+.el-roll .p-Rectangle8,
+.el-roll .p-Back {
+  animation: el-roll-back 0.65s cubic-bezier(0.3, 1.4, 0.5, 1) 0.85s both;
+}
+@keyframes el-roll-base {
+  from {
+    opacity: 0;
+    transform: translateX(-160%) rotate(-90deg);
+  }
+}
+@keyframes el-roll-legs {
+  from {
+    opacity: 0;
+    transform: translateX(160%) rotate(180deg);
+  }
+}
+@keyframes el-roll-head {
+  0% {
+    opacity: 0;
+    transform: translate(-40%, -30%) rotate(-40deg);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-14deg);
+  }
+}
+@keyframes el-roll-back {
+  0% {
+    opacity: 0;
+    transform: translate(60%, -50%) rotate(70deg);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(18deg);
+  }
+}
+/* gorilla + bear: their pieces pop up one by one */
+.el-roll.el-animal--bear path,
+.el-roll.el-animal--bear g,
+.el-roll.el-animal--gorilla path {
+  animation: el-pop-piece 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.el-roll.el-animal--bear > g > *:nth-child(2),
+.el-roll.el-animal--gorilla > g > *:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.el-roll.el-animal--bear > g > *:nth-child(3),
+.el-roll.el-animal--gorilla > g > *:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.el-roll.el-animal--bear > g > *:nth-child(4),
+.el-roll.el-animal--gorilla > g > *:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.el-roll.el-animal--bear > g > *:nth-child(5),
+.el-roll.el-animal--gorilla > g > *:nth-child(5) {
+  animation-delay: 0.6s;
+}
+@keyframes el-pop-piece {
+  from {
+    opacity: 0;
+    transform: translateY(40%) scale(0.6);
+  }
+}
+.el-roll--solid path,
+.el-roll--solid g {
+  opacity: 1;
+}
+.el-celebrate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 140px 24px 32px;
+}
+.el-celebrate-art {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.el-celebrate-art .el-animal {
+  position: static;
+  width: 280px;
+  height: 180px;
+}
+.el-celebrate-art .el-animal--bear,
+.el-celebrate-art .el-animal--gorilla {
+  height: 240px;
+}
+.el-celebrate-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.el-celebrate-copy .el-btn {
+  margin-top: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .el-phone *,
+  .el-phone *::before,
+  .el-phone *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── onboarding ───────────────────────────────────────────────────────────── */
+.el-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--border-default);
+  background: var(--surface-default);
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  outline: 0;
+}
+.el-input::placeholder {
+  color: var(--text-disabled);
+}
+.el-input:focus {
+  border-color: var(--border-action);
+}
+.el-input--box {
+  border-radius: 12px;
+  border-width: 1px;
+  font-size: 16px;
+  padding: 14px 16px;
+}
+.el-phone .el-input--btn {
+  text-align: left;
+}
+.el-input--btn.is-empty {
+  color: var(--text-secondary);
+}
+
+/* ── create ───────────────────────────────────────────────────────────────── */
+.el-goal {
+  background: var(--surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  min-height: 194px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.el-goal-name {
+  border: 0;
+  outline: 0;
+  background: none;
+  width: 100%;
+  font: 700 20px/24px var(--font-head);
+  letter-spacing: -0.15px;
+  padding: 0;
+}
+.el-goal-name:focus-visible,
+.el-goal-details:focus-visible,
+.el-bare:focus-visible,
+.el-addbite-input:focus-visible,
+.el-row-input:focus-visible {
+  outline: none;
+}
+.el-goal-name::placeholder,
+.el-goal-details::placeholder {
+  color: var(--text-disabled);
+}
+.el-goal-details {
+  border: 0;
+  outline: 0;
+  background: none;
+  width: 100%;
+  resize: none;
+  padding: 0;
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  min-height: 40px;
+  max-height: 220px;
+}
+.el-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.el-phone .el-chip {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-subtle);
+  font: 400 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  max-width: 100%;
+}
+.el-chip--att {
+  background: var(--surface-action-subtle);
+  border-color: transparent;
+  color: var(--text-action);
+}
+.el-chip--att.is-loading {
+  animation: el-pulse 1s ease-in-out infinite alternate;
+}
+.el-phone .el-chip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 200px;
+}
+.el-phone .el-chip-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+}
+.el-recbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 14px;
+  border-radius: 9999px;
+  background: var(--surface-action-subtle);
+}
+.el-recdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--maroon);
+  animation: el-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes el-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.el-wave {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  height: 24px;
+}
+.el-wave i {
+  flex: none;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--text-action);
+  transition: height 0.09s;
+}
+.el-phone .el-recdone {
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: var(--surface-action);
+  color: var(--text-on-action);
+  font: 700 12px/16px var(--font-text);
+}
+.el-livetext {
+  font-style: italic;
+}
+.el-phone .el-row {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+}
+.el-row--bite {
+  background: var(--surface-default);
+  border: 2px solid var(--border-default);
+}
+.el-phone .el-row-x {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--icon-subtle);
+  border-radius: 50%;
+}
+.el-phone .el-row--own {
+  background: var(--surface-action-subtle);
+  color: var(--text-action);
+}
+.el-row--own .el-row-input {
+  color: var(--text-primary);
+}
+.el-phone .el-row--sugg {
+  background: var(--surface-subtle);
+  transition: transform 0.12s;
+}
+.el-phone .el-row--sugg:active {
+  transform: scale(0.98);
+}
+.el-addcircle {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-default);
+  display: grid;
+  place-items: center;
+  color: var(--text-action);
+}
+.el-skeleton {
+  background: linear-gradient(90deg, var(--surface-subtle) 0%, #fdf6f2 50%, var(--surface-subtle) 100%);
+  background-size: 200% 100%;
+  animation: el-shimmer 1.1s linear infinite;
+}
+@keyframes el-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.el-sugghead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.el-sheettitle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.el-sheeticon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-lg);
+  background: var(--surface-action-subtle);
+  color: var(--text-action);
+  display: grid;
+  place-items: center;
+}
+.el-player {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  background: var(--surface-action-subtle);
+}
+.el-phone .el-play {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.el-play svg {
+  width: 32px;
+  height: 32px;
+}
+.el-phone .el-play:disabled {
+  opacity: 0.4;
+}
+.el-doc {
+  position: relative;
+  width: 100%;
+  max-height: 360px;
+  overflow: hidden;
+  background: var(--surface-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.el-doc-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+}
+.el-duefield {
+  position: relative;
+}
+.el-duefield-native {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.el-phone .el-duefield-x {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--icon-subtle);
+}
+.el-swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.el-phone .el-swatch {
+  padding: 3px;
+  border-radius: 50%;
+}
+.el-phone .el-swatch.is-on {
+  border: 2px solid var(--border-action);
+}
+.el-swatch span {
+  display: block;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+.el-styles {
+  display: flex;
+  gap: 12px;
+}
+.el-phone .el-style {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  border: 1.5px solid transparent;
+}
+.el-phone .el-style.is-on {
+  background: var(--surface-default);
+  border-color: var(--border-action);
+  color: var(--text-primary);
+}
+.el-style-icon {
+  height: 40px;
+  width: 64.86px;
+}
+.el-style-icon--gorilla {
+  width: 36.7px;
+}
+.el-style-icon--bear {
+  width: 40.5px;
+}
+
+/* ── archive ──────────────────────────────────────────────────────────────── */
+.el-archrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px 16px 16px;
+  border-radius: var(--radius-lg);
+}
+.el-menu--arch {
+  top: calc(100% - 6px);
+  right: 8px;
+}
+
+/* ── groups ───────────────────────────────────────────────────────────────── */
+.el-podium-empty {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 40px 24px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+}
+.el-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.el-ph-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-default);
+}
+.el-ph-block {
+  display: block;
+  width: 60px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-default);
+}
+.el-ph:nth-child(2) .el-ph-block {
+  width: 64px;
+}
+.el-grouplist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.el-phone .el-grouprow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.el-grouprow-art {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.el-grouprow-art .el-animal {
+  inset: 8px;
+  width: auto;
+  height: auto;
+}
+.el-countpill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font: 400 12px/16px var(--font-text);
+  color: var(--text-secondary);
+}
+.el-phone .el-goalcard {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 112px;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.el-goalcard-art {
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 90px;
+  height: 56px;
+}
+.el-goalcard-art.el-animal--bear,
+.el-goalcard-art.el-animal--gorilla {
+  width: 64px;
+  height: 66px;
+}
+.el-goalcard-controls {
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.el-goalcard-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.el-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--surface-default);
+}
+.el-stepper--outline {
+  border: 1px solid var(--border-default);
+  flex: 1;
+  justify-content: space-between;
+  margin-right: 12px;
+}
+.el-phone .el-stepper button {
+  width: 24px;
+  height: 24px;
+  font: 700 18px/1 var(--font-text);
+  color: var(--text-primary);
+  border-radius: 50%;
+  text-align: center;
+}
+.el-whitepill {
+  background: var(--surface-default);
+  border-radius: 9999px;
+  padding: 6px 12px;
+  color: var(--text-secondary);
+}
+.el-linkfield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border: 2px solid var(--border-default);
+  border-radius: 9999px;
+  background: var(--surface-default);
+  min-height: 48px;
+}
+.el-fill {
+  position: relative;
+  flex: none;
+  display: block;
+}
+.el-fill .el-animal {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.el-fill-solid {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 0.6s ease;
+}
+.el-fill-empty path,
+.el-fill-empty g {
+  opacity: 0.35;
+}
+.el-fill-full path,
+.el-fill-full g {
+  opacity: 1;
+}
+.el-fill-full > g {
+  opacity: 1;
+}
+.el-fill-empty > g {
+  opacity: 1;
+}
+.el-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+.el-podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 96px;
+  animation: el-pop 0.3s ease-out both;
+}
+.el-podium-block {
+  width: 96px;
+  border-radius: 12px;
+  padding: 12px 0;
+  text-align: center;
+  color: var(--text-on-action);
+  transition: height 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.el-podium-col.is-ghost .el-ph-dot {
+  width: 44px;
+  height: 44px;
+}
+.el-podium-col.is-ghost .el-ph-block {
+  width: 96px;
+  height: 64px;
+}
+.el-rankrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.el-rank {
+  width: 14px;
+}
+.el-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.el-recap {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.el-recap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.el-recap-circle {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--surface-default);
+  overflow: hidden;
+}
+.el-recap-avatars span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.el-recap-avatars .el-avatar {
+  border: 2px solid var(--surface-default);
+  box-shadow: 0 0 0 1px rgba(66, 55, 48, 0.15);
+}
+.el-recap-art {
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 120px;
+}
+.el-recap-art.el-animal--bear,
+.el-recap-art.el-animal--gorilla {
+  height: 140px;
+}
+.el-recap-art path,
+.el-recap-art g {
+  opacity: 1;
+}
+.el-nextweek {
+  display: flex;
+  align-items: center;
+  padding: 16px 16px 16px 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  min-height: 80px;
+}
+
+/* ── drag to reorder ──────────────────────────────────────────────────────── */
+.el-sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.el-sortrow {
+  position: relative;
+}
+.el-sortrow.is-dragging {
+  z-index: 5;
+}
+.el-sortrow.is-dragging > * {
+  box-shadow: 0 8px 20px rgba(66, 55, 48, 0.18);
+  transform: scale(1.02);
+}
+.el-phone .el-grip {
+  flex: none;
+  width: 28px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--icon-subtle);
+  cursor: grab;
+  touch-action: none;
+  border-radius: 8px;
+}
+.el-sortrow.is-dragging .el-grip {
+  cursor: grabbing;
+}
+.el-phone .el-row--bite {
+  padding-left: 8px;
+}
+.el-phone .el-bite--row {
+  padding: 0 8px 0 0;
+  gap: 0;
+}
+.el-phone .el-bite-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 12px 16px;
+  text-align: left;
+}
+
+/* ── due date pill (eat sheet) ────────────────────────────────────────────── */
+.el-duebtn-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+}
+.el-phone .el-duebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(66, 55, 48, 0.18);
+  font: 500 14px/20px var(--font-text);
+  letter-spacing: -0.15px;
+  color: var(--text-primary);
+  transition: background 0.15s;
+}
+.el-phone .el-duebtn:hover {
+  background: #fff;
+}
+.el-phone .el-duebtn.is-soon {
+  color: var(--text-accent);
+}
+.el-phone .el-duebtn.is-empty {
+  color: var(--text-secondary);
+  border-style: dashed;
+}
+.el-duebtn .el-icon14 {
+  color: currentColor;
+}
+.el-phone .el-duebtn-x {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
+}
+
+/* ── goal period dropdown ─────────────────────────────────────────────────── */
+.el-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.el-selectpill {
+  position: relative;
+  display: inline-flex;
+}
+.el-selectpill select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--surface-default);
+  padding: 6px 28px 6px 12px;
+  font: 400 12px/16px var(--font-text);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.el-selectpill::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.el-selectpill select:focus-visible {
+  outline: 2px solid var(--border-action);
+  outline-offset: 2px;
+}
+
+/* ── podium: three or fewer people fill the screen ────────────────────────── */
+.el-podium--big {
+  padding-top: 32px;
+  gap: 10px;
+}
+.el-podium--big .el-podium-col {
+  flex: 1 1 0;
+  width: auto;
+  max-width: 110px;
+}
+.el-podium--big .el-podium-block {
+  width: 100%;
+  border-radius: 16px;
+  padding-top: 16px;
+}
+.el-podium--big .el-podium-col.is-ghost .el-ph-dot {
+  width: 60px;
+  height: 60px;
+}
+.el-podium--big .el-podium-col.is-ghost .el-ph-block {
+  width: 100%;
+}
+
+/* a thin bar under the celebration that runs out as it closes */
+.el-celebrate-timer {
+  order: 10;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(66, 55, 48, 0.25);
+  transform-origin: left;
+  animation: el-timer 3s linear both;
+  margin-top: 12px;
+}
+@keyframes el-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* pieces fill in as bites are eaten */
+.el-animal.is-progress > g > * {
+  transition: opacity 0.45s ease;
+}
+
+/* ── onboarding: one illustration that stays put while screens change ─────── */
+.el-route.is-onb {
+  animation: el-fade 0.3s ease-out;
+}
+.el-onb {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.el-onb-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  animation: el-fade 0.35s ease-out;
+}
+.el-contents {
+  display: contents;
+}
+.el-stage {
+  position: relative;
+  flex: none;
+  height: 240px;
+  border-radius: var(--radius-lg);
+  background: #d4c7b4;
+  overflow: hidden;
+  transition: height 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.el-stage.is-big {
+  height: 340px;
+}
+.el-stage-art {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 171px);
+  width: 342px;
+  height: 340px;
+}
+.el-stage-piece {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.7s cubic-bezier(0.34, 1.2, 0.5, 1);
+}
+.el-phone .el-stage-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+/* ── actions pinned to the bottom, with content fading out above them ─────── */
+.el-footer {
+  position: sticky;
+  /* the screen's bottom padding would otherwise leave a gap under it */
+  bottom: calc(-1 * var(--space-2xl));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px calc(-1 * var(--space-xl)) calc(-1 * var(--space-2xl));
+  padding: 8px var(--space-xl) var(--space-2xl);
+  background: var(--surface-page);
+}
+.el-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 48px;
+  background: linear-gradient(rgba(250, 248, 247, 0), var(--surface-page));
+  pointer-events: none;
+}
+/* inside a bottom sheet: same idea, against the sheet's own padding */
+.el-sheet .el-footer {
+  align-self: stretch;
+  bottom: calc(-36px - env(safe-area-inset-bottom));
+  margin: 8px -24px calc(-36px - env(safe-area-inset-bottom));
+  padding: 8px 24px calc(36px + env(safe-area-inset-bottom));
+}
+.el-onb-body > .el-footer {
+  margin-top: 0;
+}
+
+/* tour: taps outside the spotlight land here; the tip fades while the hold menu is up */
+.el-tour-block {
+  position: absolute;
+  pointer-events: auto;
+}
+.el-tip {
+  transition: opacity 0.2s ease;
+}
+.el-tip.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+/* the hold menu sits above the tour layer so its one action can be tapped */
+.el-hold.is-tour {
+  z-index: 80;
+}
+
+/* hold, slide, release: the option under your finger grows */
+.el-hold-action {
+  padding: 6px;
+  margin: -6px;
+  transition: transform 0.15s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.el-hold-action.is-hot {
+  transform: scale(1.18);
+}
+.el-hold-action.is-hot .el-roundbtn {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* long-presses shouldn't select text or pop the iOS callout */
+.el-phone {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.el-phone input,
+.el-phone textarea,
+.el-phone .el-doc,
+.el-phone .el-pre {
+  user-select: text;
+  -webkit-user-select: text;
+}

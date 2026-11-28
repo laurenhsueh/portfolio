@@ -1,8 +1,8 @@
 /* ── Design tokens ─────────────────────────────────────────────────────────── */
 :root {
-  /* the only two typefaces: Cesso for display, Atkinson Hyperlegible Mono for everything else */
+  /* two typefaces: Cesso for display (big titles), Figtree for everything else */
   --font-display: 'cesso', serif; /* Adobe Fonts kit vvb4ptb */
-  --font-mono: 'Atkinson Hyperlegible Mono', monospace; /* Google Fonts */
+  --font-body: 'Figtree', system-ui, sans-serif; /* Google Fonts */
 
   /* spacing: 8pt grid on desktop (multiples of 8). Redefined below 900px on a 4pt grid. */
   --sp-1: 8px;
@@ -22,8 +22,9 @@
      sized in multiples of it, so it keeps its proportions instead of spreading apart. */
   --u: max(1px, min(100vw / 1440, 100svh / 900, 1.6px));
 
-  /* type: body copy never goes below 16px */
+  /* type: body copy is 16px, tracked out a touch */
   --text-body: 16px;
+  --tracking-body: 0.01em;
   --text-label: 12px; /* small labels / chrome only */
 
   --accent: #e85d9e;
@@ -126,8 +127,9 @@ body,
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-body);
+  letter-spacing: var(--tracking-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   transition:
@@ -183,7 +185,7 @@ button {
   left: var(--sp-2);
   top: -64px;
   z-index: 50;
-  font: 500 var(--text-body) var(--font-mono);
+  font: 500 var(--text-body) var(--font-body);
   color: var(--ink);
   background: var(--bg);
   border: 1.5px solid var(--accent-ink);

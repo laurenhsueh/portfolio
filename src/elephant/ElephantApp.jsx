@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './elephant.css'
 import { StoreProvider, useStoreReducer } from './store'
 import { AppCtx, Toast } from './ui'
-import { Account, ChooseName, Intro, OnboardingStage, POSE, Splash } from './screens/Onboarding'
+import { Account, ChooseName, Intro, OnboardingStage, POSE, SLIDES, Splash } from './screens/Onboarding'
 import Home from './screens/Home'
 import Celebrate from './screens/Celebrate'
 import Create from './screens/Create'
@@ -129,7 +129,10 @@ export default function ElephantApp() {
                     // one screen for all of onboarding, so the illustration stays put and only
                     // the words and buttons under it change
                     <div className="el-screen el-pad el-onb">
-                      <OnboardingStage pose={POSE[top.name]} onBack={top.name === 'intro' ? null : nav.pop} />
+                      <OnboardingStage
+                        pose={top.name === 'intro' ? SLIDES[top.params?.slide || 0].pose : POSE[top.name]}
+                        onBack={top.name === 'intro' && !top.params?.slide ? null : nav.pop}
+                      />
                       <div className="el-onb-body" key={top.key}>
                         <Screen params={top.params || {}} />
                       </div>

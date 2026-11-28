@@ -34,7 +34,7 @@
   --ph-edge: rgba(245, 194, 222, 0.18);
 }
 
-/* Work: a plain vertical stack, a sticky rail of dots on the right (butterfly = card in view) */
+/* Work: a 2 × 2 grid of cards, a sticky rail of dots on the right (butterfly = row in view) */
 .work-body {
   position: relative;
 }
@@ -45,23 +45,23 @@
   margin-left: auto;
   margin-right: auto;
 }
-.work-stack {
+.work-grid {
   list-style: none;
   margin: 0 auto;
   padding: 0;
   max-width: 1080px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-12);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
 }
+/* image on top, three short lines below */
 .work-card {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: var(--sp-5);
-  align-items: stretch;
-  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
   border-radius: 14px;
   background: var(--card-bg);
   border: 1px solid var(--card-edge);
@@ -74,13 +74,6 @@
     box-shadow 0.35s ease,
     background-color 0.4s ease;
 }
-/* alternate sides: every other card puts its image on the left */
-.work-card:nth-child(even) {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-}
-.work-card:nth-child(even) .work-card-media {
-  order: -1;
-}
 .work-card:hover {
   transform: scale(1.025);
   box-shadow: 0 0 60px var(--card-glow);
@@ -91,8 +84,8 @@
   min-width: 0;
 }
 .work-card-title {
-  margin: 0 0 var(--sp-2);
-  font: 400 clamp(32px, 3vw, 44px)/1.05 var(--font-display);
+  margin: 0 0 var(--sp-1);
+  font: 400 clamp(28px, 2.6vw, 38px)/1.05 var(--font-display);
 }
 .work-card-title a {
   text-decoration: none;
@@ -104,7 +97,7 @@
   border-radius: inherit;
 }
 .work-card-meta {
-  margin: 0 0 var(--sp-2);
+  margin: 0 0 var(--sp-1);
   font-size: 14px;
   line-height: 1.5;
   color: var(--accent-ink);
@@ -122,12 +115,11 @@
 }
 .work-card-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   border-radius: 8px;
   overflow: hidden;
-  align-self: center;
 }
-.work-card-media img {
+.work-card-media > img {
   width: 100%;
   height: 100%;
   object-fit: cover;

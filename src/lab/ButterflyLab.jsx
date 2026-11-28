@@ -99,7 +99,7 @@ export default function ButterflyLab() {
       <Leva
         collapsed={false}
         theme={{
-          fonts: { mono: "'Atkinson Hyperlegible Mono', monospace", sans: "'Atkinson Hyperlegible Mono', monospace" },
+          fonts: { mono: "'Figtree', system-ui, sans-serif", sans: "'Figtree', system-ui, sans-serif" },
         }}
       />
       <a className="lab-back" href="#/garden">

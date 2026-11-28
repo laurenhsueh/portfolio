@@ -35,19 +35,6 @@ async function share(text, url, toast) {
   return true
 }
 
-/** the group's animal, filling up from the bottom as the week's bites come in */
-function AnimalFill({ group, progress, size = 72 }) {
-  const p = Math.max(0, Math.min(1, progress))
-  return (
-    <span className="el-fill" style={{ width: size, height: size }} aria-hidden>
-      <AnimalArt style={group.style} color={group.color} className="el-fill-empty" />
-      <span className="el-fill-solid" style={{ clipPath: `inset(${(1 - p) * 100}% 0 0 0)` }}>
-        <AnimalArt style={group.style} color={group.color} className="el-fill-full" />
-      </span>
-    </span>
-  )
-}
-
 export default function Groups() {
   const { state, dispatch, nav } = useApp()
   const now = useNow()
@@ -123,7 +110,7 @@ export default function Groups() {
                       </span>
                     </span>
                     <span className="el-countpill" style={{ background: COLORS[g.color].surface }}>
-                      {w.total} / {g.goal} bites
+                      {w.total} of {g.goal} bites
                     </span>
                   </button>
                 </li>
@@ -263,12 +250,12 @@ const PODIUM_H = [120, 84, 60] // 1st, 2nd, 3rd
 const PODIUM_H_BIG = [210, 160, 120] // three or fewer people: the board fills the screen
 
 export function Group({ params }) {
-  const { state, dispatch, nav, toast } = useApp()
+  const { state, dispatch, toast } = useApp()
   const now = useNow()
   const g = state.groups.find((x) => x.id === params.id)
   const [nudging, setNudging] = useState(null)
   const [msg, setMsg] = useState('')
-  const [leaving, setLeaving] = useState(false)
+  const [settings, setSettings] = useState(false)
   if (!g) return null
   const w = weekInfo(g, state.eaten, now)
   const rows = w.rows
@@ -280,6 +267,13 @@ export function Group({ params }) {
   const avg = w.total / rows.length
   const canNudge = (r) => !r.you && r.bites < Math.max(2, avg * 0.6)
   const nudgeRow = rows.find((r) => r.id === nudging)
+  const pct = Math.min(100, Math.round((w.total / g.goal) * 100))
+  const toGo = Math.max(0, g.goal - w.total)
+  const hint = w.hit
+    ? 'Goal reached. Tap to see your week.'
+    : w.over
+      ? 'This week is over. Tap to see your week.'
+      : `You can still hit the goal. ${toGo} bite${toGo === 1 ? '' : 's'} to go, ${w.daysLeft} day${w.daysLeft === 1 ? '' : 's'} left.`
 
   const invite = async () => {
     const ok = await share(`Join ${g.name} on Elephant`, inviteLink(g), toast)
@@ -289,33 +283,32 @@ export function Group({ params }) {
   return (
     <div className="el-screen el-pad el-withnav">
       <div className="el-stack16">
-        <BackHeader title={g.name}>
-          <button
-            type="button"
-            className="el-more el-mlauto"
-            aria-label="Group options"
-            onClick={() => setLeaving(true)}
-          >
-            <Svg art={Icon.more} className="el-icon24" />
-          </button>
-        </BackHeader>
+        <BackHeader title={g.name} />
+        {/* the shared goal, laid out like a stats card: label, big number, bar, one line of
+            context. Tap it (or ⋯) for the goal and group settings. */}
         <button
           type="button"
-          className="el-goalcard el-goalcard--big"
-          style={{ background: COLORS[g.color].surface }}
-          onClick={() => (w.over || w.hit) && nav.push('recap', { id: g.id })}
-          aria-label={`${w.total} of ${g.goal} bites. ${w.daysLeft} days left.${w.over || w.hit ? ' See the recap.' : ''}`}
+          className="el-progress"
+          onClick={() => setSettings(true)}
+          aria-label={`Group goal: ${w.total} of ${g.goal} bites this week. ${hint}. Open group settings.`}
         >
-          <AnimalFill group={g} progress={w.total / g.goal} />
-          <span className="el-goalcard-text">
-            <span className="el-h1">
-              {w.total} / {g.goal}
-            </span>
-            <span className="el-body2 el-secondary">
-              {w.over || w.hit ? 'See your week →' : `${w.daysLeft} day${w.daysLeft === 1 ? '' : 's'} left`}
-            </span>
+          <span className="el-progress-head">
+            <Svg art={Icon.groups} className="el-icon24 el-progress-icon" />
+            <span className="el-body el-strong el-grow">Group goal</span>
+            <Svg art={Icon.more} className="el-icon24 el-progress-more" />
           </span>
+          <span className="el-progress-nums">
+            <span className="el-progress-big">{w.total}</span>
+            <span className="el-progress-of">/ {g.goal} bites</span>
+            <span className="el-progress-pct">{pct}%</span>
+          </span>
+          <span className="el-goalbar">
+            <span style={{ width: `${pct}%`, background: COLORS[g.color].accent }} />
+          </span>
+          <span className="el-body2 el-secondary">{hint}</span>
         </button>
+
+        <h2 className="el-h3 el-mt8">This week’s leaders</h2>
 
         <div className={`el-podium ${big ? 'el-podium--big' : ''}`}>
           {alone && <PodiumGhost big={big} />}
@@ -333,6 +326,7 @@ export function Group({ params }) {
                   }}
                 >
                   <span className={big ? 'el-h1' : 'el-h2'}>{r.bites}</span>
+                  <span className="el-caption">bites</span>
                 </div>
               </div>
             )
@@ -422,25 +416,13 @@ export function Group({ params }) {
         )}
       </Sheet>
 
-      <Sheet open={leaving} onClose={() => setLeaving(false)} label="Group options">
-        <div className="el-stack16 el-w100">
-          <h2 className="el-h1">{g.name}</h2>
-          <Button kind="secondary" onClick={invite}>
-            Share invite link
-          </Button>
-          <Button
-            kind="danger"
-            onClick={() => {
-              setLeaving(false)
-              dispatch({ type: 'leaveGroup', id: g.id })
-              nav.pop()
-              toast(`Left ${g.name}`)
-            }}
-          >
-            Leave group
-          </Button>
-        </div>
-      </Sheet>
+      <GroupSettings
+        g={g}
+        open={settings}
+        onClose={() => setSettings(false)}
+        onInvite={invite}
+        weekDone={w.over || w.hit}
+      />
     </div>
   )
 }
@@ -533,5 +515,111 @@ export function Recap({ params }) {
         </Button>
       </Footer>
     </div>
+  )
+}
+
+/** Goal (how many bites, a week or a day), the group's name, sharing, the weekly recap, leaving */
+function GroupSettings({ g, open, onClose, onInvite, weekDone }) {
+  const { dispatch, nav, toast } = useApp()
+  const per = g.per || 'week'
+  const [amount, setAmount] = useState(per === 'day' ? Math.round(g.goal / 7) : g.goal)
+  const [unit, setUnit] = useState(per)
+  const [name, setName] = useState(g.name)
+  useEffect(() => {
+    if (!open) return
+    const p = g.per || 'week'
+    setUnit(p)
+    setAmount(p === 'day' ? Math.round(g.goal / 7) : g.goal)
+    setName(g.name)
+  }, [open, g])
+  const step = unit === 'day' ? 1 : 5
+  const max = unit === 'day' ? 30 : 200
+  const goal = unit === 'day' ? amount * 7 : amount
+  const changed = goal !== g.goal || unit !== per || (name.trim() && name.trim() !== g.name)
+  return (
+    <Sheet open={open} onClose={onClose} label="Group settings">
+      <div className="el-stack16 el-w100">
+        <h2 className="el-h1">Group settings</h2>
+        <div className="el-stack8">
+          <p className="el-body2 el-secondary">Goal</p>
+          <div className="el-goalrow">
+            <div className="el-stepper el-stepper--outline" role="group" aria-label="Bite goal">
+              <button type="button" aria-label="Fewer bites" onClick={() => setAmount((n) => Math.max(1, n - step))}>
+                −
+              </button>
+              <span className="el-h2" aria-live="polite">
+                {amount}
+              </span>
+              <button type="button" aria-label="More bites" onClick={() => setAmount((n) => Math.min(max, n + step))}>
+                +
+              </button>
+            </div>
+            <label className="el-selectpill el-selectpill--outline">
+              <span className="el-sr">Goal period</span>
+              <select
+                value={unit}
+                onChange={(e) => {
+                  const u = e.target.value
+                  setAmount((n) =>
+                    Math.min(u === 'day' ? 30 : 200, Math.max(1, u === 'day' ? Math.round(n / 7) : n * 7)),
+                  )
+                  setUnit(u)
+                }}
+              >
+                <option value="week">bites a week</option>
+                <option value="day">bites a day</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div className="el-stack8">
+          <label className="el-body2 el-secondary" htmlFor="el-gname">
+            Name
+          </label>
+          <input
+            id="el-gname"
+            className="el-input"
+            value={name}
+            maxLength={30}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <Button
+          disabled={!changed}
+          onClick={() => {
+            dispatch({ type: 'updateGroup', id: g.id, patch: { goal, per: unit, name: name.trim() || g.name } })
+            toast('Group updated')
+            onClose()
+          }}
+        >
+          Save
+        </Button>
+        {weekDone && (
+          <Button
+            kind="secondary"
+            onClick={() => {
+              onClose()
+              nav.push('recap', { id: g.id })
+            }}
+          >
+            See your week
+          </Button>
+        )}
+        <Button kind="secondary" onClick={onInvite}>
+          Share invite link
+        </Button>
+        <Button
+          kind="danger"
+          onClick={() => {
+            onClose()
+            dispatch({ type: 'leaveGroup', id: g.id })
+            nav.pop()
+            toast(`Left ${g.name}`)
+          }}
+        >
+          Leave group
+        </Button>
+      </div>
+    </Sheet>
   )
 }

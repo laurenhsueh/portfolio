@@ -44,7 +44,7 @@ export function Avatar({ color, size = 48, name, className = '' }) {
 export function NavBar({ active }) {
   const { nav, state, dispatch } = useApp()
   const onAdd = () => {
-    if (state.tour === 5) dispatch({ type: 'tour', step: null })
+    if (state.tour === 4) dispatch({ type: 'tour', step: null })
     nav.push('create')
   }
   return (
@@ -74,11 +74,16 @@ export function NavBar({ active }) {
   )
 }
 
-/** Bottom sheet with scrim and grabber. Drag the grabber down (or tap the scrim) to close. */
+/**
+ * Bottom sheet with scrim and grabber. Drag it down from anywhere (once it's scrolled to the top)
+ * or tap the scrim to close. Rows you drag to reorder, and text fields, don't start a sheet drag.
+ */
 export function Sheet({ open, onClose, children, className = '', label }) {
   const [drag, setDrag] = useState(0)
-  const start = useRef(null)
   const [shown, setShown] = useState(open)
+  const sheet = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
     if (open) setShown(true)
   }, [open])
@@ -88,31 +93,94 @@ export function Sheet({ open, onClose, children, className = '', label }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
+
+  useEffect(() => {
+    const el = sheet.current
+    if (!shown || !el) return
+    let startY = null
+    let dragging = false
+    let dy = 0
+    let swallowClick = false
+    const blocked = (t) => t.closest?.('.el-grip, input, textarea, select')
+    const begin = (y, target) => {
+      startY = blocked(target) ? null : y
+      dragging = false
+      dy = 0
+    }
+    const track = (y) => {
+      if (startY == null) return false
+      const d = y - startY
+      if (!dragging && d > 6 && el.scrollTop <= 0) dragging = true
+      if (dragging) {
+        dy = Math.max(0, d - 6)
+        setDrag(dy)
+      }
+      return dragging
+    }
+    const end = () => {
+      if (dragging) {
+        swallowClick = true
+        if (dy > 90) closeRef.current()
+      }
+      startY = null
+      dragging = false
+      setDrag(0)
+    }
+    // touch: decide on the first move so the browser doesn't take it as a scroll
+    const ts = (e) => begin(e.touches[0].clientY, e.target)
+    const tm = (e) => {
+      if (track(e.touches[0].clientY) && e.cancelable) e.preventDefault()
+    }
+    // mouse
+    const md = (e) => e.pointerType === 'mouse' && e.button === 0 && begin(e.clientY, e.target)
+    const mm = (e) => e.pointerType === 'mouse' && track(e.clientY)
+    const mu = (e) => e.pointerType === 'mouse' && end()
+    const click = (e) => {
+      if (!swallowClick) return
+      swallowClick = false
+      e.stopPropagation()
+      e.preventDefault()
+    }
+    el.addEventListener('touchstart', ts, { passive: true })
+    el.addEventListener('touchmove', tm, { passive: false })
+    el.addEventListener('touchend', end)
+    el.addEventListener('touchcancel', end)
+    el.addEventListener('pointerdown', md)
+    window.addEventListener('pointermove', mm)
+    window.addEventListener('pointerup', mu)
+    el.addEventListener('click', click, true)
+    return () => {
+      el.removeEventListener('touchstart', ts)
+      el.removeEventListener('touchmove', tm)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+      el.removeEventListener('pointerdown', md)
+      window.removeEventListener('pointermove', mm)
+      window.removeEventListener('pointerup', mu)
+      el.removeEventListener('click', click, true)
+    }
+  }, [shown])
+
   if (!shown) return null
-  const down = (e) => {
-    start.current = e.clientY
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  const move = (e) => start.current != null && setDrag(Math.max(0, e.clientY - start.current))
-  const up = () => {
-    if (drag > 90) onClose()
-    start.current = null
-    setDrag(0)
-  }
   return (
     <div
       className={`el-sheet-layer ${open ? 'is-open' : 'is-closing'}`}
-      onAnimationEnd={() => !open && setShown(false)}
+      onAnimationEnd={(e) => e.target === e.currentTarget.lastChild && !open && setShown(false)}
     >
-      <div className="el-scrim" onClick={onClose} />
       <div
-        className={`el-sheet ${className}`}
+        className="el-scrim"
+        onClick={onClose}
+        style={drag ? { opacity: Math.max(0.2, 1 - drag / 400) } : undefined}
+      />
+      <div
+        ref={sheet}
+        className={`el-sheet ${className} ${drag ? 'is-dragging' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={label}
         style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
       >
-        <div className="el-grabber-hit" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="el-grabber-hit">
           <div className="el-grabber" />
         </div>
         {children}
@@ -147,20 +215,22 @@ export const nextBite = (e) => e.bites.find((b) => !b.done)
 export function BigCard({ e, preview = false, style, ...rest }) {
   const next = nextBite(e)
   return (
-    <div className="el-bigcard" style={{ ...style, background: COLORS[e.color].surface }} {...rest}>
+    <div
+      className={`el-bigcard ${preview ? 'is-preview' : ''}`}
+      style={{ ...style, background: COLORS[e.color].surface }}
+      {...rest}
+    >
       <AnimalArt style={e.style} color={e.color} size="card" className="el-bigcard-art" progress={eatenShare(e)} />
       <div className="el-bigcard-info">
         <div className="el-h1 el-ellipsis">{e.name || 'Name your elephant'}</div>
         <Due e={e} keepDate />
       </div>
-      <div className="el-bigcard-action">
-        <div className="el-bodybold el-clamp2">{e.finishedAt ? 'Finished' : next ? next.text : 'Add a bite'}</div>
-        {!e.finishedAt && (
-          <span className={`el-takebite ${preview ? '' : 'is-live'}`} aria-hidden={preview}>
-            Take a bite
-          </span>
-        )}
-      </div>
+      {!preview && (
+        <div className="el-bigcard-action">
+          <div className="el-bodybold el-clamp2">{e.finishedAt ? 'Finished' : next ? next.text : 'Add a bite'}</div>
+          {!e.finishedAt && <span className="el-takebite">Take a bite</span>}
+        </div>
+      )}
     </div>
   )
 }
@@ -308,31 +378,47 @@ const toLocalInput = (iso) => {
 }
 
 /** The due date as a pill you can tap to change (native date-time picker), with a clear button */
+/**
+ * The phone's own date-time picker, laid invisibly over whatever shows the date. A tap lands on
+ * the real input, which is the only way iOS and Android will open their pickers; on desktop it
+ * also asks for the picker straight away.
+ */
+export function DateOverlay({ value, onChange, label }) {
+  return (
+    <input
+      type="datetime-local"
+      className="el-date-overlay"
+      aria-label={label}
+      value={value ? toLocalInput(value.at) : ''}
+      onClick={(ev) => {
+        try {
+          ev.currentTarget.showPicker()
+        } catch {
+          /* the browser opens its own picker */
+        }
+      }}
+      onChange={(ev) => onChange(ev.target.value ? { at: new Date(ev.target.value).toISOString() } : null)}
+    />
+  )
+}
+
+/** The due date as a pill you can tap to change, with a clear button */
 export function DueButton({ e, onChange }) {
-  const input = useRef(null)
   const soon = !e.finishedAt && dueIsSoon(e.due)
-  const open = () => {
-    try {
-      input.current.showPicker()
-    } catch {
-      input.current.focus()
-      input.current.click()
-    }
-  }
   return (
     <span className="el-duebtn-wrap">
-      <button
-        type="button"
-        className={`el-duebtn ${soon ? 'is-soon' : ''} ${e.due ? '' : 'is-empty'}`}
-        onClick={open}
-        aria-label={e.due ? `Due ${formatDue(e.due)}. Change due date` : 'Add a due date'}
-      >
+      <span className={`el-duebtn ${soon ? 'is-soon' : ''} ${e.due ? '' : 'is-empty'}`}>
         <svg viewBox="0 0 16 16" className="el-icon14" aria-hidden>
           <rect x="2.5" y="3.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
           <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
-        {e.due ? formatDue(e.due) : 'Add due date'}
-      </button>
+        <span aria-hidden>{e.due ? formatDue(e.due) : 'Add due date'}</span>
+        <DateOverlay
+          value={e.due}
+          onChange={onChange}
+          label={e.due ? `Due ${formatDue(e.due)}. Change due date` : 'Add a due date'}
+        />
+      </span>
       {e.due && (
         <button type="button" className="el-duebtn-x" aria-label="Clear due date" onClick={() => onChange(null)}>
           <svg viewBox="0 0 12 12" className="el-icon12" aria-hidden>
@@ -340,15 +426,6 @@ export function DueButton({ e, onChange }) {
           </svg>
         </button>
       )}
-      <input
-        ref={input}
-        type="datetime-local"
-        className="el-duefield-native"
-        tabIndex={-1}
-        aria-hidden
-        value={e.due ? toLocalInput(e.due.at) : ''}
-        onChange={(ev) => onChange(ev.target.value ? { at: new Date(ev.target.value).toISOString() } : null)}
-      />
     </span>
   )
 }

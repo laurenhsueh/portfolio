@@ -42,37 +42,41 @@ export function useRect(selector) {
 const STEPS = {
   1: {
     target: '[data-tour="onboarding"]',
-    title: 'Pin your elephant',
-    text: 'Onboarding is your first elephant. Press and hold it, then tap Pin.',
+    title: 'Open your elephant',
+    text: 'Onboarding is your first elephant: a big task broken into bites. Tap it to see them.',
   },
   2: {
-    target: '[data-tour="onboarding"]',
-    title: 'Open your elephant',
-    text: 'Tap it to see the bites inside. Two are already eaten.',
-  },
-  3: {
     target: '[data-tour="last-bite"]',
     title: 'Take the last bite',
-    text: 'Tap the circle to finish your first elephant.',
+    text: 'Two bites are already eaten. Tap the circle to eat the last one.',
   },
-  4: {
+  3: {
     target: '[data-tour="onboarding"]',
     title: 'Clear your plate',
     text: 'Done with it? Press and hold the card, then tap Remove. Finished elephants go to your archive.',
+    hold: true,
   },
-  5: {
+  4: {
     target: '[data-tour="add"]',
     title: 'Ready for your next one?',
-    text: 'Tap + to add a big task whenever you’re ready. We’ll help you break it into bites.',
+    text: 'Tap + to add a big task whenever you’re ready. To keep one at the top, press and hold it and tap Pin.',
   },
 }
+STEPS[5] = {
+  target: '[data-tour="pin-hint"]',
+  title: 'Pin your elephant',
+  text: 'Keep it at the top of your plate: press and hold it, then tap Pin.',
+  hold: true,
+  extra: true, // a one-off tip after your first elephant, not one of the numbered steps
+}
+const STEP_COUNT = 4
 
 const near = (a, b) =>
   // a few px of wiggle (a pressed card nudging) shouldn't drop the spotlight
   Math.abs(a.x - b.x) < 8 && Math.abs(a.y - b.y) < 8 && Math.abs(a.w - b.w) < 8 && Math.abs(a.h - b.h) < 8
 
 export function Tour({ hidden, hideTip = false, onOutside }) {
-  const { state, dispatch, root } = useApp()
+  const { state, root } = useApp()
   const step = STEPS[state.tour]
   const rect = useRect(step?.target || '[data-none]')
 
@@ -116,7 +120,7 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
   if (!step || hidden || !root.current) return null
   const H = root.current.clientHeight
   const below = hole ? hole.y + hole.h + 150 < H : true
-  const round = state.tour === 5 || state.tour === 3 ? 999 : 16
+  const round = state.tour === 4 || state.tour === 2 ? 999 : 16
   const key = hole && `${state.tour}-${Math.round(hole.x)}-${Math.round(hole.y)}`
   return createPortal(
     <div className="el-tour" aria-live="polite">
@@ -153,6 +157,21 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
             strokeWidth="3"
           />
         )}
+        {hole && step.hold && !hideTip && (
+          // press-and-hold hint: a ring keeps pulsing out from the card
+          <rect
+            key={`pulse-${key}`}
+            className="el-tour-pulse"
+            x={hole.x - 3}
+            y={hole.y - 3}
+            width={hole.w + 6}
+            height={hole.h + 6}
+            rx={Math.min(round, (hole.h + 6) / 2)}
+            fill="none"
+            stroke="#fff"
+            strokeWidth="3"
+          />
+        )}
       </svg>
       <Blockers hole={hole} W={root.current.clientWidth} H={H} onOutside={onOutside} />
       {hole && (
@@ -170,10 +189,11 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
           <p className="el-tip-title">{step.title}</p>
           <p className="el-body2">{step.text}</p>
           <div className="el-tip-foot">
-            <button type="button" className="el-link el-caption" onClick={() => dispatch({ type: 'tour', step: null })}>
-              Skip tour
-            </button>
-            <span className="el-caption">{state.tour} of 5</span>
+            {!step.extra && (
+              <span className="el-caption">
+                {state.tour} of {STEP_COUNT}
+              </span>
+            )}
           </div>
         </div>
       )}

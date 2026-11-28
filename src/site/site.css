@@ -5,8 +5,11 @@
 @import './styles/taskbar.css'; /* Taskbar (menu bar) */
 @import './styles/windows.css'; /* Windows (README) and their open/close transition */
 @import './styles/work.css'; /* Work: glass card tokens, the card stack and the dots rail */
+@import './styles/art.css'; /* Work card art (art/) */
 @import './styles/garden.css'; /* Home Garden orbit (pages/GardenSwirl.jsx) and the scroll butterfly canvas */
 @import './styles/pages.css'; /* Inner pages (Garden, About) */
+@import './styles/case-study.css'; /* Case study pages (pages/CaseStudy.jsx) */
+@import './styles/interactives.css'; /* Case study interactives (interactives/) */
 @import './styles/footer.css'; /* Footer */
 @import './styles/responsive.css'; /* Tablet / mobile overrides and reduced motion for the sections above */
 @import './styles/home.css'; /* Home: the orbit desktop (desktop/OrbitDesktop.jsx) and its butterflies */

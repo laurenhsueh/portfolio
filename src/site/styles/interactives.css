@@ -1,0 +1,492 @@
+/* ── Case study interactives (src/site/interactives) ─────────────────────── */
+:root {
+  --huddle-red: #dc1e35;
+  --huddle-red-deep: #a8162a;
+  --huddle-grey: #d9d9d9;
+  --app-font: Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* shared buttons */
+.tour-btn {
+  font: 700 var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent-ink);
+  border: 1.5px solid var(--accent-ink);
+  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-2);
+  cursor: pointer;
+}
+.tour-btn-quiet {
+  color: var(--accent-ink);
+  background: transparent;
+}
+
+/* the tinted band every interactive sits on */
+.tour,
+.wordle,
+.compare {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--ph);
+  border-radius: 16px;
+}
+
+/* ── Guided phone ── */
+.tour {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: center;
+}
+.tour-phone {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(41, 35, 41, 0.22);
+  background: #fff;
+}
+.tour-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tour-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+}
+.tour-hit:focus-visible {
+  outline: 2px solid var(--huddle-red);
+  outline-offset: 0;
+}
+.tour-hot {
+  box-shadow:
+    0 0 0 2px var(--huddle-red),
+    0 0 0 6px rgba(220, 30, 53, 0.25);
+  animation: tour-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--huddle-red),
+      0 0 0 12px rgba(220, 30, 53, 0);
+  }
+}
+.tour-count {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+  margin: 0 0 var(--sp-1);
+}
+.tour-title {
+  font: 700 22px/1.25 var(--font-body);
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--sp-2);
+}
+.tour-text {
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 var(--sp-3);
+  min-height: 5lh;
+}
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+/* ── Wordle ── */
+.wordle {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: center;
+}
+.wordle-game {
+  font-family: var(--app-font);
+  background: #fff;
+  color: #1b1b1b;
+  border-radius: 24px;
+  padding: var(--sp-3) var(--sp-2);
+  box-shadow: 0 16px 40px rgba(41, 35, 41, 0.22);
+  text-align: center;
+}
+.wordle-game:focus-visible {
+  outline: 2px dashed var(--accent-ink);
+  outline-offset: 4px;
+}
+.wordle-head {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 var(--sp-2);
+}
+.wordle-grid {
+  display: grid;
+  gap: 6px;
+  justify-content: center;
+}
+.wordle-row {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  gap: 6px;
+}
+.wordle-cell {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 16px;
+  background: var(--huddle-grey);
+  color: #fff;
+}
+.wordle-cell.is-typing {
+  background: #ececec;
+  color: var(--huddle-red);
+}
+.wordle-cell.is-correct {
+  background: var(--huddle-red);
+}
+.wordle-cell.is-present {
+  background: var(--huddle-grey);
+  color: var(--huddle-red);
+  box-shadow: inset 0 0 0 3px var(--huddle-red);
+}
+.wordle-cell.is-absent {
+  color: #8a8a8a;
+}
+.wordle-note {
+  min-height: 1.4em;
+  font-size: 14px;
+  margin: var(--sp-2) 0 var(--sp-1);
+  color: var(--huddle-red-deep);
+}
+.wordle-keys {
+  display: grid;
+  gap: 6px;
+}
+.wordle-keyrow {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.wordle-key {
+  flex: 0 1 26px;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f1f1;
+  color: #444;
+  font: 600 13px var(--app-font);
+  cursor: pointer;
+  padding: 0;
+}
+.wordle-key.is-wide {
+  flex-basis: 48px;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #fff;
+}
+.wordle-key.is-del {
+  background: #4b4b4b;
+}
+.wordle-key.is-enter {
+  background: var(--huddle-red);
+}
+.wordle-key.is-correct {
+  background: var(--huddle-red);
+  color: #fff;
+}
+.wordle-key.is-present {
+  background: #fff;
+  color: var(--huddle-red);
+  box-shadow: inset 0 0 0 2px var(--huddle-red);
+}
+.wordle-key.is-absent {
+  background: #fafafa;
+  color: #c8c8c8;
+}
+.wordle-reveal-kicker {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 var(--sp-1);
+}
+.wordle-reveal-word {
+  font: 700 22px/1.25 var(--font-body);
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--sp-2);
+}
+.wordle-reveal-word span {
+  color: var(--accent-ink);
+}
+.wordle-about {
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 var(--sp-3);
+}
+.wordle-board-title {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 var(--sp-1);
+}
+.wordle-board {
+  list-style: decimal inside;
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.wordle-board li {
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.wordle-board li span:first-child {
+  margin-right: var(--sp-2);
+}
+.wordle-board li span:last-child {
+  float: right;
+}
+.wordle-board li.is-you {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* ── Compare sliders ── */
+.compare-stage {
+  position: relative;
+  margin: 0 auto;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: ew-resize;
+}
+.compare-layer {
+  display: block;
+}
+.compare-after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pos));
+}
+.compare-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(41, 35, 41, 0.25);
+  pointer-events: none;
+}
+.compare-handle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--huddle-red);
+  font: 700 14px var(--app-font);
+  box-shadow: 0 4px 12px rgba(41, 35, 41, 0.25);
+}
+.compare-tag {
+  position: absolute;
+  top: var(--sp-1);
+  font: 700 var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(41, 35, 41, 0.72);
+  padding: 2px var(--sp-1);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.compare-tag.is-before {
+  left: var(--sp-1);
+}
+.compare-tag.is-after {
+  right: var(--sp-1);
+}
+.compare-range {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.compare-stage:has(.compare-range:focus-visible) {
+  outline: 2px dashed var(--accent-ink);
+  outline-offset: 4px;
+}
+
+.compare-phone .compare-stage {
+  max-width: 300px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(41, 35, 41, 0.22);
+}
+.compare-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* brand sheet: identical layouts, only --r (corner radius) differs */
+.compare-brand .compare-stage {
+  max-width: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.brand-stage {
+  background: #fff;
+  color: #1b1b1b;
+  font-family: var(--app-font);
+  padding: var(--sp-6) var(--sp-4) var(--sp-4);
+}
+.brand-stage.is-sharp {
+  --r: 0px;
+  --r-pill: 0px;
+  background: #f4f4f4;
+}
+.brand-stage.is-round {
+  --r: 14px;
+  --r-pill: 999px;
+}
+.brand-sheet {
+  display: grid;
+  gap: var(--sp-3);
+}
+.brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.brand-btn {
+  padding: 8px 18px;
+  border: 1.5px solid var(--huddle-red);
+  color: var(--huddle-red);
+  border-radius: var(--r-pill);
+  font-weight: 500;
+}
+.brand-btn.is-solid {
+  background: var(--huddle-red);
+  color: #fff;
+}
+.brand-search {
+  border: 1.5px solid #c9c9c9;
+  border-radius: var(--r-pill);
+  padding: 10px 16px;
+  color: #777;
+}
+.brand-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.brand-card-img {
+  background: linear-gradient(160deg, #9bb7d4, #5d7a99 60%, #3c4f63);
+}
+.brand-card-body {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px 34px;
+  font-size: 14px;
+}
+.brand-card-body span {
+  color: #6b6b6b;
+}
+.brand-chip {
+  position: absolute;
+  left: 96px;
+  bottom: 0;
+  background: var(--huddle-red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-top-right-radius: var(--r);
+}
+.brand-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--huddle-red);
+  padding: 3px 8px;
+  border-radius: calc(var(--r) / 3);
+}
+.brand-tag.is-soft {
+  background: #9a9a9a;
+}
+.brand-avatar {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(160deg, #6fa7e0, #2e6db4);
+  border-radius: var(--r-pill);
+}
+.brand-fab {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--huddle-red);
+  color: #fff;
+  font-size: 26px;
+  border-radius: var(--r-pill);
+}
+
+/* ── small screens: stack, and keep the phone a sensible width ── */
+@media (max-width: 899px) {
+  .tour,
+  .wordle {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-4) var(--sp-3);
+    gap: var(--sp-4);
+  }
+  .tour-phone,
+  .wordle-game {
+    width: min(100%, 300px);
+    margin: 0 auto;
+  }
+  .compare {
+    padding: var(--sp-4) var(--sp-3);
+  }
+  .tour-text {
+    min-height: 0;
+  }
+  .brand-stage {
+    padding: var(--sp-6) var(--sp-3) var(--sp-3);
+  }
+  .wordle-row {
+    grid-template-columns: repeat(5, 36px);
+  }
+  .wordle-cell {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hot {
+    animation: none;
+  }
+}

@@ -79,7 +79,17 @@ export const eatenShare = (e) => (e.bites.length ? e.bites.filter((b) => b.done)
 /** style picker thumbnails (full colour) */
 export const STYLE_ICON = { elephant: A.logo, gorilla: A.gorillaIcon, bear: A.bearIcon }
 
+const iconHistory = {
+  viewBox: '0 0 24 24',
+  body:
+    '<circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.2"/>' +
+    '<path d="M3.5 12a8.5 8.5 0 1 0 2.49-6.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M3.5 3.5v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+}
+
 export const Icon = {
+  history: iconHistory,
   archive: A.iconArchive,
   archiveFill: A.iconArchiveFill,
   back: A.iconBack,

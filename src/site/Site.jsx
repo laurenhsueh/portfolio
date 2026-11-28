@@ -7,6 +7,8 @@ import { useHashRoute } from './hooks/useHashRoute'
 import Home from './pages/Home'
 import Garden from './pages/Garden'
 import About from './pages/About'
+import CaseStudy from './pages/CaseStudy'
+import { CASE_STUDIES } from './content/caseStudies'
 import { useScrollReveal } from './motion/useScrollReveal'
 
 const ButterflyLab = lazy(() => import('../lab/ButterflyLab'))
@@ -49,8 +51,11 @@ export default function Site() {
     )
   }
 
+  const study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)\/?$/)?.[1]]
+
   let page
-  if (route.startsWith('/garden')) page = <Garden />
+  if (study) page = <CaseStudy key={study.id} study={study} />
+  else if (route.startsWith('/garden')) page = <Garden />
   else if (route.startsWith('/about')) page = <About />
   else page = <Home route={route} theme={theme} />
 

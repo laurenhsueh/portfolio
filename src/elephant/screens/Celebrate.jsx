@@ -7,12 +7,12 @@ import { useApp } from '../ui'
 export default function Celebrate({ params }) {
   const { state, dispatch, nav } = useApp()
   const e = state.elephants.find((x) => x.id === params.id)
-  const first = e?.name === 'Onboarding' && state.tour === 3
+  const first = e?.name === 'Onboarding' && state.tour === 2
   const gone = useRef(false)
   const back = () => {
     if (gone.current) return
     gone.current = true
-    if (first) dispatch({ type: 'tour', step: 4 })
+    if (first) dispatch({ type: 'tour', step: 3 })
     nav.reset('home')
   }
   const backRef = useRef(back)

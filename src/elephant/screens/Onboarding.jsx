@@ -104,19 +104,40 @@ export function OnboardingStage({ pose, onBack }) {
 
 /* ── screens: each one is the content under the shared illustration ─────── */
 
-export function Intro() {
+// Three explainer slides (copy from the original "Final Mockup" page): the elephant, the
+// bites, the groups. The illustration above goes fork → apart → together with them.
+export const SLIDES = [
+  { pose: 'intro', title: 'Big tasks can feel overwhelming.', text: 'We call them elephants.' },
+  { pose: 'explode', title: 'Break them into smaller bites.', text: 'Complete one bite at a time.' },
+  { pose: 'together', title: 'Join study groups.', text: 'Compete with friends. Stay motivated.' },
+]
+
+export function Intro({ params }) {
   const { nav } = useApp()
+  const i = params.slide || 0
+  const last = i === SLIDES.length - 1
   return (
     <>
       <div className="el-stack16">
-        <h1 className="el-display">Every big task starts with a bite.</h1>
-        <p className="el-body el-secondary">Break down big tasks into manageable pieces.</p>
+        <h1 className="el-display">{SLIDES[i].title}</h1>
+        <p className="el-body el-secondary">{SLIDES[i].text}</p>
       </div>
       <Footer>
-        <Button onClick={() => nav.push('account')}>Sign up</Button>
-        <Button kind="secondary" onClick={() => nav.push('login')}>
-          Log in
-        </Button>
+        <div className="el-slidedots" aria-label={`Step ${i + 1} of ${SLIDES.length}`}>
+          {SLIDES.map((_, k) => (
+            <span key={k} className={k === i ? 'is-on' : ''} />
+          ))}
+        </div>
+        {last ? (
+          <>
+            <Button onClick={() => nav.push('account')}>Sign up</Button>
+            <Button kind="secondary" onClick={() => nav.push('login')}>
+              Log in
+            </Button>
+          </>
+        ) : (
+          <Button onClick={() => nav.push('intro', { slide: i + 1 })}>Next</Button>
+        )}
       </Footer>
     </>
   )

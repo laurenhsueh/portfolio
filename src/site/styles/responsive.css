@@ -120,14 +120,9 @@
   .readme-window .win-pane {
     padding: var(--sp-4);
   }
-  .work-card,
-  .work-card:nth-child(even) {
+  .work-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-3);
-    padding: var(--sp-3);
-  }
-  .work-card:nth-child(even) .work-card-media {
-    order: 0;
+    gap: var(--sp-4);
   }
   .work-rail {
     display: none;

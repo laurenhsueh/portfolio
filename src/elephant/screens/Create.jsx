@@ -5,7 +5,19 @@ import { Icon, STYLE_ICON, Svg } from '../art/Art'
 import { findDue, suggestBites } from '../bites'
 import { canTranscribe, deleteAudio, fmtTime, loadAudio, readFileText, saveAudio, useRecorder } from '../media'
 import { COLOR_KEYS, COLORS, STYLES, formatDue, newElephant, uid } from '../model'
-import { BackHeader, BigCard, Button, Footer, Grip, Sheet, SortableList, moveItem, textKeys, useApp } from '../ui'
+import {
+  BackHeader,
+  BigCard,
+  Button,
+  DateOverlay,
+  Footer,
+  Grip,
+  Sheet,
+  SortableList,
+  moveItem,
+  textKeys,
+  useApp,
+} from '../ui'
 
 const EMPTY = { name: '', details: '', attachments: [], bites: [], due: null, color: 'tan', style: 'elephant' }
 
@@ -27,7 +39,6 @@ export default function Create() {
       due: d.due,
       color: d.color,
       style: d.style,
-      pinned: true, // a new elephant starts pinned, ready for its first bite
       bites: d.bites.map((text) => ({ id: uid(), text, done: false, doneAt: null })),
       details: {
         text: d.details,
@@ -42,9 +53,9 @@ export default function Create() {
       },
     })
     dispatch({ type: 'addElephant', elephant: e })
-    const note = !state.seeded && state.tourDone
-    nav.reset('home', { note })
-    if (!note) toast(`${e.name} created`, snap)
+    nav.reset('home')
+    if (!state.pinHinted && !state.tour) dispatch({ type: 'pinHint', id: e.id })
+    else toast(`${e.name} created`, snap)
   }
 
   return step === 'bites' ? (
@@ -67,6 +78,14 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
   const rec = useRecorder()
   const fileInput = useRef(null)
   const [own, setOwn] = useState(null) // text while adding your own bite
+  const ownRef = useRef(null)
+  // Return or tapping away adds what you typed (once) and closes the field
+  const commitOwn = () => {
+    const t = ownRef.current?.trim()
+    ownRef.current = null
+    if (t) setD((x) => ({ ...x, bites: [...x.bites, t] }))
+    setOwn(null)
+  }
   const [reading, setReading] = useState(0)
   const [openAtt, setOpenAtt] = useState(null)
   const detailsRef = useRef(null)
@@ -129,7 +148,8 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
   return (
     <div className="el-screen el-pad el-between">
       <div className="el-stack16">
-        <BackHeader onBack={onBack} />
+        <BackHeader title="Create elephant" onBack={onBack} />
+        <h2 className="el-h3">Goal</h2>
 
         <div className="el-goal">
           <div className="el-stack12">
@@ -215,7 +235,7 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
           )}
         </div>
 
-        <h2 className="el-h3">Bites ({d.bites.length})</h2>
+        <h2 className="el-h3">Break it into bites ({d.bites.length})</h2>
         {d.bites.length > 0 && (
           <SortableList
             items={d.bites}
@@ -245,7 +265,14 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
           />
         )}
         {own === null ? (
-          <button type="button" className="el-row el-row--own" onClick={() => setOwn('')}>
+          <button
+            type="button"
+            className="el-row el-row--own"
+            onClick={() => {
+              ownRef.current = ''
+              setOwn('')
+            }}
+          >
             <Svg art={Icon.plus} className="el-icon20" />
             <span className="el-label">Add your own bite</span>
           </button>
@@ -253,9 +280,9 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
           <form
             className="el-row el-row--own"
             onSubmit={(e) => {
+              // Return does the same as tapping away: add it, then "Add your own bite" again below
               e.preventDefault()
-              if (own.trim()) addBite(own.trim())
-              setOwn('')
+              commitOwn()
             }}
           >
             <Svg art={Icon.plus} className="el-icon20" />
@@ -265,8 +292,11 @@ function BitesStep({ d, set, setD, onBack, onNext }) {
               aria-label="Your bite"
               autoFocus
               value={own}
-              onChange={(e) => setOwn(e.target.value)}
-              onBlur={() => !own.trim() && setOwn(null)}
+              onChange={(e) => {
+                ownRef.current = e.target.value
+                setOwn(e.target.value)
+              }}
+              onBlur={commitOwn}
             />
           </form>
         )}
@@ -428,7 +458,6 @@ function AttachmentSheet({ att, onClose, onRemove }) {
 }
 
 function ReadyStep({ d, set, onBack, onCreate }) {
-  const dueInput = useRef(null)
   const found = useMemo(
     () => findDue([d.details, ...d.attachments.filter((a) => a.type === 'voice').map((a) => a.text)].join(' \n')),
     [d.details, d.attachments],
@@ -447,42 +476,22 @@ function ReadyStep({ d, set, onBack, onCreate }) {
     bites: d.bites.map((text) => ({ text, done: false })),
     finishedAt: null,
   }
-  const toLocal = (iso) => {
-    const x = new Date(iso)
-    x.setMinutes(x.getMinutes() - x.getTimezoneOffset())
-    return x.toISOString().slice(0, 16)
-  }
-  const pickDue = () => {
-    const el = dueInput.current
-    try {
-      el.showPicker()
-    } catch {
-      el.focus()
-    }
-  }
 
   return (
     <div className="el-screen el-pad el-between">
       <div className="el-stack16">
         <BackHeader title="Almost ready" onBack={onBack} />
-        <BigCard e={preview} preview />
+        <div className="el-previewframe">
+          <BigCard e={preview} preview />
+        </div>
 
         <div className="el-stack8">
-          <label className="el-body2 el-secondary" htmlFor="el-due">
-            Due
-          </label>
+          <p className="el-body2 el-secondary">Due</p>
           <div className="el-duefield">
-            <button type="button" className={`el-input el-input--btn ${d.due ? '' : 'is-empty'}`} onClick={pickDue}>
+            <span className={`el-input el-input--btn ${d.due ? '' : 'is-empty'}`} aria-hidden>
               {d.due ? formatDue(d.due) : 'Add a due date'}
-            </button>
-            <input
-              id="el-due"
-              ref={dueInput}
-              type="datetime-local"
-              className="el-duefield-native"
-              value={d.due ? toLocal(d.due.at) : ''}
-              onChange={(e) => set({ due: e.target.value ? { at: new Date(e.target.value).toISOString() } : null })}
-            />
+            </span>
+            <DateOverlay value={d.due} onChange={(due) => set({ due })} label="Due date" />
             {d.due && (
               <button
                 type="button"

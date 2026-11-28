@@ -14,8 +14,9 @@ html[data-lab-theme='light'] .lab {
   bottom: 14px;
   z-index: 5;
   font:
-    12px/1.4 'Atkinson Hyperlegible Mono',
-    monospace;
+    12px/1.4 'Figtree',
+    system-ui,
+    sans-serif;
   color: #c9c9d6;
   pointer-events: none;
   user-select: none;
@@ -29,8 +30,9 @@ html[data-lab-theme='light'] .lab .hud {
   top: 14px;
   z-index: 5;
   font:
-    13px/1 'Atkinson Hyperlegible Mono',
-    monospace;
+    13px/1 'Figtree',
+    system-ui,
+    sans-serif;
   color: #db5b90;
   text-decoration: none;
 }

@@ -11,6 +11,7 @@
   padding: 0 var(--gutter);
   background: var(--taskbar);
   border-bottom: 1px solid var(--line);
+  font-family: var(--font-body);
   font-size: var(--text-body);
   letter-spacing: 0.02em;
   transition:
@@ -126,7 +127,7 @@
   transform: translateY(-2px);
 }
 .desktop-file-label {
-  font: var(--text-label)/1 var(--font-mono);
+  font: var(--text-label)/1 var(--font-body);
   letter-spacing: 0.05em;
   padding: var(--sp-1);
   border: 1px solid transparent;

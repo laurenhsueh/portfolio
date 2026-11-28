@@ -1,7 +1,7 @@
 // All app state in one reducer, kept in memory only: it lasts while you're in the Elephant
 // project and starts over when you leave or reload, so every visit is a fresh experience.
 import { createContext, useContext, useEffect, useReducer } from 'react'
-import { isFinished, onboardingElephant, sampleElephants, uid, AVATAR_COLORS } from './model'
+import { isFinished, onboardingElephant, uid, AVATAR_COLORS } from './model'
 import { scheduleJoins } from './groups'
 import { clearAudio } from './media'
 
@@ -13,7 +13,6 @@ export const initialState = {
   user: null, // { name, username, color }
   tour: null, // 1..5 while the onboarding tour runs
   tourDone: false,
-  seeded: false, // sample elephants added (after your first own elephant)
   elephants: [],
   groups: [],
   eaten: [], // { at, biteId } for every bite you've eaten: group boards count these
@@ -39,6 +38,8 @@ function reducer(state, a) {
       return { ...state, user: { ...state.user, name: a.name } }
     case 'tour':
       return { ...state, tour: a.step, tourDone: a.step == null ? true : state.tourDone }
+    case 'pinHint': // after your first own elephant: show how to pin it (once)
+      return { ...state, tour: 5, pinHint: a.id, pinHinted: true }
     case 'replayTour': {
       const has = state.elephants.some((e) => e.name === 'Onboarding' && !e.archived)
       return {
@@ -50,8 +51,6 @@ function reducer(state, a) {
     }
     case 'addElephant':
       return { ...state, elephants: [...state.elephants, a.elephant] }
-    case 'seedSamples':
-      return { ...state, seeded: true, elephants: [...state.elephants, ...sampleElephants()] }
     case 'updateElephant':
       return mapE(state, a.id, (e) => ({ ...e, ...a.patch }))
     case 'pin':
@@ -123,6 +122,8 @@ function reducer(state, a) {
         nudges: [],
         members: g.members.map((m) => ({ ...m, bonus: 0, joinAt: Math.min(m.joinAt, Date.now()) })),
       }))
+    case 'updateGroup':
+      return mapG(state, a.id, (g) => ({ ...g, ...a.patch }))
     case 'setGoal':
       return mapG(state, a.id, (g) => ({ ...g, goal: a.goal }))
     case 'leaveGroup':

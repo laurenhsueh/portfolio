@@ -75,13 +75,16 @@ function giveBack(st) {
 
 /** The page elements it flies between (looked up again if the page re-renders them). */
 function findElements(st) {
-  if (st.els && st.els.work?.isConnected) return st.els
-  st.els = {
-    work: document.getElementById('work'),
-    cards: [...document.querySelectorAll('[data-perch]')],
-    nest: document.querySelector('[data-nest]'),
-    garden: document.querySelector('[data-garden]'),
+  if (!st.els || !st.els.work?.isConnected) {
+    st.els = {
+      work: document.getElementById('work'),
+      nest: document.querySelector('[data-nest]'),
+      garden: document.querySelector('[data-garden]'),
+    }
   }
+  // the perch cards are re-read every time (only a handful): the Work grid moves them when it
+  // switches between 2 columns and 1. Ordered by row.
+  st.els.cards = [...document.querySelectorAll('[data-perch]')].sort((x, y) => x.dataset.perch - y.dataset.perch)
   return st.els
 }
 
@@ -109,10 +112,11 @@ function pickTarget(st, els, vw, vh) {
   const i = guide.active
   const card = cards[i] ?? cards[0]
   if (mode === 'card' && card) {
-    // small, landed on the card's top edge at the corner on its image side (cards alternate:
-    // image right on even cards). Measured live (one read a frame) so it rides the hover zoom.
+    // small, landed on the card's top edge at its outer corner: the Work grid marks one card per
+    // row and which side it's on (rows alternate left, right, ...). Measured live (one read a
+    // frame) so it rides the hover zoom.
     const r = card.getBoundingClientRect()
-    const imageRight = i % 2 === 0
+    const imageRight = card.dataset.perchSide === 'right'
     const span = clamp(vw * 0.11, 104, 160)
     st.corner = imageRight ? 1 : -1
     return {

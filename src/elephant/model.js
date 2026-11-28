@@ -98,50 +98,6 @@ export function onboardingElephant() {
   })
 }
 
-/** "More elephants are on your plate": the prototype's sample elephants, dated from today */
-export function sampleElephants() {
-  return [
-    newElephant({
-      name: 'Biology Proj',
-      due: { at: at(5, 10) },
-      color: 'mint',
-      pinned: true,
-      bites: [bite('Read chapter 4', true), bite('Label the cell diagram'), bite('Write the lab summary')],
-    }),
-    newElephant({
-      name: 'English Essay',
-      due: { at: at(1, 15, 30) },
-      color: 'pink',
-      bites: [
-        bite('Pick a thesis', true),
-        bite('Outline the argument', true),
-        bite('Write the intro', true),
-        bite('Body paragraphs'),
-        bite('Conclusion'),
-        bite('Proofread and submit'),
-      ],
-    }),
-    newElephant({
-      name: 'Python Proj',
-      due: { at: at(3, 14) },
-      color: 'periwinkle',
-      bites: [bite('Set up the repo'), bite('Write the parser'), bite('Add tests'), bite('Write the README')],
-    }),
-    newElephant({
-      name: 'Spanish Proj',
-      due: { at: at(6, 23, 59) },
-      color: 'mustard',
-      bites: [bite('Pick a topic'), bite('Write the script'), bite('Record the video')],
-    }),
-    newElephant({
-      name: 'Portfolio',
-      due: { at: at(9, 12) },
-      color: 'tan',
-      bites: [bite('Choose three projects'), bite('Write the case studies'), bite('Make the site')],
-    }),
-  ]
-}
-
 /** Plate order: pinned first, then by due date (no date last), then newest */
 export function byDue(a, b) {
   const da = a.due ? new Date(a.due.at).getTime() : Infinity

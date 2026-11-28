@@ -27,7 +27,7 @@
   align-items: baseline;
 }
 .footer-row dt {
-  font: var(--text-label) var(--font-mono);
+  font: var(--text-label) var(--font-body);
   letter-spacing: 0.06em;
   color: var(--ink-soft);
 }

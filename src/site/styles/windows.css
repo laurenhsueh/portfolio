@@ -23,7 +23,7 @@
 }
 .win-title {
   margin: 0;
-  font: 400 var(--text-label)/1 var(--font-mono);
+  font: 400 var(--text-label)/1 var(--font-body);
   letter-spacing: 0.08em;
 }
 .win-buttons {
@@ -43,7 +43,7 @@
     inset 1px 1px 0 var(--win-hi),
     inset -1px -1px 0 var(--win-lo);
   color: var(--win-edge);
-  font: 700 15px/1 var(--font-mono);
+  font: 700 15px/1 var(--font-body);
 }
 .win-btn-close {
   cursor: pointer;

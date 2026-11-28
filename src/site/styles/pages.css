@@ -53,7 +53,7 @@ a.file-row-name:hover {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
-  font: var(--text-label) var(--font-mono);
+  font: var(--text-label) var(--font-body);
   letter-spacing: 0.06em;
   color: var(--accent-ink);
   border: 1px solid var(--accent-ink);

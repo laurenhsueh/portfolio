@@ -1,0 +1,336 @@
+/* ── Case study pages (pages/CaseStudy.jsx) ───────────────────────────────── */
+/* captions and small labels on case studies (a step up from the site's 12px --text-label) */
+:root {
+  --text-caption: 14px;
+  --text-figcaption: 15px;
+}
+.cs {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--sp-8) max(20px, calc(var(--gutter) * 0.6)) var(--sp-15);
+}
+/* one column: every block (text, images, interactives, the details row) shares the same left
+   and right edge, centred on the page */
+.cs {
+  --cs-col: 800px;
+}
+.cs-intro,
+.cs-section,
+.cs-media.cs-media-img {
+  overflow: visible;
+}
+.cs-media-img img {
+  border-radius: 16px;
+}
+.cs-media-caption {
+  margin-top: var(--sp-1);
+  font-size: var(--text-figcaption);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.cs-end {
+  max-width: var(--cs-col);
+  margin-inline: auto;
+}
+.cs-back {
+  display: inline-block;
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  text-decoration: none;
+  margin-bottom: var(--sp-3);
+}
+/* the opening: back link, title, one-line summary, hero, then the details row */
+.cs-intro .cs-back {
+  margin-bottom: var(--sp-2);
+}
+/* the opening (summary, hero, details) is just there: no scroll fades in or out */
+.cs-intro [data-reveal]:not(.mt) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+/* the title rises in once on open (no butterfly to wait for here, so it starts right away) */
+.cs .mt {
+  --mt-start: 100ms;
+}
+.cs-intro .page-title {
+  font-size: clamp(40px, 4.6vw, 64px);
+  margin: 0 0 var(--sp-2);
+}
+.cs-link {
+  display: inline-block;
+  margin: calc(-1 * var(--sp-3)) 0 var(--sp-5);
+  font: 600 var(--text-caption) var(--font-body);
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-bottom: 1.5px solid currentColor;
+}
+.cs-link:hover {
+  opacity: 0.75;
+}
+.cs-intro .cs-summary {
+  margin: 0 0 var(--sp-5);
+  max-width: 56ch;
+}
+/* hero phones: a fixed, comfortable size rather than filling the screen */
+.cs-intro .cs-phones {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-4);
+}
+.cs-intro .cs-phone {
+  flex-basis: 220px;
+}
+.cs-intro .cs-meta {
+  margin: var(--sp-5) 0 var(--sp-10);
+}
+.cs-back:hover {
+  text-decoration: underline;
+}
+.cs-summary {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 0 0 var(--sp-6);
+}
+
+/* project details: four columns (label over value lines) */
+.cs-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-6) 0 var(--sp-10);
+  max-width: none;
+}
+.cs-meta-row {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.cs-meta dt {
+  font: 700 14px var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: var(--sp-1);
+}
+.cs-meta dd {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* sections */
+.cs-section {
+  margin-bottom: var(--sp-12);
+}
+.cs-h2 {
+  font: 700 clamp(24px, 2.6vw, 30px)/1.2 var(--font-body);
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--sp-3);
+}
+.cs-h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: var(--sp-6) 0 var(--sp-2);
+}
+.cs-p,
+.cs-list {
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin: 0 0 var(--sp-3);
+}
+.cs-p strong,
+.cs-list strong,
+.cs-table strong {
+  color: var(--ink);
+}
+.cs-list {
+  padding-left: var(--sp-3);
+}
+.cs-list li + li {
+  margin-top: var(--sp-1);
+}
+.cs-hmw {
+  font: 600 20px/1.4 var(--font-body);
+  color: var(--accent-ink);
+  margin: var(--sp-5) 0;
+  padding-left: var(--sp-3);
+  border-left: 3px solid var(--accent);
+}
+.cs-quote {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-3);
+  background: var(--accent-tint);
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+  line-height: 1.6;
+}
+.cs-quote.is-ph {
+  font-style: normal;
+  font-family: var(--font-body);
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px dashed var(--ph-edge);
+}
+
+/* tables */
+.cs-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 var(--sp-3);
+}
+.cs-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+.cs-table th,
+.cs-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+.cs-table th {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border-bottom: 1.5px solid var(--line-strong);
+}
+.cs-table td {
+  color: var(--ink-soft);
+}
+.cs-table td:first-child {
+  white-space: nowrap;
+}
+
+/* media and media slots */
+.cs-media {
+  margin: var(--sp-4) 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.cs-media img,
+.cs-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.cs-media-ph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ph);
+  border: 1px dashed var(--ph-edge);
+  padding: var(--sp-4);
+  text-align: center;
+}
+.cs-media-ph figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 44ch;
+}
+.cs-media-kind {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-ink);
+  padding: 2px var(--sp-1);
+}
+.cs-media-label {
+  line-height: 1.5;
+}
+.cs-media-file {
+  font: var(--text-caption) var(--font-body);
+  color: var(--ink-soft);
+}
+/* rows of phone screens */
+.cs-phones {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-5) var(--sp-4) var(--sp-3);
+  background: var(--ph);
+  border-radius: 16px;
+}
+.cs-phones-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-4);
+}
+.cs-phone {
+  flex: 0 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.cs-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(41, 35, 41, 0.18);
+  background: #fff;
+}
+.cs-phone-cap {
+  font: var(--text-caption) var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-top: var(--sp-1);
+}
+.cs-phones-label {
+  margin-top: var(--sp-2);
+  text-align: center;
+  font-size: var(--text-figcaption);
+  color: var(--ink-soft);
+}
+.cs-end {
+  padding-top: var(--sp-4);
+  border-top: 1.5px solid var(--line-strong);
+}
+
+@media (max-width: 899px) {
+  .cs-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-3);
+  }
+  .cs-media {
+    border-radius: 12px;
+  }
+  .cs-media-ph {
+    padding: var(--sp-2);
+  }
+  .cs-media-label {
+    font-size: 14px;
+  }
+  .cs-table td:first-child {
+    white-space: normal;
+  }
+  /* phones scroll sideways inside their band instead of shrinking to stamps */
+  .cs-phones {
+    padding: var(--sp-4) 0 var(--sp-3);
+  }
+  .cs-phones-row {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 var(--sp-3) var(--sp-3);
+    gap: var(--sp-3);
+  }
+  .cs-phone {
+    flex: 0 0 64%;
+    scroll-snap-align: center;
+  }
+  .cs-phones-row:has(.cs-phone:only-child) {
+    justify-content: center;
+  }
+}

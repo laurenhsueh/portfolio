@@ -59,6 +59,11 @@ const STEPS = {
     text: 'Tap the circle when it’s done.',
     round: 999,
   },
+  claim: {
+    target: '[data-tip="claim"]',
+    title: 'Take a step',
+    text: 'Tap “I’ll take it.” Everyone’s done steps fill the bar.',
+  },
   pin: {
     target: '[data-tip="pin"]',
     title: 'Keep it at the top',

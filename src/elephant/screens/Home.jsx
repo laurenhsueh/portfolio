@@ -6,6 +6,7 @@ import { AnimalArt, Icon, Svg, eatenShare } from '../art/Art'
 import { byDue, COLORS } from '../model'
 import { Avatar, BigCard, Check, DeckCard, DueButton, Grip, NavBar, Sheet, SortableList, useApp } from '../ui'
 import { Tour, useRect } from '../tour'
+import MoreSteps from './MoreSteps'
 
 export default function Home({ params = {} }) {
   const { state, dispatch, nav, toast, snapshot } = useApp()
@@ -375,143 +376,149 @@ function EatSheet({ id, onClose }) {
 
   return (
     <Sheet open={Boolean(e)} onClose={() => onClose()} label={el.name} className="el-eatsheet">
-      <div className="el-sheetcard" style={{ background: COLORS[el.color].surface }}>
-        <AnimalArt
-          style={el.style}
-          color={el.color}
-          size="sheet"
-          className="el-sheetcard-art"
-          progress={eatenShare(el)}
-        />
-        <div className="el-sheetcard-top">
-          <div className="el-stack8">
-            <h2 className="el-title">{el.name}</h2>
-            <DueButton e={el} onChange={(due) => dispatch({ type: 'setDue', id: el.id, due })} />
-          </div>
-          <button
-            type="button"
-            className="el-more"
-            aria-label="More options"
-            aria-expanded={menu}
-            onClick={() => setMenu((m) => !m)}
-          >
-            <Svg art={Icon.more} className="el-icon24" />
-          </button>
-          {menu && (
-            <div className="el-menu" role="menu">
+      {({ full }) => (
+        <>
+          <div className="el-sheetcard" style={{ background: COLORS[el.color].surface }}>
+            <AnimalArt
+              style={el.style}
+              color={el.color}
+              size="sheet"
+              className="el-sheetcard-art"
+              progress={eatenShare(el)}
+            />
+            <div className="el-sheetcard-top">
+              <div className="el-stack8">
+                <h2 className="el-title">{el.name}</h2>
+                <DueButton e={el} onChange={(due) => dispatch({ type: 'setDue', id: el.id, due })} />
+              </div>
               <button
                 type="button"
-                role="menuitem"
-                onClick={() => {
-                  dispatch({ type: 'pin', id: el.id, pinned: !el.pinned })
-                  setMenu(false)
-                }}
+                className="el-more"
+                aria-label="More options"
+                aria-expanded={menu}
+                onClick={() => setMenu((m) => !m)}
               >
-                {el.pinned ? 'Unpin' : 'Pin'}
+                <Svg art={Icon.more} className="el-icon24" />
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="is-danger"
-                onClick={() => {
-                  const snap = snapshot()
-                  dispatch({ type: 'archive', id: el.id })
-                  toast(`${el.name} moved to archive`, snap)
-                  onClose()
-                }}
-              >
-                Move to archive
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="el-stack8 el-w100">
-        <h3 className="el-h3">
-          Steps left ({next.length}
-          {el.bites.length ? ` of ${el.bites.length}` : ''})
-        </h3>
-        <SortableList
-          items={next}
-          keyOf={(b) => b.id}
-          onMove={(from, to) => {
-            // step the dragged bite past each one it crossed
-            const step = to > from ? 1 : -1
-            for (let k = from; k !== to; k += step)
-              dispatch({ type: 'moveBite', id: el.id, biteId: next[from].id, toId: next[k + step].id })
-          }}
-          renderItem={(b, i, handle) => (
-            <div
-              className={`el-bite el-bite--row ${leaving === b.id ? 'is-eating' : ''}`}
-              data-tip={state.tour === 'first-step' && i === 0 ? 'first-step' : undefined}
-            >
-              <button type="button" className="el-bite-main" onClick={() => eat(b)}>
-                <Check done={leaving === b.id} />
-                <span className="el-grow">{b.text}</span>
-              </button>
-              {next.length > 1 && (
-                <button
-                  type="button"
-                  className="el-grip"
-                  aria-label={`Move ${b.text}. Drag, or use the arrow keys.`}
-                  {...handle}
-                >
-                  <Grip />
-                </button>
+              {menu && (
+                <div className="el-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      dispatch({ type: 'pin', id: el.id, pinned: !el.pinned })
+                      setMenu(false)
+                    }}
+                  >
+                    {el.pinned ? 'Unpin' : 'Pin'}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="is-danger"
+                    onClick={() => {
+                      const snap = snapshot()
+                      dispatch({ type: 'archive', id: el.id })
+                      toast(`${el.name} moved to archive`, snap)
+                      onClose()
+                    }}
+                  >
+                    Move to archive
+                  </button>
+                </div>
               )}
             </div>
-          )}
-        />
-        {adding ? (
-          <form className="el-addbite" onSubmit={add}>
-            <Svg art={Icon.plus} className="el-icon24 el-subtle" />
-            <input
-              className="el-addbite-input"
-              placeholder="New step"
-              aria-label="New step"
-              value={text}
-              autoFocus
-              onChange={(ev) => {
-                textRef.current = ev.target.value
-                setText(ev.target.value)
-              }}
-              onBlur={commit}
-            />
-          </form>
-        ) : (
-          <button type="button" className="el-addbite" onClick={() => setAdding(true)}>
-            <Svg art={Icon.plus} className="el-icon24 el-subtle" />
-            <span className="el-body2 el-secondary">Add a step</span>
-          </button>
-        )}
-      </div>
+          </div>
 
-      {eaten.length > 0 && (
-        <div className="el-stack8 el-w100">
-          <button
-            type="button"
-            className="el-eatenhead"
-            aria-expanded={showEaten}
-            onClick={() => setShowEaten((s) => !s)}
-          >
-            <span className="el-h3">Done ({eaten.length})</span>
-            <Svg art={Icon.chevron} className={`el-icon20 el-subtle el-chev ${showEaten ? 'is-open' : ''}`} />
-          </button>
-          {showEaten &&
-            eaten.map((b) => (
+          <div className="el-stack8 el-w100">
+            <h3 className="el-h3">
+              Steps left ({next.length}
+              {el.bites.length ? ` of ${el.bites.length}` : ''})
+            </h3>
+            <SortableList
+              items={next}
+              keyOf={(b) => b.id}
+              onMove={(from, to) => {
+                // step the dragged bite past each one it crossed
+                const step = to > from ? 1 : -1
+                for (let k = from; k !== to; k += step)
+                  dispatch({ type: 'moveBite', id: el.id, biteId: next[from].id, toId: next[k + step].id })
+              }}
+              renderItem={(b, i, handle) => (
+                <div
+                  className={`el-bite el-bite--row ${leaving === b.id ? 'is-eating' : ''}`}
+                  data-tip={state.tour === 'first-step' && i === 0 ? 'first-step' : undefined}
+                >
+                  <button type="button" className="el-bite-main" onClick={() => eat(b)}>
+                    <Check done={leaving === b.id} />
+                    <span className="el-grow">{b.text}</span>
+                  </button>
+                  {next.length > 1 && (
+                    <button
+                      type="button"
+                      className="el-grip"
+                      aria-label={`Move ${b.text}. Drag, or use the arrow keys.`}
+                      {...handle}
+                    >
+                      <Grip />
+                    </button>
+                  )}
+                </div>
+              )}
+            />
+            {adding ? (
+              <form className="el-addbite" onSubmit={add}>
+                <Svg art={Icon.plus} className="el-icon24 el-subtle" />
+                <input
+                  className="el-addbite-input"
+                  placeholder="New step"
+                  aria-label="New step"
+                  value={text}
+                  autoFocus
+                  onChange={(ev) => {
+                    textRef.current = ev.target.value
+                    setText(ev.target.value)
+                  }}
+                  onBlur={commit}
+                />
+              </form>
+            ) : (
+              <button type="button" className="el-addbite" onClick={() => setAdding(true)}>
+                <Svg art={Icon.plus} className="el-icon24 el-subtle" />
+                <span className="el-body2 el-secondary">Add a step</span>
+              </button>
+            )}
+          </div>
+
+          {eaten.length > 0 && (
+            <div className="el-stack8 el-w100">
               <button
                 type="button"
-                key={b.id}
-                className="el-bite is-done"
-                onClick={() => dispatch({ type: 'toggleBite', id: el.id, biteId: b.id })}
-                aria-label={`${b.text}, done. Tap to put it back.`}
+                className="el-eatenhead"
+                aria-expanded={showEaten}
+                onClick={() => setShowEaten((s) => !s)}
               >
-                <Check done />
-                <span>{b.text}</span>
+                <span className="el-h3">Done ({eaten.length})</span>
+                <Svg art={Icon.chevron} className={`el-icon20 el-subtle el-chev ${showEaten ? 'is-open' : ''}`} />
               </button>
-            ))}
-        </div>
+              {showEaten &&
+                eaten.map((b) => (
+                  <button
+                    type="button"
+                    key={b.id}
+                    className="el-bite is-done"
+                    onClick={() => dispatch({ type: 'toggleBite', id: el.id, biteId: b.id })}
+                    aria-label={`${b.text}, done. Tap to put it back.`}
+                  >
+                    <Check done />
+                    <span>{b.text}</span>
+                  </button>
+                ))}
+            </div>
+          )}
+          {/* swiped up to full screen: add details, voice or files for more suggested steps */}
+          {full && <MoreSteps el={el} />}
+        </>
       )}
     </Sheet>
   )

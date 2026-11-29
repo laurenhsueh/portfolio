@@ -2490,20 +2490,26 @@
 
 /* ── group task: steps with owners ───────────────────────────────────────── */
 .el-gstep {
+  /* same pill as a step in a task (.el-bite) */
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 8px 10px 8px 12px;
-  border-radius: 16px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--border-default);
   background: var(--surface-default);
-  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.el-gstep .el-body2 {
+  color: var(--text-secondary);
 }
 .el-gstep.is-yours {
-  border: 2px solid var(--border-action);
+  border-color: var(--border-action);
 }
 .el-gstep.is-done {
   background: var(--surface-subtle);
+  border-color: var(--border-subtle);
 }
 .el-gstep.is-done .el-body2 {
   text-decoration: line-through;
@@ -2609,4 +2615,35 @@
   .el-phone select {
     font-size: 16px;
   }
+}
+
+/* sheets: swipe up to fill the screen, swipe down to shrink, then close */
+.el-sheet {
+  transition:
+    transform 0.2s,
+    max-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    min-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.3s;
+}
+.el-sheet.is-full {
+  max-height: 100%;
+  min-height: 100%;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+}
+.el-phone .el-grabber-hit {
+  width: 100%;
+  border: 0;
+}
+
+/* full-screen task: "Get more steps" */
+.el-moresteps {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  animation: el-fade 0.3s ease-out both;
+}
+.el-goal--compact {
+  min-height: 0;
+  padding: 16px;
 }

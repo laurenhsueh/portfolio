@@ -6,6 +6,7 @@ import { AnimalArt, Icon, Svg } from '../art/Art'
 import { inviteLink, joined, joinedGroup, progress } from '../groups'
 import { COLORS, formatDue } from '../model'
 import { Avatar, BackHeader, Button, Check, NavBar, Sheet, useApp } from '../ui'
+import { Tour } from '../tour'
 
 export function useNow(ms = 3000) {
   const [now, setNow] = useState(Date.now)
@@ -155,6 +156,12 @@ export function Group({ params }) {
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
   const textRef = useRef('')
+  // first visit: spotlight an open step and show how claiming works (once)
+  useEffect(() => {
+    const open = g?.steps.some((x) => !x.owner && !x.done)
+    if (!state.tips.claim && !state.tour && open) dispatch({ type: 'tour', step: 'claim', tipFor: g.id })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   if (!g) return null
 
   const p = progress(g)
@@ -165,11 +172,7 @@ export function Group({ params }) {
   ]
   const who = (id) => people.find((x) => x.id === id) || g.members.find((m) => m.id === id)
   const alone = people.length === 1
-  const showHint = !state.tips.groups
-  const hint =
-    p.total && p.done === p.total
-      ? 'Every step is done. Nice work, team.'
-      : `${p.total - p.done} left${p.open ? ` · ${p.open} nobody has taken yet` : ''}`
+  const firstOpen = g.steps.find((s) => !s.owner && !s.done)
 
   const invite = async () => {
     const ok = await share(`Help me with ${g.name} on Elephant`, inviteLink(g), toast)
@@ -191,7 +194,12 @@ export function Group({ params }) {
         {/* the shared progress: label, big number, bar, who's in */}
         <button type="button" className="el-progress" onClick={() => setSettings(true)} aria-label="Group settings">
           <span className="el-progress-head">
-            <Svg art={Icon.groups} className="el-icon24 el-progress-icon" />
+            {/* who's in the group, where the icon used to be */}
+            <span className="el-avatars" aria-label={`${people.length} in this group`}>
+              {people.slice(0, 5).map((m) => (
+                <Avatar key={m.id} color={m.color} size={26} name={m.name} />
+              ))}
+            </span>
             <span className="el-body el-strong el-grow">Group progress</span>
             <Svg art={Icon.more} className="el-icon24 el-progress-more" />
           </span>
@@ -203,32 +211,12 @@ export function Group({ params }) {
           <span className="el-goalbar">
             <span style={{ width: `${pct}%`, background: COLORS[g.color].accent }} />
           </span>
-          <span className="el-progress-foot">
-            <span className="el-body2 el-secondary el-grow">
-              {hint}
-              {g.due ? ` · due ${formatDue(g.due)}` : ''}
+          {(p.done === p.total && p.total > 0) || g.due ? (
+            <span className="el-body2 el-secondary">
+              {p.total && p.done === p.total ? 'All done. Nice work, team.' : `Due ${formatDue(g.due)}`}
             </span>
-            <span className="el-avatars" aria-label={`${people.length} in this group`}>
-              {people.slice(0, 5).map((m) => (
-                <Avatar key={m.id} color={m.color} size={24} name={m.name} />
-              ))}
-            </span>
-          </span>
+          ) : null}
         </button>
-
-        {showHint && (
-          <div className="el-coach is-top" role="note">
-            <span className="el-body2">Tap “I’ll take it” to claim a step. Everyone’s done steps fill the bar.</span>
-            <button
-              type="button"
-              className="el-coach-x"
-              aria-label="Dismiss tip"
-              onClick={() => dispatch({ type: 'tipSeen', tip: 'groups' })}
-            >
-              <Svg art={Icon.close} className="el-icon12" />
-            </button>
-          </div>
-        )}
 
         {alone && (
           <div className="el-invitecard">
@@ -249,7 +237,11 @@ export function Group({ params }) {
             const owner = s.owner && s.owner !== 'you' ? who(s.owner) : null
             const yours = s.owner === 'you'
             return (
-              <div key={s.id} className={`el-gstep ${s.done ? 'is-done' : ''} ${yours ? 'is-yours' : ''}`}>
+              <div
+                key={s.id}
+                className={`el-gstep ${s.done ? 'is-done' : ''} ${yours ? 'is-yours' : ''}`}
+                data-tip={state.tour === 'claim' && s.id === firstOpen?.id ? 'claim' : undefined}
+              >
                 {yours || (s.done && !owner) ? (
                   <button
                     type="button"
@@ -271,7 +263,7 @@ export function Group({ params }) {
                     className="el-pillbtn el-pillbtn--sm"
                     onClick={() => {
                       dispatch({ type: 'claimStep', id: g.id, stepId: s.id })
-                      if (showHint) dispatch({ type: 'tipSeen', tip: 'groups' })
+                      if (state.tour === 'claim') dispatch({ type: 'tour', step: null })
                     }}
                   >
                     I’ll take it
@@ -329,6 +321,8 @@ export function Group({ params }) {
       </div>
 
       <NavBar active="groups" />
+
+      <Tour onOutside={() => dispatch({ type: 'tour', step: null })} />
 
       <GroupSettings g={g} open={settings} onClose={() => setSettings(false)} onInvite={invite} />
     </div>

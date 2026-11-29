@@ -78,11 +78,16 @@ export function NavBar({ active }) {
 export function Sheet({ open, onClose, children, className = '', label }) {
   const [drag, setDrag] = useState(0)
   const [shown, setShown] = useState(open)
+  // swipe up: full screen; swipe down: back to normal height, then closed
+  const [full, setFull] = useState(false)
+  const fullRef = useRef(false)
+  fullRef.current = full
   const sheet = useRef(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
   useEffect(() => {
     if (open) setShown(true)
+    else setFull(false)
   }, [open])
   useEffect(() => {
     if (!open) return
@@ -95,7 +100,7 @@ export function Sheet({ open, onClose, children, className = '', label }) {
     const el = sheet.current
     if (!shown || !el) return
     let startY = null
-    let dragging = false
+    let dragging = false // 'down' | 'up' once a swipe is under way
     let dy = 0
     let swallowClick = false
     const blocked = (t) => t.closest?.('.el-grip, input, textarea, select')
@@ -107,17 +112,26 @@ export function Sheet({ open, onClose, children, className = '', label }) {
     const track = (y) => {
       if (startY == null) return false
       const d = y - startY
-      if (!dragging && d > 6 && el.scrollTop <= 0) dragging = true
-      if (dragging) {
+      if (!dragging && d > 6 && el.scrollTop <= 0) dragging = 'down'
+      // not full yet: an upward swipe grows the sheet instead of scrolling it
+      else if (!dragging && d < -6 && !fullRef.current) dragging = 'up'
+      if (dragging === 'down') {
         dy = Math.max(0, d - 6)
         setDrag(dy)
+      } else if (dragging === 'up') {
+        dy = Math.min(0, d + 6)
+        setDrag(Math.max(dy, -40) / 2) // a little give, then it snaps up on release
       }
-      return dragging
+      return Boolean(dragging)
     }
     const end = () => {
       if (dragging) {
         swallowClick = true
-        if (dy > 90) closeRef.current()
+        if (dragging === 'up' && dy < -40) setFull(true)
+        else if (dragging === 'down' && dy > 90) {
+          if (fullRef.current) setFull(false)
+          else closeRef.current()
+        }
       }
       startY = null
       dragging = false
@@ -171,16 +185,22 @@ export function Sheet({ open, onClose, children, className = '', label }) {
       />
       <div
         ref={sheet}
-        className={`el-sheet ${className} ${drag ? 'is-dragging' : ''}`}
+        className={`el-sheet ${className} ${drag ? 'is-dragging' : ''} ${full ? 'is-full' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={label}
         style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
       >
-        <div className="el-grabber-hit">
+        <button
+          type="button"
+          className="el-grabber-hit"
+          aria-label={full ? 'Shrink sheet' : 'Expand sheet to full screen'}
+          onClick={() => setFull((f) => !f)}
+        >
           <div className="el-grabber" />
-        </div>
-        {children}
+        </button>
+        {/* children can be a function to show extra content when full screen */}
+        {typeof children === 'function' ? children({ full }) : children}
       </div>
     </div>
   )

@@ -403,7 +403,11 @@ function BitesStep({ d, set, setD, title, group, first, onBack, onNext }) {
       </div>
 
       <Footer>
-        <Button onClick={onNext} disabled={!d.name.trim()}>
+        {/* a task needs a name and at least one step */}
+        {d.name.trim() && !d.bites.length && (
+          <p className="el-caption el-secondary el-center">Add at least one step to continue.</p>
+        )}
+        <Button onClick={onNext} disabled={!d.name.trim() || !d.bites.length}>
           Next
         </Button>
       </Footer>

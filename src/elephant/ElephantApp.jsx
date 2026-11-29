@@ -17,6 +17,32 @@ import Profile from './screens/Profile'
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@700&display=swap'
 
+/**
+ * While the app is open on a phone, the page behind it must stay still: no rubber-band scroll or
+ * pull-to-refresh, and no pinch-zoomed layout. Restored when you leave for the rest of the site.
+ */
+function useAppShell() {
+  useEffect(() => {
+    // same breakpoint as the full-screen layout in elephant.css
+    if (!matchMedia('(max-width: 600px), (max-height: 640px)').matches) return
+    const html = document.documentElement
+    const meta = document.querySelector('meta[name="viewport"]')
+    const prev = {
+      meta: meta?.getAttribute('content'),
+      overflow: html.style.overflow,
+      osb: html.style.overscrollBehavior,
+    }
+    meta?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
+    html.style.overflow = 'hidden'
+    html.style.overscrollBehavior = 'none'
+    return () => {
+      if (meta && prev.meta) meta.setAttribute('content', prev.meta)
+      html.style.overflow = prev.overflow
+      html.style.overscrollBehavior = prev.osb
+    }
+  }, [])
+}
+
 function useFonts() {
   useEffect(() => {
     if (document.querySelector(`link[href="${FONTS}"]`)) return
@@ -46,6 +72,7 @@ const SCREENS = {
 
 export default function ElephantApp() {
   useFonts()
+  useAppShell()
   const [state, dispatch] = useStoreReducer()
   const stateRef = useRef(state)
   stateRef.current = state

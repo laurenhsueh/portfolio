@@ -128,9 +128,16 @@
   .el-pagenote {
     display: none;
   }
+  /* the app is the whole screen and nothing behind it scrolls, bounces or zooms */
+  .el-page {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .el-phone {
     width: 100%;
-    height: 100svh;
+    height: 100%;
     min-height: 0;
     border-radius: 0;
     box-shadow: none;
@@ -2583,4 +2590,23 @@
 }
 .el-phone .el-takebite:active {
   transform: scale(0.96);
+}
+
+/* feel like an app on phones: no double-tap zoom, no iOS text inflation, no zoom-on-focus
+   (iOS zooms into any text field under 16px, so fields are 16px on touch screens) */
+.el-phone {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.el-screen,
+.el-sheet {
+  overscroll-behavior: contain;
+}
+@media (pointer: coarse) {
+  .el-phone input:not([type='file']),
+  .el-phone textarea,
+  .el-phone select {
+    font-size: 16px;
+  }
 }

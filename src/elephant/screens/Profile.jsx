@@ -1,10 +1,10 @@
-// Your name, the tour again, and starting over from the beginning.
+// Your name, and starting over from the beginning.
 import { useState } from 'react'
 import { resetEverything } from '../store'
 import { Avatar, BackHeader, Button, Footer, Sheet, useApp } from '../ui'
 
 export default function Profile() {
-  const { state, dispatch, nav, toast } = useApp()
+  const { state, dispatch, nav, toast, snapshot } = useApp()
   const [name, setName] = useState(state.user?.name || '')
   const [confirm, setConfirm] = useState(false)
   const plate = state.elephants.filter((e) => !e.archived).length
@@ -19,7 +19,7 @@ export default function Profile() {
           <div>
             <p className="el-h2">{state.user?.name}</p>
             <p className="el-body2 el-secondary">
-              {plate} on your plate · {eaten} bite{eaten === 1 ? '' : 's'} eaten
+              {plate} task{plate === 1 ? '' : 's'} · {eaten} step{eaten === 1 ? '' : 's'} done
             </p>
           </div>
         </div>
@@ -28,8 +28,9 @@ export default function Profile() {
           onSubmit={(e) => {
             e.preventDefault()
             if (!name.trim()) return
+            const snap = snapshot()
             dispatch({ type: 'setName', name: name.trim() })
-            toast('Name saved')
+            toast('Name saved', snap)
           }}
         >
           <label className="el-body2 el-secondary" htmlFor="el-name">
@@ -54,15 +55,6 @@ export default function Profile() {
         </form>
       </div>
       <Footer>
-        <Button
-          kind="secondary"
-          onClick={() => {
-            dispatch({ type: 'replayTour' })
-            nav.reset('home')
-          }}
-        >
-          Replay the tour
-        </Button>
         <Button kind="danger" onClick={() => setConfirm(true)}>
           Start over
         </Button>
@@ -72,7 +64,7 @@ export default function Profile() {
         <div className="el-stack16 el-w100">
           <h2 className="el-h1">Start over?</h2>
           <p className="el-body el-secondary">
-            This clears your elephants, groups, voice notes and name, and starts the experience from the beginning.
+            This clears your tasks, groups, voice notes and name, and starts the experience from the beginning.
           </p>
           <Button
             kind="danger"

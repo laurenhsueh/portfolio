@@ -1,7 +1,7 @@
 // All app state in one reducer, kept in memory only: it lasts while you're in the Elephant
 // project and starts over when you leave or reload, so every visit is a fresh experience.
 import { createContext, useContext, useEffect, useReducer } from 'react'
-import { isFinished, onboardingElephant, uid, AVATAR_COLORS } from './model'
+import { isFinished, uid, AVATAR_COLORS } from './model'
 import { scheduleJoins } from './groups'
 import { clearAudio } from './media'
 
@@ -11,8 +11,9 @@ const LEGACY_KEYS = ['lh-elephant-v1', 'lh-elephant-draft', 'lh-elephant-route']
 export const initialState = {
   v: 1,
   user: null, // { name, username, color }
-  tour: null, // 1..5 while the onboarding tour runs
-  tourDone: false,
+  tour: null, // the spotlight tip showing, if any: 'name' | 'details' | 'first-step' | 'remove'
+  tipFor: null, // the task that tip points at
+  tips: {}, // spotlight tips already shown, plus the inline 'groups' one
   elephants: [],
   groups: [],
   eaten: [], // { at, biteId } for every bite you've eaten: group boards count these
@@ -31,24 +32,18 @@ function reducer(state, a) {
       return {
         ...state,
         user: { name: a.name, username: a.username || '', color: AVATAR_COLORS[0] },
-        elephants: state.elephants.length ? state.elephants : [onboardingElephant()],
-        tour: state.tourDone ? null : 1,
       }
     case 'setName':
       return { ...state, user: { ...state.user, name: a.name } }
-    case 'tour':
-      return { ...state, tour: a.step, tourDone: a.step == null ? true : state.tourDone }
-    case 'pinHint': // after your first own elephant: show how to pin it (once)
-      return { ...state, tour: 5, pinHint: a.id, pinHinted: true }
-    case 'replayTour': {
-      const has = state.elephants.some((e) => e.name === 'Onboarding' && !e.archived)
+    case 'tour': // show (or clear) a spotlight tip; each one shows once
       return {
         ...state,
-        tourDone: false,
-        tour: 1,
-        elephants: has ? state.elephants : [onboardingElephant(), ...state.elephants],
+        tour: a.step,
+        tipFor: a.step ? a.tipFor || state.tipFor : null,
+        tips: a.step ? { ...state.tips, [a.step]: true } : state.tips,
       }
-    }
+    case 'tipSeen':
+      return { ...state, tips: { ...state.tips, [a.tip]: true } }
     case 'addElephant':
       return { ...state, elephants: [...state.elephants, a.elephant] }
     case 'updateElephant':
@@ -103,29 +98,31 @@ function reducer(state, a) {
 
     case 'addGroup':
       return { ...state, groups: [...state.groups, a.group] }
+    case 'setGroup': // the simulation moved friends forward
+      return mapG(state, a.group.id, () => a.group)
     case 'invite': // shared the link: friends trickle in
       return mapG(state, a.id, (g) =>
         g.invited ? g : { ...g, invited: true, members: [...g.members, ...scheduleJoins(g)] },
       )
-    case 'nudge':
+    case 'claimStep': // "I'll take it" (or let it go again)
       return mapG(state, a.id, (g) => ({
         ...g,
-        nudges: [...g.nudges, { to: a.memberId, text: a.text, at: Date.now() }],
-        // a nudge works: they eat a bite
-        members: g.members.map((m) => (m.id === a.memberId ? { ...m, bonus: (m.bonus || 0) + 1 } : m)),
+        steps: g.steps.map((s) => (s.id === a.stepId ? { ...s, owner: a.release ? null : 'you' } : s)),
       }))
-    case 'nextWeek':
+    case 'toggleGroupStep':
       return mapG(state, a.id, (g) => ({
         ...g,
-        goal: a.goal,
-        weekStart: Date.now(),
-        nudges: [],
-        members: g.members.map((m) => ({ ...m, bonus: 0, joinAt: Math.min(m.joinAt, Date.now()) })),
+        steps: g.steps.map((s) =>
+          s.id === a.stepId ? { ...s, done: !s.done, doneAt: s.done ? null : Date.now() } : s,
+        ),
+      }))
+    case 'addGroupStep':
+      return mapG(state, a.id, (g) => ({
+        ...g,
+        steps: [...g.steps, { id: uid(), text: a.text, owner: null, done: false, doneAt: null }],
       }))
     case 'updateGroup':
       return mapG(state, a.id, (g) => ({ ...g, ...a.patch }))
-    case 'setGoal':
-      return mapG(state, a.id, (g) => ({ ...g, goal: a.goal }))
     case 'leaveGroup':
       return { ...state, groups: state.groups.filter((g) => g.id !== a.id) }
     default:

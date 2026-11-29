@@ -1,16 +1,17 @@
-// Elephant: a to-do app that breaks big tasks into bites. Built from Lauren's "Final Mockup v2"
+// Elephant: a to-do app that breaks big tasks into small steps and shows where to start. Built from Lauren's "Final Mockup v2"
 // Figma page. Lives in the Garden at #/garden/elephant: a phone frame on wide screens, full screen
 // on phones. Nothing is saved: leaving or reloading starts the experience over.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './elephant.css'
 import { StoreProvider, useStoreReducer } from './store'
 import { AppCtx, Toast } from './ui'
-import { Account, ChooseName, Intro, OnboardingStage, POSE, SLIDES, Splash } from './screens/Onboarding'
+import { Account, ChooseName, Intro, OnboardingStage, POSE, Splash } from './screens/Onboarding'
 import Home from './screens/Home'
 import Celebrate from './screens/Celebrate'
 import Create from './screens/Create'
 import Archive from './screens/Archive'
-import Groups, { Group, NewGroup, Recap } from './screens/Groups'
+import Groups, { Group } from './screens/Groups'
+import { simulate } from './groups'
 import Profile from './screens/Profile'
 
 const FONTS =
@@ -38,9 +39,8 @@ const SCREENS = {
   create: Create,
   archive: Archive,
   groups: Groups,
-  newGroup: NewGroup,
+  newGroup: (p) => <Create {...p} group />,
   group: Group,
-  recap: Recap,
   profile: Profile,
 }
 
@@ -51,6 +51,8 @@ export default function ElephantApp() {
   stateRef.current = state
   const [stack, setStack] = useState([{ name: 'splash', key: 0 }])
   const [toastMsg, setToastMsg] = useState(null)
+  const stackRef = useRef(stack)
+  stackRef.current = stack
   const root = useRef(null)
   const keyRef = useRef(1)
 
@@ -61,6 +63,9 @@ export default function ElephantApp() {
       replace: (name, params) => setStack((s) => [...s.slice(0, -1), entry(name, params)]),
       pop: () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : [entry('home')])),
       reset: (name, params) => setStack([entry(name, params)]),
+      // change the current screen's params without remounting it (e.g. a one-time "open")
+      patchTop: (patch) =>
+        setStack((s) => s.map((e, i) => (i === s.length - 1 ? { ...e, params: { ...e.params, ...patch } } : e))),
     }
   }, [])
 
@@ -94,11 +99,19 @@ export default function ElephantApp() {
         }
       }
       seen.current = joined
+      // friends claim and finish steps; say so when you're looking at that group
+      const top = stackRef.current[stackRef.current.length - 1]
+      for (const g of stateRef.current.groups) {
+        const res = simulate(g, now)
+        if (!res) continue
+        dispatch({ type: 'setGroup', group: res.group })
+        if (res.events.length && top?.name === 'group' && top.params?.id === g.id) toast(res.events[0])
+      }
     }
     check()
     const t = setInterval(check, 2000)
     return () => clearInterval(t)
-  }, [toast])
+  }, [toast, dispatch])
 
   const top = stack[stack.length - 1]
   const Screen = SCREENS[top.name]
@@ -129,10 +142,7 @@ export default function ElephantApp() {
                     // one screen for all of onboarding, so the illustration stays put and only
                     // the words and buttons under it change
                     <div className="el-screen el-pad el-onb">
-                      <OnboardingStage
-                        pose={top.name === 'intro' ? SLIDES[top.params?.slide || 0].pose : POSE[top.name]}
-                        onBack={top.name === 'intro' && !top.params?.slide ? null : nav.pop}
-                      />
+                      <OnboardingStage pose={POSE[top.name]} onBack={top.name === 'intro' ? null : nav.pop} />
                       <div className="el-onb-body" key={top.key}>
                         <Screen params={top.params || {}} />
                       </div>

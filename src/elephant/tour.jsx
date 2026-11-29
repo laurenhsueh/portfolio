@@ -1,4 +1,5 @@
-// The five-step onboarding tour: a lit cut-out around the thing to touch and a tip beside it.
+// A spotlight tip: a lit cut-out around the one thing to use, a ring pulsing out from it, and a
+// short tip beside it. Only the lit thing (and the tip) can be tapped.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useApp } from './ui'
@@ -39,44 +40,46 @@ export function useRect(selector) {
   return rect
 }
 
+// The spotlight tips, in the order a new person meets them. Each shows once.
 const STEPS = {
-  1: {
-    target: '[data-tour="onboarding"]',
-    title: 'Open your elephant',
-    text: 'Onboarding is your first elephant: a big task broken into bites. Tap it to see them.',
+  name: {
+    target: '[data-tip="name"]',
+    title: 'Name your big task',
+    text: 'Something that feels too big to start.',
   },
-  2: {
-    target: '[data-tour="last-bite"]',
-    title: 'Take the last bite',
-    text: 'Two bites are already eaten. Tap the circle to eat the last one.',
+  details: {
+    target: '[data-tip="details"]',
+    title: 'Talk it through or add a file',
+    text: 'It’s faster, and you get better steps.',
+    ack: true,
   },
-  3: {
-    target: '[data-tour="onboarding"]',
-    title: 'Clear your plate',
-    text: 'Done with it? Press and hold the card, then tap Remove. Finished elephants go to your archive.',
+  'first-step': {
+    target: '[data-tip="first-step"]',
+    title: 'Start here',
+    text: 'Tap the circle when it’s done.',
+    round: 999,
+  },
+  pin: {
+    target: '[data-tip="pin"]',
+    title: 'Keep it at the top',
+    text: 'Press and hold it, then tap Pin.',
     hold: true,
   },
-  4: {
-    target: '[data-tour="add"]',
-    title: 'Ready for your next one?',
-    text: 'Tap + to add a big task whenever you’re ready. To keep one at the top, press and hold it and tap Pin.',
+  remove: {
+    target: '[data-tip="remove"]',
+    title: 'All done!',
+    text: 'Press and hold it, then tap Remove to clear it.',
+    hold: true,
   },
 }
-STEPS[5] = {
-  target: '[data-tour="pin-hint"]',
-  title: 'Pin your elephant',
-  text: 'Keep it at the top of your plate: press and hold it, then tap Pin.',
-  hold: true,
-  extra: true, // a one-off tip after your first elephant, not one of the numbered steps
-}
-const STEP_COUNT = 4
 
 const near = (a, b) =>
   // a few px of wiggle (a pressed card nudging) shouldn't drop the spotlight
   Math.abs(a.x - b.x) < 8 && Math.abs(a.y - b.y) < 8 && Math.abs(a.w - b.w) < 8 && Math.abs(a.h - b.h) < 8
 
 export function Tour({ hidden, hideTip = false, onOutside }) {
-  const { state, root } = useApp()
+  const { state, root, dispatch } = useApp()
+  const close = () => dispatch({ type: 'tour', step: null })
   const step = STEPS[state.tour]
   const rect = useRect(step?.target || '[data-none]')
 
@@ -120,7 +123,7 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
   if (!step || hidden || !root.current) return null
   const H = root.current.clientHeight
   const below = hole ? hole.y + hole.h + 150 < H : true
-  const round = state.tour === 4 || state.tour === 2 ? 999 : 16
+  const round = step?.round || 16
   const key = hole && `${state.tour}-${Math.round(hole.x)}-${Math.round(hole.y)}`
   return createPortal(
     <div className="el-tour" aria-live="polite">
@@ -157,8 +160,8 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
             strokeWidth="3"
           />
         )}
-        {hole && step.hold && !hideTip && (
-          // press-and-hold hint: a ring keeps pulsing out from the card
+        {hole && !hideTip && (
+          // a ring keeps pulsing out from the thing to use
           <rect
             key={`pulse-${key}`}
             className="el-tour-pulse"
@@ -188,13 +191,14 @@ export function Tour({ hidden, hideTip = false, onOutside }) {
         >
           <p className="el-tip-title">{step.title}</p>
           <p className="el-body2">{step.text}</p>
-          <div className="el-tip-foot">
-            {!step.extra && (
-              <span className="el-caption">
-                {state.tour} of {STEP_COUNT}
-              </span>
-            )}
-          </div>
+          {step.ack && (
+            <div className="el-tip-foot">
+              <span />
+              <button type="button" className="el-textbtn" onClick={close}>
+                Got it
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>,

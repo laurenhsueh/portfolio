@@ -52,13 +52,6 @@ export function finishedLabel(at, now = new Date()) {
   return `Finished ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
 }
 
-/** a date `days` from today at hh:mm */
-function at(days, h, m = 0) {
-  const d = startOfDay(Date.now() + days * DAY)
-  d.setHours(h, m)
-  return d.toISOString()
-}
-
 export const bite = (text, done = false) => ({ id: uid(), text, done, doneAt: done ? Date.now() : null })
 
 export function newElephant({
@@ -87,16 +80,6 @@ export function newElephant({
 }
 
 export const isFinished = (e) => e.bites.length > 0 && e.bites.every((b) => b.done)
-
-/** the first elephant: two bites already eaten, one left (from the onboarding mockups) */
-export function onboardingElephant() {
-  return newElephant({
-    name: 'Onboarding',
-    due: { at: at(0, 23, 59), allDay: true },
-    color: 'tan',
-    bites: [bite('Create an account', true), bite('Choose a name', true), bite('Complete your first bite')],
-  })
-}
 
 /** Plate order: pinned first, then by due date (no date last), then newest */
 export function byDue(a, b) {

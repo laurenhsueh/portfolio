@@ -42,11 +42,8 @@ export function Avatar({ color, size = 48, name, className = '' }) {
 }
 
 export function NavBar({ active }) {
-  const { nav, state, dispatch } = useApp()
-  const onAdd = () => {
-    if (state.tour === 4) dispatch({ type: 'tour', step: null })
-    nav.push('create')
-  }
+  const { nav } = useApp()
+  const onAdd = () => nav.push('create')
   return (
     <nav className="el-nav" aria-label="Main">
       <button
@@ -58,7 +55,7 @@ export function NavBar({ active }) {
         <Svg art={Icon.home} className="el-tab-home" />
         <span>Home</span>
       </button>
-      <button type="button" className="el-add" aria-label="New elephant" data-tour="add" onClick={onAdd}>
+      <button type="button" className="el-add" aria-label="New task" data-tour="add" onClick={onAdd}>
         <Svg art={Icon.plus} className="el-icon28" />
       </button>
       <button
@@ -211,9 +208,11 @@ export function Due({ e, keepDate = false, className = '' }) {
 
 export const nextBite = (e) => e.bites.find((b) => !b.done)
 
-/** Big pinned card: name, due, next bite, "Take a bite" */
-export function BigCard({ e, preview = false, style, ...rest }) {
+/** Big pinned card: name, due and the next step */
+export function BigCard({ e, preview = false, onBite, style, ...rest }) {
   const next = nextBite(e)
+  // the button sits on a card that opens on tap and pins on hold, so keep its presses to itself
+  const stop = (ev) => ev.stopPropagation()
   return (
     <div
       className={`el-bigcard ${preview ? 'is-preview' : ''}`}
@@ -222,13 +221,31 @@ export function BigCard({ e, preview = false, style, ...rest }) {
     >
       <AnimalArt style={e.style} color={e.color} size="card" className="el-bigcard-art" progress={eatenShare(e)} />
       <div className="el-bigcard-info">
-        <div className="el-h1 el-ellipsis">{e.name || 'Name your elephant'}</div>
+        <div className="el-h1 el-ellipsis">{e.name || 'Name your task'}</div>
         <Due e={e} keepDate />
       </div>
       {!preview && (
         <div className="el-bigcard-action">
-          <div className="el-bodybold el-clamp2">{e.finishedAt ? 'Finished' : next ? next.text : 'Add a bite'}</div>
-          {!e.finishedAt && <span className="el-takebite">Take a bite</span>}
+          <div className="el-bodybold el-clamp2">
+            {e.finishedAt ? 'All steps done' : next ? next.text : 'Add a step'}
+          </div>
+          {onBite && next && !e.finishedAt && (
+            <button
+              type="button"
+              className="el-takebite"
+              aria-label={`Mark ${next.text} as done`}
+              onPointerDown={stop}
+              onPointerUp={stop}
+              onContextMenu={stop}
+              onKeyDown={stop}
+              onClick={(ev) => {
+                ev.stopPropagation()
+                onBite(e, next)
+              }}
+            >
+              Mark as done
+            </button>
+          )}
         </div>
       )}
     </div>

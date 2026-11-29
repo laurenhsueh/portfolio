@@ -1,5 +1,5 @@
-// Your plate: pinned cards, the "Your elephants" deck, press-and-hold to pin or remove, and the sheet
-// where you eat bites.
+// Your tasks: pinned cards, the other tasks below, press-and-hold to pin or remove, and the sheet
+// where you check off steps. (In the code a task is still an "elephant" and a step a "bite".)
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimalArt, Icon, Svg, eatenShare } from '../art/Art'
@@ -10,48 +10,60 @@ import { Tour, useRect } from '../tour'
 export default function Home({ params = {} }) {
   const { state, dispatch, nav, toast, snapshot } = useApp()
   const [sheetId, setSheetId] = useState(params.open || null)
+  // "open" is a one-time instruction (right after making your first task): use it, then forget
+  // it, so coming back here from the archive or a group doesn't reopen the sheet
+  useEffect(() => {
+    if (params.open) nav.patchTop({ open: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [held, setHeld] = useState(null)
   const plate = state.elephants.filter((e) => !e.archived)
   const pinned = plate.filter((e) => e.pinned).sort(byDue)
   const upNext = plate.filter((e) => !e.pinned).sort(byDue)
-  const tour = state.tour
-  const tourId = state.elephants.find((e) => e.name === 'Onboarding' && !e.archived)?.id
+  const tip = state.tour // 'first-step' (in the open task), 'pin' or 'remove' (on a card)
 
-  // tour: 1 open your elephant (tap) → 2 take the last bite → 3 clear your plate (hold) → 4 add
   const open = (e) => {
-    if (tour === 3 || tour === 5) return // those steps are press-and-hold only
-    if (tour === 1 && e.id === tourId) dispatch({ type: 'tour', step: 2 })
+    if (tip === 'remove' || tip === 'pin') return // those tips are about press-and-hold
     setSheetId(e.id)
   }
-  const hold = (e) => {
-    if (tour && tour !== 3 && tour !== 5) return
-    setHeld(e.id)
+  const hold = (e) => setHeld(e.id)
+  // "Mark as done" on a pinned card: check off its next step without opening it
+  const bite = (e, b) => {
+    if (tip) return
+    const last = e.bites.filter((x) => !x.done).length === 1
+    const snap = snapshot()
+    dispatch({ type: 'toggleBite', id: e.id, biteId: b.id })
+    if (last) nav.push('eaten', { id: e.id })
+    else toast(`Done: ${b.text}`, snap)
   }
-
-  // closing the sheet without eating the last bite steps the tour back to "Open your elephant"
   const closeSheet = (finished) => {
+    const id = sheetId
     setSheetId(null)
-    if (!finished && tour === 2) dispatch({ type: 'tour', step: 1 })
+    if (tip === 'first-step') dispatch({ type: 'tour', step: null }) // tapped away: drop the tip
+    // back on the list with a task still to do: show once that it can be pinned to the top
+    const e = state.elephants.find((x) => x.id === id)
+    if (finished !== true && e && !e.pinned && !e.finishedAt && !state.tips.pin)
+      setTimeout(() => dispatch({ type: 'tour', step: 'pin', tipFor: id }), 350)
   }
 
   const heldE = plate.find((e) => e.id === held)
+  const endTip = () => tip && dispatch({ type: 'tour', step: null })
   const pin = () => {
     dispatch({ type: 'pin', id: heldE.id, pinned: !heldE.pinned })
-    if (tour === 5 && heldE.id === state.pinHint) dispatch({ type: 'tour', step: null })
+    endTip()
     setHeld(null)
   }
   const remove = () => {
     const snap = snapshot()
     dispatch({ type: 'archive', id: heldE.id })
-    // in the tour, go straight to the last step (no toast to wait out)
-    if (tour === 3 && heldE.id === tourId) dispatch({ type: 'tour', step: 4 })
-    else toast(`${heldE.name} moved to archive`, snap)
+    toast(`${heldE.name} moved to archive`, snap)
+    endTip()
     setHeld(null)
   }
 
   const cardProps = (e) => ({
     'data-eid': e.id,
-    'data-tour': e.id === tourId ? 'onboarding' : tour === 5 && e.id === state.pinHint ? 'pin-hint' : undefined,
+    'data-tip': (tip === 'remove' || tip === 'pin') && e.id === state.tipFor ? tip : undefined,
     role: 'button',
     tabIndex: 0,
     'aria-label': `${e.name}. ${e.finishedAt ? 'Finished' : ''}. Press and hold for options.`,
@@ -74,7 +86,7 @@ export default function Home({ params = {} }) {
           </button>
           <div className="el-greeting">
             <span className="el-caption el-secondary">Hello, {state.user?.name}</span>
-            <h1 className="el-h1">Your plate ({plate.length})</h1>
+            <h1 className="el-h1">Your tasks ({plate.length})</h1>
           </div>
           <button type="button" className="el-iconbtn" aria-label="Archive" onClick={() => nav.push('archive')}>
             <Svg art={Icon.history} className="el-icon24" />
@@ -84,14 +96,14 @@ export default function Home({ params = {} }) {
         <section className="el-stack12" aria-label="Pinned">
           <h2 className="el-h3 el-secondary">Pinned ({pinned.length})</h2>
           {pinned.length ? (
-            <PinnedRow items={pinned} cardProps={cardProps} />
+            <PinnedRow items={pinned} cardProps={cardProps} onBite={bite} />
           ) : (
-            <p className="el-body2 el-secondary">Nothing pinned yet.</p>
+            <p className="el-body2 el-secondary">Hold a task to pin it here.</p>
           )}
         </section>
 
-        <section className="el-stack12" aria-label="Your elephants">
-          <h2 className="el-h3 el-secondary">Your elephants</h2>
+        <section className="el-stack12" aria-label="Other tasks">
+          <h2 className="el-h3 el-secondary">{pinned.length ? 'Other tasks' : 'All tasks'}</h2>
           {upNext.length ? (
             <div className="el-deck">
               {upNext.map((e, i) => (
@@ -99,7 +111,7 @@ export default function Home({ params = {} }) {
               ))}
             </div>
           ) : (
-            <p className="el-body2 el-secondary">Nothing up next. Tap + to start a new elephant.</p>
+            <p className="el-body2 el-secondary">Nothing here yet. Tap + to add a big task.</p>
           )}
         </section>
       </div>
@@ -110,7 +122,16 @@ export default function Home({ params = {} }) {
 
       <EatSheet id={sheetId} onClose={closeSheet} />
 
-      <Tour hideTip={Boolean(heldE)} onOutside={tour === 2 ? () => closeSheet() : undefined} />
+      <Tour
+        hideTip={Boolean(heldE)}
+        onOutside={
+          tip === 'first-step'
+            ? closeSheet
+            : tip === 'pin'
+              ? () => dispatch({ type: 'tour', step: null }) // the pin tip is optional: tap away to skip
+              : undefined
+        }
+      />
     </div>
   )
 }
@@ -181,7 +202,7 @@ function makePress(onTap, onHold) {
   }
 }
 
-function PinnedRow({ items, cardProps }) {
+function PinnedRow({ items, cardProps, onBite }) {
   const row = useRef(null)
   const [page, setPage] = useState(0)
   const onScroll = () => {
@@ -193,7 +214,7 @@ function PinnedRow({ items, cardProps }) {
     <>
       <div className="el-pinrow" ref={row} onScroll={onScroll}>
         {items.map((e) => (
-          <BigCard key={e.id} e={e} {...cardProps(e)} />
+          <BigCard key={e.id} e={e} onBite={onBite} {...cardProps(e)} />
         ))}
       </div>
       {items.length > 1 && (
@@ -210,10 +231,10 @@ function PinnedRow({ items, cardProps }) {
 /** Press-and-hold: the card is lit, everything else dims, Pin and Remove sit under it */
 function HoldMenu({ e, onPin, onRemove, onCancel }) {
   const { root, state } = useApp()
-  // in the tour the spotlight is already on this card, and only the step's action is offered
+  // during the tip the spotlight is already on this card, so no second cut-out
   const tourOn = Boolean(state.tour)
-  const showPin = !tourOn || state.tour === 5
-  const showRemove = !tourOn || state.tour === 3
+  const showPin = !tourOn || state.tour === 'pin'
+  const showRemove = !tourOn || state.tour === 'remove'
   const rect = useRect(`[data-eid="${e.id}"]`)
   const [hot, setHot] = useState(null) // the action your finger is over: 'pin' | 'remove'
   const hotRef = useRef(null)
@@ -301,7 +322,7 @@ function HoldMenu({ e, onPin, onRemove, onCancel }) {
   )
 }
 
-/** The elephant opened up: next bites to tick off, eaten ones below */
+/** A task opened up: steps left to check off (the next one marked "Start here"), done ones below */
 function EatSheet({ id, onClose }) {
   const { state, dispatch, nav, toast, snapshot } = useApp()
   const e = state.elephants.find((x) => x.id === id)
@@ -327,6 +348,7 @@ function EatSheet({ id, onClose }) {
 
   const eat = (b) => {
     if (leaving) return
+    if (state.tour === 'first-step') dispatch({ type: 'tour', step: null })
     setLeaving(b.id)
     setTimeout(() => {
       setLeaving(null)
@@ -406,7 +428,10 @@ function EatSheet({ id, onClose }) {
       </div>
 
       <div className="el-stack8 el-w100">
-        <h3 className="el-h3">Next bites ({next.length})</h3>
+        <h3 className="el-h3">
+          Steps left ({next.length}
+          {el.bites.length ? ` of ${el.bites.length}` : ''})
+        </h3>
         <SortableList
           items={next}
           keyOf={(b) => b.id}
@@ -419,11 +444,11 @@ function EatSheet({ id, onClose }) {
           renderItem={(b, i, handle) => (
             <div
               className={`el-bite el-bite--row ${leaving === b.id ? 'is-eating' : ''}`}
-              data-tour={state.tour === 2 && i === 0 && next.length === 1 ? 'last-bite' : undefined}
+              data-tip={state.tour === 'first-step' && i === 0 ? 'first-step' : undefined}
             >
               <button type="button" className="el-bite-main" onClick={() => eat(b)}>
                 <Check done={leaving === b.id} />
-                <span>{b.text}</span>
+                <span className="el-grow">{b.text}</span>
               </button>
               {next.length > 1 && (
                 <button
@@ -443,8 +468,8 @@ function EatSheet({ id, onClose }) {
             <Svg art={Icon.plus} className="el-icon24 el-subtle" />
             <input
               className="el-addbite-input"
-              placeholder="New bite"
-              aria-label="New bite"
+              placeholder="New step"
+              aria-label="New step"
               value={text}
               autoFocus
               onChange={(ev) => {
@@ -457,7 +482,7 @@ function EatSheet({ id, onClose }) {
         ) : (
           <button type="button" className="el-addbite" onClick={() => setAdding(true)}>
             <Svg art={Icon.plus} className="el-icon24 el-subtle" />
-            <span className="el-body2 el-secondary">List item</span>
+            <span className="el-body2 el-secondary">Add a step</span>
           </button>
         )}
       </div>
@@ -470,7 +495,7 @@ function EatSheet({ id, onClose }) {
             aria-expanded={showEaten}
             onClick={() => setShowEaten((s) => !s)}
           >
-            <span className="el-h3">Eaten ({eaten.length})</span>
+            <span className="el-h3">Done ({eaten.length})</span>
             <Svg art={Icon.chevron} className={`el-icon20 el-subtle el-chev ${showEaten ? 'is-open' : ''}`} />
           </button>
           {showEaten &&
@@ -480,7 +505,7 @@ function EatSheet({ id, onClose }) {
                 key={b.id}
                 className="el-bite is-done"
                 onClick={() => dispatch({ type: 'toggleBite', id: el.id, biteId: b.id })}
-                aria-label={`${b.text}, eaten. Tap to put it back.`}
+                aria-label={`${b.text}, done. Tap to put it back.`}
               >
                 <Check done />
                 <span>{b.text}</span>

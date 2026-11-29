@@ -1,4 +1,4 @@
-// Archive: finished and removed elephants. Restore, or delete forever.
+// Archive: finished and removed tasks. Restore, or delete forever.
 import { useState } from 'react'
 import { Icon, Svg } from '../art/Art'
 import { COLORS, finishedLabel } from '../model'
@@ -15,7 +15,7 @@ export default function Archive() {
   const restore = (e) => {
     const snap = snapshot()
     dispatch({ type: 'restore', id: e.id })
-    toast(`${e.name} is back on your plate`, snap)
+    toast(`${e.name} is back in your tasks`, snap)
     setMenu(null)
   }
 
@@ -26,7 +26,7 @@ export default function Archive() {
         <div className="el-caption el-secondary">
           {e.archived === 'finished'
             ? finishedLabel(e.finishedAt)
-            : `${e.bites.filter((b) => b.done).length} of ${e.bites.length} bites eaten`}
+            : `${e.bites.filter((b) => b.done).length} of ${e.bites.length} steps done`}
         </div>
       </div>
       <button type="button" className="el-smallpill" onClick={() => restore(e)}>
@@ -69,7 +69,7 @@ export default function Archive() {
     >
       <div className="el-stack16">
         <BackHeader title="Archive" />
-        <p className="el-body2 el-secondary">Finished and removed elephants live here. Restore one any time.</p>
+        <p className="el-body2 el-secondary">Finished and removed tasks live here. Restore one any time.</p>
         <h2 className="el-h3">Finished ({finished.length})</h2>
         {finished.length ? (
           finished.map((e) => <Row key={e.id} e={e} />)
@@ -88,15 +88,14 @@ export default function Archive() {
         {confirm && (
           <div className="el-stack16 el-w100">
             <h2 className="el-h1">Delete forever?</h2>
-            <p className="el-body el-secondary">
-              This removes “{confirm.name}” and all its bites. You can’t undo this.
-            </p>
+            <p className="el-body el-secondary">This removes “{confirm.name}” and all its steps.</p>
             <Button
               kind="danger"
               onClick={() => {
+                const snap = snapshot()
                 dispatch({ type: 'deleteForever', id: confirm.id })
                 setConfirm(null)
-                toast('Deleted forever')
+                toast('Deleted forever', snap)
               }}
             >
               Delete forever

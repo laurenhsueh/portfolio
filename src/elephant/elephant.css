@@ -2388,3 +2388,199 @@
   width: 48px;
   height: 48px;
 }
+
+/* "Start here": the next unfinished step, on cards and in the open task */
+.el-starthere {
+  display: inline-block;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--surface-action);
+  color: var(--text-on-action);
+  font: 700 11px/16px var(--font-text);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.el-bigcard-action .el-starthere {
+  margin-bottom: -4px;
+}
+.el-bigcard-action {
+  gap: 8px;
+}
+.el-phone .el-bite.is-next {
+  border-color: var(--border-action);
+}
+.el-deckcard-meta {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the pitch: three numbered lines */
+.el-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.el-points li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.el-points-num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-on-action);
+  font: 700 14px/1 var(--font-head);
+}
+
+/* one-time coach tip (inline, not a blocking overlay) */
+.el-coach {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-action);
+  color: var(--text-on-action);
+  animation: el-pop 0.25s ease-out both;
+}
+.el-coach::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-action);
+  transform: rotate(45deg);
+}
+.el-coach.is-top::after {
+  display: none;
+}
+.el-phone .el-coach-x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--text-on-action);
+  opacity: 0.8;
+}
+.el-phone .el-chip.is-hinted {
+  border-color: var(--border-action);
+  box-shadow: 0 0 0 3px rgba(108, 123, 88, 0.18);
+}
+
+/* ── group task: steps with owners ───────────────────────────────────────── */
+.el-gstep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 16px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-subtle);
+}
+.el-gstep.is-yours {
+  border: 2px solid var(--border-action);
+}
+.el-gstep.is-done {
+  background: var(--surface-subtle);
+}
+.el-gstep.is-done .el-body2 {
+  text-decoration: line-through;
+  color: var(--text-disabled);
+}
+.el-gstep-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.el-phone .el-pillbtn--sm {
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  border-color: var(--border-action);
+  color: var(--text-action);
+}
+.el-owner,
+.el-phone .el-owner {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px/18px var(--font-text);
+  color: var(--text-secondary);
+}
+.el-owner.is-you {
+  color: var(--text-action);
+}
+.el-progress-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.el-avatars {
+  display: flex;
+  flex: none;
+}
+.el-avatars .el-avatar {
+  border: 2px solid var(--surface-default);
+  margin-left: -6px;
+}
+.el-avatars .el-avatar:first-child {
+  margin-left: 0;
+}
+.el-invitecard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+/* the empty Groups screen: three people each filling a bar */
+.el-groupsintro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-default);
+  border: 1px solid var(--border-subtle);
+}
+.el-groupsintro-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.el-groupsintro-bar {
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+}
+.el-grouprow-art .el-animal {
+  inset: 6px;
+}
+
+/* "Mark as done" on pinned cards checks off the next step */
+.el-phone .el-takebite {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.el-phone .el-takebite:active {
+  transform: scale(0.96);
+}

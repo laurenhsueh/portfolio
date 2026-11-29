@@ -104,40 +104,36 @@ export function OnboardingStage({ pose, onBack }) {
 
 /* ── screens: each one is the content under the shared illustration ─────── */
 
-// Three explainer slides (copy from the original "Final Mockup" page): the elephant, the
-// bites, the groups. The illustration above goes fork → apart → together with them.
-export const SLIDES = [
-  { pose: 'intro', title: 'Big tasks can feel overwhelming.', text: 'We call them elephants.' },
-  { pose: 'explode', title: 'Break them into smaller bites.', text: 'Complete one bite at a time.' },
-  { pose: 'together', title: 'Join study groups.', text: 'Compete with friends. Stay motivated.' },
+// The pitch: what the app is for, in three short lines, then straight into making a real task.
+// how it works, in order: add the big task, break it down, do it one step at a time
+const POINTS = [
+  { color: '#852727', text: 'Add a big task' },
+  { color: '#B48954', text: 'Break it down into small steps' },
+  { color: '#6C7B58', text: 'Do it one step at a time' },
 ]
 
-export function Intro({ params }) {
+export function Intro() {
   const { nav } = useApp()
-  const i = params.slide || 0
-  const last = i === SLIDES.length - 1
   return (
     <>
       <div className="el-stack16">
-        <h1 className="el-display">{SLIDES[i].title}</h1>
-        <p className="el-body el-secondary">{SLIDES[i].text}</p>
+        <h1 className="el-display">Big task? Start small.</h1>
+        <ul className="el-points">
+          {POINTS.map((p, i) => (
+            <li key={p.text}>
+              <span className="el-points-num" style={{ background: p.color }}>
+                {i + 1}
+              </span>
+              <span className="el-body">{p.text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       <Footer>
-        <div className="el-slidedots" aria-label={`Step ${i + 1} of ${SLIDES.length}`}>
-          {SLIDES.map((_, k) => (
-            <span key={k} className={k === i ? 'is-on' : ''} />
-          ))}
-        </div>
-        {last ? (
-          <>
-            <Button onClick={() => nav.push('account')}>Sign up</Button>
-            <Button kind="secondary" onClick={() => nav.push('login')}>
-              Log in
-            </Button>
-          </>
-        ) : (
-          <Button onClick={() => nav.push('intro', { slide: i + 1 })}>Next</Button>
-        )}
+        <Button onClick={() => nav.push('account')}>Get started</Button>
+        <Button kind="secondary" onClick={() => nav.push('login')}>
+          I have an account
+        </Button>
       </Footer>
     </>
   )
@@ -185,7 +181,7 @@ export function ChooseName() {
     e.preventDefault()
     if (!name.trim()) return
     dispatch({ type: 'signUp', name: name.trim(), username: username.trim() })
-    nav.reset('home')
+    nav.reset('create', { first: true }) // learn by making a real task, not a demo
   }
   return (
     <form className="el-contents" onSubmit={submit}>

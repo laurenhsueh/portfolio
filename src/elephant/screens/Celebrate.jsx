@@ -1,4 +1,4 @@
-// "Elephant eaten!" — the pieces roll in and snap together, in that elephant's colours.
+// "Task done!": the elephant's pieces roll in and snap together, in that task's colours.
 import { useEffect, useRef } from 'react'
 import { AnimalArt } from '../art/Art'
 import { COLORS } from '../model'
@@ -7,13 +7,13 @@ import { useApp } from '../ui'
 export default function Celebrate({ params }) {
   const { state, dispatch, nav } = useApp()
   const e = state.elephants.find((x) => x.id === params.id)
-  const first = e?.name === 'Onboarding' && state.tour === 2
   const gone = useRef(false)
   const back = () => {
     if (gone.current) return
     gone.current = true
-    if (first) dispatch({ type: 'tour', step: 3 })
     nav.reset('home')
+    // the first time a task is done: spotlight it and show how to clear it
+    if (!state.tips.remove && e) dispatch({ type: 'tour', step: 'remove', tipFor: e.id })
   }
   const backRef = useRef(back)
   backRef.current = back
@@ -30,14 +30,10 @@ export default function Celebrate({ params }) {
       </div>
       <div className="el-celebrate-copy">
         <span className="el-celebrate-timer" aria-hidden />
-        <h1 className="el-display el-display--sm">{first ? 'You finished your first elephant.' : 'Elephant eaten!'}</h1>
-        <p className="el-body2">
-          {first
-            ? 'Great job! That’s how it works, one bite at a time.'
-            : `You devoured ${e.name}, one bite at a time.`}
-        </p>
+        <h1 className="el-display el-display--sm">Task done!</h1>
+        <p className="el-body2">You finished {e.name}, one step at a time.</p>
         <button type="button" className="el-btn el-btn--white" onClick={back} autoFocus>
-          {first ? 'Back to my plate' : 'Back to Home'}
+          Back to my tasks
         </button>
       </div>
     </div>

@@ -1,7 +1,8 @@
-// Study groups with simulated friends. There is no server: friends' bite counts come from a
-// steady per-person rate since they joined, so they keep moving while you're away, and
-// "joining" happens on a timer after you share the invite link.
-import { AVATAR_COLORS, DAY, uid } from './model'
+// Groups: one big task shared with friends. Each step shows who's on it; anyone can claim an open
+// step ("I'll take it") and check off their own. There is no server, so friends are simulated:
+// after you share the invite link they join one by one, then claim open steps and finish them
+// over the next few minutes.
+import { AVATAR_COLORS, uid } from './model'
 
 const FRIEND_NAMES = ['Timmy', 'Rachel', 'John', 'Sally', 'Priya', 'Marcus', 'Jun', 'Ava']
 
@@ -13,94 +14,109 @@ const slug = (s) =>
 
 export const inviteLink = (g) => `laurenhsueh.com/elephant/g/${slug(g.name)}`
 
-function friend(name, i, joinAt, rate) {
+const rand = (a, b) => a + Math.random() * (b - a)
+
+function friend(name, i, joinAt) {
   return {
     id: uid(),
     name,
-    color: AVATAR_COLORS[(i % (AVATAR_COLORS.length - 1)) + 1] /* [0] is yours */,
+    color: AVATAR_COLORS[(i % (AVATAR_COLORS.length - 1)) + 1], // [0] is yours
     joinAt,
-    rate,
-    bonus: 0,
+    nextAt: joinAt + rand(5e3, 10e3), // when they next do something
   }
 }
 
-export function newGroup({ name, goal, color, style, per = 'week' }) {
-  return { id: uid(), name, goal, per, color, style, weekStart: Date.now(), members: [], nudges: [], invited: false }
+export const step = (text, owner = null, done = false) => ({
+  id: uid(),
+  text,
+  owner, // null (open) | 'you' | a member id
+  done,
+  doneAt: done ? Date.now() : null,
+})
+
+export function newGroup({ name, color, style, due = null, details = null, steps = [] }) {
+  return {
+    id: uid(),
+    name,
+    color,
+    style,
+    due,
+    details,
+    steps: steps.map((t) => step(t)),
+    members: [],
+    invited: false,
+    createdAt: Date.now(),
+  }
 }
 
-/** friends who'll join after you share: first one quickly so the board comes alive */
+/** friends who'll join after you share: the first one quickly so the group comes alive */
 export function scheduleJoins(group, now = Date.now()) {
-  const delays = [4e3, 15e3, 40e3, 90e3]
+  const delays = [4e3, 14e3, 30e3]
   const taken = new Set(group.members.map((m) => m.name))
   const names = FRIEND_NAMES.filter((n) => !taken.has(n)).slice(0, delays.length)
-  const rate = () => +(1 + Math.random() * 2.2).toFixed(2) // bites a day
-  return names.map((n, i) => friend(n, i, now + delays[i], rate()))
+  return names.map((n, i) => friend(n, i, now + delays[i]))
 }
 
-/** "Join with a link": an existing group, four days into its week */
+/** "Join with a link": a friend's group project that's already under way */
 export function joinedGroup(code, now = Date.now()) {
   const name =
     code
       .replace(/^.*\/g\//, '')
       .replace(/[-_]+/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase())
-      .trim() || 'Study Buddies'
-  const weekStart = now - 4 * DAY
-  const g = { ...newGroup({ name, goal: 40, color: 'periwinkle', style: 'bear' }), weekStart, invited: true }
-  g.members = [
-    friend('Timmy', 1, weekStart, 2.5),
-    friend('Rachel', 2, weekStart, 1.8),
-    friend('John', 3, weekStart, 1.25),
-    friend('Sally', 4, weekStart, 0.3),
-  ]
-  return g
+      .trim() || 'Group project'
+  const timmy = friend('Timmy', 0, now - 864e5)
+  const rachel = friend('Rachel', 1, now - 864e5)
+  const john = friend('John', 2, now - 864e5)
+  return {
+    ...newGroup({ name, color: 'periwinkle', style: 'bear' }),
+    invited: true,
+    members: [timmy, rachel, john],
+    steps: [
+      step('Pick a topic', timmy.id, true),
+      step('Find 5 sources', rachel.id, true),
+      step('Write the outline', timmy.id),
+      step('Make the slides', rachel.id),
+      step('Write the script'),
+      step('Rehearse together'),
+    ],
+  }
 }
 
-export function memberBites(m, group, now = Date.now()) {
-  if (now < m.joinAt) return 0
-  const from = Math.max(group.weekStart, m.joinAt)
-  const end = Math.min(now, group.weekStart + 7 * DAY)
-  return Math.max(0, Math.floor((m.rate * (end - from)) / DAY) + (m.bonus || 0))
+export const joined = (g, now = Date.now()) => g.members.filter((m) => now >= m.joinAt)
+
+export function progress(g) {
+  const done = g.steps.filter((s) => s.done).length
+  return { done, total: g.steps.length, open: g.steps.filter((s) => !s.owner && !s.done).length }
 }
 
-export function yourBites(eaten, group, now = Date.now()) {
-  const end = group.weekStart + 7 * DAY
-  return eaten.filter((e) => e.at >= group.weekStart && e.at < end && e.at <= now).length
-}
-
-/** everyone in the group, ranked; you're always in it */
-export function board(group, eaten, now = Date.now()) {
-  const you = { id: 'you', name: 'You', you: true, color: AVATAR_COLORS[0], bites: yourBites(eaten, group, now) }
-  const others = group.members.filter((m) => now >= m.joinAt).map((m) => ({ ...m, bites: memberBites(m, group, now) }))
-  return [you, ...others].sort((a, b) => b.bites - a.bites || (a.you ? -1 : b.you ? 1 : 0))
-}
-
-export function weekInfo(group, eaten, now = Date.now()) {
-  const rows = board(group, eaten, now)
-  const total = rows.reduce((s, r) => s + r.bites, 0)
-  const end = group.weekStart + 7 * DAY
-  const daysLeft = Math.max(0, Math.ceil((end - now) / DAY))
-  return { rows, total, daysLeft, over: now >= end, hit: total >= group.goal }
-}
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-/** "Tuesday carried the week. Timmy ate the most, with 12. Lauren was runner up." */
-export function recapLine(group, eaten, userName, now = Date.now()) {
-  const { rows } = weekInfo(group, eaten, now)
-  const counts = Array(7).fill(0)
-  eaten.filter((e) => e.at >= group.weekStart).forEach((e) => counts[new Date(e.at).getDay()]++)
-  const best = counts.some(Boolean)
-    ? DAYS[counts.indexOf(Math.max(...counts))]
-    : DAYS[new Date(group.weekStart + DAY).getDay()]
-  const nameOf = (r) => (r.you ? userName || 'You' : r.name)
-  const [first, second] = rows
-  let s = `${best} carried the week.`
-  if (first) s += ` ${nameOf(first)} ate the most, with ${first.bites}.`
-  if (second) s += ` ${nameOf(second)} was runner up.`
-  return s
-}
-
-export function weekLabel(group) {
-  return `Week of ${new Date(group.weekStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+/**
+ * Move the simulated friends forward to `now`. Each joined friend, when it's their turn, finishes
+ * a step they own or else claims an open one (never more than their fair share, so there's
+ * always something left for you). Returns { group, events } or null if nothing happened.
+ */
+export function simulate(g, now = Date.now()) {
+  const people = joined(g, now)
+  if (!people.length) return null
+  let steps = g.steps
+  const events = []
+  const fair = Math.ceil(g.steps.length / (people.length + 1))
+  const members = g.members.map((m) => {
+    if (now < m.joinAt || now < m.nextAt) return m
+    const mine = steps.filter((s) => s.owner === m.id)
+    const todo = mine.find((s) => !s.done)
+    if (todo) {
+      steps = steps.map((s) => (s.id === todo.id ? { ...s, done: true, doneAt: now } : s))
+      events.push(`${m.name} finished “${todo.text}”`)
+    } else {
+      const open = steps.find((s) => !s.owner && !s.done)
+      if (open && mine.length < fair) {
+        steps = steps.map((s) => (s.id === open.id ? { ...s, owner: m.id } : s))
+        events.push(`${m.name} took “${open.text}”`)
+      }
+    }
+    return { ...m, nextAt: now + rand(12e3, 28e3) }
+  })
+  const changed = members.some((m, i) => m !== g.members[i])
+  return changed ? { group: { ...g, members, steps }, events } : null
 }

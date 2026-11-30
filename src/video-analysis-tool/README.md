@@ -1,6 +1,6 @@
 # Video analysis tool
 
-Unlisted page (not linked anywhere) at `laurenhsueh.com/#/garden/video-analysis-tool`. The page (`VideoTool.jsx`) is part of the site; the analysis runs on a
+Unlisted page (not linked anywhere) at `laurenhsueh.com/garden/video-analysis-tool`. The page (`VideoTool.jsx`) is part of the site; the analysis runs on a
 separate Python server (`server/`), because GitHub Pages can't run code or keep an API key secret.
 
 ## Run locally

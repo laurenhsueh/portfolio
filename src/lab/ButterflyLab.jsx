@@ -102,7 +102,7 @@ export default function ButterflyLab() {
           fonts: { mono: "'Figtree', system-ui, sans-serif", sans: "'Figtree', system-ui, sans-serif" },
         }}
       />
-      <a className="lab-back" href="#/garden">
+      <a className="lab-back" href="/garden">
         ← Garden
       </a>
       <Canvas flat camera={{ position: [5, 2.5, 6.5], fov: 40 }} dpr={[1, 2]} gl={{ antialias: false }}>

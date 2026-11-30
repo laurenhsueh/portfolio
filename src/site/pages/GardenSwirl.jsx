@@ -171,7 +171,7 @@ export default function GardenSwirl({ reduced }) {
     >
       <header className="swirl-head">
         <h2 id="garden-title" className="section-title">
-          <a href="#/garden" className="swirl-head-link">
+          <a href="/garden" className="swirl-head-link">
             <span className="swirl-head-text">
               <MaskedTitle text="See Garden" />
             </span>
@@ -227,7 +227,7 @@ export default function GardenSwirl({ reduced }) {
                 cardRefs.current[i] = el
               }}
             >
-              <a className="swirl-card" href={it.href ?? '#/garden'} draggable={false} style={{ '--i': i }}>
+              <a className="swirl-card" href={it.href ?? '/garden'} draggable={false} style={{ '--i': i }}>
                 <span className="swirl-card-bar" aria-hidden="true">
                   <i />
                   <i />

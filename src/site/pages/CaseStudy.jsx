@@ -148,7 +148,7 @@ export default function CaseStudy({ study }) {
       {/* title, hero, and details share the first screen (styles/case-study.css .cs-intro) */}
       <div className="cs-intro">
         <header className="cs-head">
-          <a className="cs-back" href="#/work">
+          <a className="cs-back" href="/work">
             ← All work
           </a>
           <h1 id="cs-title" className="page-title">
@@ -190,7 +190,7 @@ export default function CaseStudy({ study }) {
       ))}
 
       <footer className="cs-end">
-        <a className="cs-back" href="#/work">
+        <a className="cs-back" href="/work">
           ← Back to all work
         </a>
       </footer>

@@ -8,7 +8,7 @@ export const PROJECTS = [
     dates: 'Jun – Jul 2026',
     role: 'Product Manager & Designer',
     line: 'Keeping a construction company connected across job sites.',
-    href: '#/work/huddle',
+    href: '/work/huddle',
     art: 'huddle',
   },
   {
@@ -16,7 +16,7 @@ export const PROJECTS = [
     title: 'Qwesty',
     dates: 'Feb 2025 – Jan 2026',
     role: 'Co-Founder',
-    href: '#/work/qwesty',
+    href: '/work/qwesty',
     art: 'qwesty',
     line: "Redefining children's play through imagination.",
   },

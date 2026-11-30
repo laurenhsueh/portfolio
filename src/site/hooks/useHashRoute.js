@@ -1,18 +1,39 @@
 import { useEffect, useState } from 'react'
+import { pageMeta } from '../content/pages'
 
-// the old landing experiments (#/v1–#/v4, and their '/work') now live at home
+// the old landing experiments (/v1–/v4, and their '/work') now live at home
 const LEGACY = /^\/v[1-4](\/work)?\/?$/
 
 const read = () => {
-  const route = window.location.hash.replace(/^#/, '') || '/'
+  let route = window.location.pathname.replace(/\/+$/, '') || '/'
+  // old '#/work/huddle' links still work: move them to '/work/huddle'
+  if (window.location.hash.startsWith('#/')) route = window.location.hash.slice(1)
   const old = route.match(LEGACY)
-  if (!old) return route
-  const to = old[1] ? '/work' : '/'
-  window.history.replaceState(null, '', `#${to}`)
-  return to
+  if (old) route = old[1] ? '/work' : '/'
+  if (route !== window.location.pathname || window.location.hash) window.history.replaceState(null, '', route)
+  return route
 }
 
-/** Tiny hash router: '#/work' → '/work'. No server config needed for static hosting. */
+export function navigate(to) {
+  if (to !== window.location.pathname) window.history.pushState(null, '', to)
+  window.dispatchEvent(new Event('routechange'))
+}
+
+/** Same-site page links ('/work', '/garden/elephant') switch pages without a reload. */
+function onLinkClick(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const a = e.target.closest?.('a')
+  const href = a?.getAttribute('href')
+  if (!href || a.target || a.hasAttribute('download')) return
+  if (!href.startsWith('/') || href.startsWith('//') || /\.\w+$/.test(href)) return // files open normally
+  e.preventDefault()
+  navigate(href)
+}
+
+/**
+ * Tiny router with clean URLs ('/work/huddle'), so shared links get each page's own preview.
+ * GitHub Pages serves a copy of index.html at every page's path (see vite.config.js).
+ */
 export function useHashRoute() {
   const [route, setRoute] = useState(read)
   useEffect(() => {
@@ -21,8 +42,17 @@ export function useHashRoute() {
       setRoute(next)
       if (!next.endsWith('/work')) window.scrollTo(0, 0) // '/work' scrolls to its section itself
     }
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
+    document.addEventListener('click', onLinkClick)
+    window.addEventListener('popstate', onChange)
+    window.addEventListener('routechange', onChange)
+    return () => {
+      document.removeEventListener('click', onLinkClick)
+      window.removeEventListener('popstate', onChange)
+      window.removeEventListener('routechange', onChange)
+    }
   }, [])
+  useEffect(() => {
+    document.title = pageMeta(route).title
+  }, [route])
   return route
 }

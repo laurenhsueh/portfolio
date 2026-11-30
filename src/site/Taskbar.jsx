@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { SunIcon, MoonIcon } from './NeonIcons'
 
 const LINKS = [
-  { href: '#/work', label: 'Work', match: '/work' },
-  { href: '#/garden', label: 'Garden', match: '/garden' },
-  { href: '#/about', label: 'About', match: '/about' },
+  { href: '/work', label: 'Work', match: '/work' },
+  { href: '/garden', label: 'Garden', match: '/garden' },
+  { href: '/about', label: 'About', match: '/about' },
 ]
 
 const PHONE = '(max-width: 899px)'
@@ -56,7 +56,7 @@ export default function Taskbar({ route, theme, onToggleTheme }) {
   }
   return (
     <header className={`taskbar is-glass hero-fade is-fade-only ${menuOpen ? 'is-menu-open' : ''}`}>
-      <a className="taskbar-brand" href={`#${home}`} onClick={goHome} aria-label="Lauren Hsueh, home">
+      <a className="taskbar-brand" href={`${home}`} onClick={goHome} aria-label="Lauren Hsueh, home">
         <span>Lauren Hsueh</span>
       </a>
       <nav className="taskbar-nav" aria-label="Main">
@@ -64,11 +64,11 @@ export default function Taskbar({ route, theme, onToggleTheme }) {
           {LINKS.map((l) => (
             <li key={l.href}>
               <a
-                href={l.match === '/work' ? `#${workRoute}` : l.href}
+                href={l.match === '/work' ? workRoute : l.href}
                 aria-current={route.startsWith(l.match === '/work' ? workRoute : l.match) ? 'page' : undefined}
                 onClick={(e) => {
                   setMenuOpen(false)
-                  // re-clicking Work while on '#/work' (hash unchanged): scroll there again
+                  // re-clicking Work while on '/work' (hash unchanged): scroll there again
                   if (l.match === '/work' && route === workRoute) {
                     e.preventDefault()
                     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -155,7 +155,7 @@ export default function ElephantApp() {
     <StoreProvider value={[state, dispatch]}>
       <AppCtx.Provider value={ctx}>
         <div className="el-page">
-          <a className="el-backlink" href="#/garden">
+          <a className="el-backlink" href="/garden">
             ← Garden
           </a>
           <div className="el-phone" ref={root}>

@@ -1,11 +1,12 @@
 """Content pillar analysis core, used by app.py (the web API).
 Also works alone: put reel links in links.txt (one per line), then: python3 pillars.py"""
-import base64, csv, html, io, json, os, re, sys, tempfile
+import base64, csv, html, io, json, os, re, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).parent
 CACHE = HERE / "results.json"
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-sonnet-5-5"  # pillars and brand ideas
+FAST_MODEL = os.environ.get("ANALYZE_MODEL", "claude-haiku-5-5")  # per-video breakdowns: many calls, speed matters
 COLS = ["description", "medium", "visual_hook", "audio_hook", "value", "cta", "purpose", "series"]
 
 # Load .env (KEY=value lines) without extra deps
@@ -25,9 +26,9 @@ client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 whisper = None
 
 
-def ask_json(content, max_tokens=1500):
-    msg = client.messages.create(model=MODEL, max_tokens=max_tokens, messages=[{"role": "user", "content": content}])
-    text = msg.content[0].text
+def ask_json(content, max_tokens=1500, model=MODEL):
+    msg = client.messages.create(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": content}])
+    text = next(b.text for b in msg.content if b.type == "text")
     return json.loads(re.search(r"\{.*\}", text, re.S).group(0))
 
 
@@ -64,6 +65,8 @@ def audio(path):
 
 def analyze(url):
     global whisper
+    t = [time.time()]
+    lap = lambda: t.append(time.time()) or f"{t[-1] - t[-2]:.1f}s"
     opts = {"outtmpl": "%(id)s.%(ext)s", "format": "best[ext=mp4]/best", "quiet": True, "no_warnings": True, "noprogress": True}
     if os.environ.get("COOKIES_BROWSER"):
         opts["cookiesfrombrowser"] = (os.environ["COOKIES_BROWSER"],)
@@ -72,10 +75,13 @@ def analyze(url):
         with yt_dlp.YoutubeDL(opts) as y:
             info = y.extract_info(url, download=True)
             path = y.prepare_filename(info)
+        timing = {"download": lap()}
         imgs = frames(path)
+        timing["frames"] = lap()
         whisper = whisper or WhisperModel(os.environ.get("WHISPER_MODEL", "base"), compute_type="int8")
         pcm = audio(path)
-        transcript = " ".join(s.text.strip() for s in whisper.transcribe(pcm)[0]) if pcm is not None and len(pcm) else ""
+        transcript = " ".join(s.text.strip() for s in whisper.transcribe(pcm[: 16000 * 60], beam_size=1, vad_filter=True, condition_on_previous_text=False)[0]) if pcm is not None and len(pcm) else ""
+        timing["transcribe"] = lap()
     caption = info.get("description") or ""
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": d}} for d in imgs]
     content.append({"type": "text", "text": f"""These are frames from an Instagram video (first 2 frames = first 3 seconds, the hook; the rest are spread across the video).
@@ -86,7 +92,9 @@ Break this video down like a social media content strategist. Return ONLY JSON w
 description (1 sentence of what happens), medium (Reel/Post/Story/Carousel), visual_hook (what grabs attention in the first seconds),
 audio_hook (music/voiceover/trending audio and how it hooks), value (what the viewer gets: education, entertainment, inspiration, etc.),
 cta (call to action, or "None"), purpose (the creator's strategic goal), series (a short recurring-format label this could belong to)."""})
-    row = ask_json(content)
+    row = ask_json(content, model=FAST_MODEL)
+    timing["claude"] = lap()
+    print("timing", url, timing, f"total {t[-1] - t[0]:.1f}s", flush=True)
     row.update(url=url, creator=info.get("uploader") or "", thumb=imgs[0] if imgs else "")
     return row
 

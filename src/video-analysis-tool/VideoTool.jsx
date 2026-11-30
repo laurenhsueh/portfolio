@@ -201,7 +201,7 @@ export default function VideoTool() {
           setProgress(++n / (n + queue.length))
         }
       }
-      await Promise.all([worker(), worker()])
+      await Promise.all([worker(), worker(), worker()]) // 3 at a time
       const done = videos.filter((v) => rows.has(v.id)).map((v) => ({ ...v, row: rows.get(v.id) }))
       if (done.length < 2) throw new Error('At least 2 videos need to work to find pillars. Go back and add more.')
       setRunning('Finding content pillars…')

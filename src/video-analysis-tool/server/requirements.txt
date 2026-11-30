@@ -1,0 +1,7 @@
+anthropic
+yt-dlp
+faster-whisper
+pillow
+certifi
+fastapi
+uvicorn

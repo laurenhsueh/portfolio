@@ -13,6 +13,7 @@ import { useScrollReveal } from './motion/useScrollReveal'
 
 const ButterflyLab = lazy(() => import('../lab/ButterflyLab'))
 const ElephantApp = lazy(() => import('../elephant/ElephantApp'))
+const VideoTool = lazy(() => import('../video-analysis-tool/VideoTool'))
 
 /** Figma's multiplayer-style arrow: pink fill, white outline, soft shadow. Tip at (4, 3). */
 function arrowCursor(fill) {
@@ -47,6 +48,14 @@ export default function Site() {
     return (
       <Suspense fallback={null}>
         <ElephantApp />
+      </Suspense>
+    )
+  }
+
+  if (route === '/garden/video-analysis-tool') {
+    return (
+      <Suspense fallback={null}>
+        <VideoTool />
       </Suspense>
     )
   }

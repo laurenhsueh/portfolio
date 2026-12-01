@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="Plain-English study guide for TAC 259 Lectures 8–16 and Exam 2: notes, annotated code, practice exams, flashcards and quizzes.">
+<meta name="description" content="Plain-English study guide for TAC 259 Lectures 8–16 and Exam 2: notes, diagrams, annotated code, practice exams, flashcards and quizzes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TAC 259 Study Lab">
-<meta property="og:description" content="Neural networks, Keras and CNNs explained from zero, plus Exam 2 practice.">
+<meta property="og:description" content="Neural networks, Keras and CNNs explained from zero, with diagrams, plus Exam 2 practice.">
 <meta property="og:url" content="https://laurenhsueh.com/tac259/">
 <meta property="og:image" content="https://laurenhsueh.com/tac259/og.png">
 <meta property="og:image:width" content="1200">
@@ -29,18 +29,18 @@
   --f-display:"Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --f-body:"IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --r:10px;
+  --r:10px; --blue:#2F6FD6; --blue-soft:rgba(47,111,214,.14);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1218; --surface:#161C25; --sunk:#1C2430; --ink:#E5EAF2; --muted:#97A2B4; --line:#283140;
   --accent:#FF7A33; --accent-ink:#FF9A62; --accent-soft:rgba(255,122,51,.14);
   --ok:#3CC48A; --ok-soft:rgba(60,196,138,.14); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.13);
-  --code-bg:#0A0E14; --code-note:#161E2A; color-scheme:dark}}
+  --code-bg:#0A0E14; --code-note:#161E2A; --blue:#6EA4FF; --blue-soft:rgba(110,164,255,.16); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1218; --surface:#161C25; --sunk:#1C2430; --ink:#E5EAF2; --muted:#97A2B4; --line:#283140;
   --accent:#FF7A33; --accent-ink:#FF9A62; --accent-soft:rgba(255,122,51,.14);
   --ok:#3CC48A; --ok-soft:rgba(60,196,138,.14); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.13);
-  --code-bg:#0A0E14; --code-note:#161E2A; color-scheme:dark}
+  --code-bg:#0A0E14; --code-note:#161E2A; --blue:#6EA4FF; --blue-soft:rgba(110,164,255,.16); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 img{max-width:100%}
@@ -256,6 +256,32 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .flow .arr{align-self:center;color:var(--muted);font-style:normal}
 .qc .row{margin-top:4px}
 .qa{font:14px var(--f-mono);padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:min(100%,220px)}
+/* figures */
+.fig{margin:14px 0}
+.fig svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
+.fig svg text{font-family:var(--f-body)}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:6px;text-align:center;max-width:68ch;margin-left:auto;margin-right:auto}
+.fig .src{font:11px var(--f-mono);opacity:.75;white-space:nowrap}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin:12px 0}
+.figrow.one{grid-template-columns:minmax(0,1fr)}
+.figrow.one .fig img{max-width:min(100%,620px)}
+.fig.slide{margin:0;text-align:center}
+.fig.slide img{display:block;margin:0 auto;max-height:420px;width:auto;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
+.fb{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}.fs{fill:var(--sunk);stroke:var(--line)}
+.fa{fill:var(--accent)}.fbl{fill:var(--blue)}.fas{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}.fbl3{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.2}
+.ft{fill:var(--ink)}.fm{fill:var(--muted)}.fa2{fill:var(--accent-ink)}.fbl2{fill:var(--blue)}.fw{fill:#fff;font-weight:600}
+.fok{fill:var(--ok)}.fok2{fill:var(--ok)}.fok3{fill:var(--ok-soft);stroke:var(--ok)}.fbad{fill:var(--bad-soft);stroke:var(--bad)}.fbad2{fill:var(--bad)}
+.fl{stroke:var(--muted);stroke-width:1.6;fill:none}.flt{stroke:var(--line);stroke-width:1;fill:none}.fla{stroke:var(--accent);stroke-width:2.5;fill:none}.flb{stroke:var(--bad);stroke-width:2;fill:none}.flc{stroke:var(--blue);stroke-width:2.5;fill:none}
+.fmk{fill:var(--muted)}
+.fpx0{fill:#141414;stroke:#3a3a3a}.fpx1{fill:#f2f2f2;stroke:#999}.fpx0h{fill:#3b2414;stroke:var(--accent)}.fpx1h{fill:#ffe2cc;stroke:var(--accent)}.fpxt0{fill:#8a8a8a}.fpxt1{fill:#111}
+.fpad{fill:none;stroke:var(--muted);stroke-dasharray:3 2}.fbox2{fill:none;stroke:var(--accent);stroke-width:2.5}
+.fq1{fill:rgba(224,86,14,.28)}.fq2{fill:rgba(76,141,240,.3)}.fq3{fill:rgba(23,132,90,.28)}.fq4{fill:rgba(180,80,200,.25)}
+.fred{fill:rgba(220,60,60,.6)}.fgrn{fill:rgba(60,170,90,.6)}.fblu{fill:rgba(70,120,230,.6)}
+.fsky{fill:rgba(76,141,240,.22)}.froad{fill:rgba(130,130,130,.35)}.fbgA{fill:rgba(224,86,14,.22)}.fbgB{fill:rgba(76,141,240,.22)}.fgap{fill:var(--accent-soft)}
+.flowchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.fchip{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px}
+.fchip b{font-family:var(--f-display)}.fchip span{color:var(--muted);font-size:11.5px}
+.flowchips .arr{color:var(--muted);font-style:normal}
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:5;flex-direction:row;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));gap:12px;border-right:0;border-bottom:1px solid var(--line)}
@@ -2015,7 +2041,7 @@ const SKIP_CASE=new Set(['same','valid','step','steps','unit','units','array','a
 function linkTerms(root){
   $$('.concept,.why-plain',root).forEach(sec=>{
     const used=new Set();
-    const walker=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest('code,pre,a,h3,.term,.formula,th,.chip'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
+    const walker=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest('code,pre,a,h3,.term,.formula,th,.chip,figure,svg,.flowchips'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
     nodes.forEach(node=>{
       const txt=node.nodeValue;GRE.lastIndex=0;let m,last=0,frag=null;
@@ -2231,7 +2257,7 @@ const EXAM_INFO=`
 <tr><td>11</td><td>Regression in Keras</td><td>Keras basics for Q2</td></tr>
 <tr><td>12</td><td>Classification in Keras</td><td>compile, fit, history, argmax in Q2</td></tr>
 <tr><td>13–14</td><td>Computer vision and CNNs</td><td>Question 2</td></tr></table></div></section>
-<section class="concept"><h3>What the exam looks like</h3>
+<section class="concept"><h3>What the exam looks like</h3><div data-figs="examflow"></div>
 <ul><li><b>Two questions, both coding.</b> Q1: a neural network in scikit-learn (MLPClassifier). Q2: a CNN in Keras, with the layers drawn as a diagram.</li>
 <li>Each question is a list of <b>numbered steps</b>, each worth its own points, in the same order you've practiced: <b>load → look (shapes, a histogram) → scale → (reshape) → split → build → train → plot the curves → evaluate → show predictions</b>.</li>
 <li>Lines you couldn't be expected to remember (loading the data, the reshape) are given.</li>
@@ -2386,8 +2412,8 @@ function renderExam2(tab){
   $('#view').innerHTML=`<div class="lhead"><span class="eyebrow">Exam 2 · Wed Dec 2 · 100 minutes · Lectures 8–14</span><h2>Exam 2 prep</h2><p>Two coding questions: an MLPClassifier in scikit-learn, and a CNN in Keras from a diagram. Everything here is explained step by step.</p></div>
   <nav class="tabs">${tabs.map(t=>`<a href="#exam2${t[0]==='overview'?'':'-'+t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</a>`).join('')}</nav><div id="tab"></div>`;
   const box=$('#tab');
-  if(tab==='overview'){box.innerHTML=EXAM_INFO;linkTerms(box);}
-  if(tab==='pipeline'){renderCode({code:EXAM_PIPE},box);box.insertAdjacentHTML('beforeend',`<section class="concept"><h3>Common mistakes (read before the exam)</h3><dl class="gl">${EXAM_PITFALLS.map(p=>`<dt>${esc(p[0])}</dt><dd>${p[1]}</dd>`).join('')}</dl></section>`);}
+  if(tab==='overview'){box.innerHTML=EXAM_INFO;$$('[data-figs]',box).forEach(el=>el.outerHTML=figHTML(el.dataset.figs.split(',')));linkTerms(box);}
+  if(tab==='pipeline'){renderCode({code:EXAM_PIPE},box);box.insertAdjacentHTML('afterbegin','<section class="concept"><h3>Two pictures to keep in mind</h3>'+figHTML(['examflow','reshape'])+'</section>');box.insertAdjacentHTML('beforeend',`<section class="concept"><h3>Common mistakes (read before the exam)</h3><dl class="gl">${EXAM_PITFALLS.map(p=>`<dt>${esc(p[0])}</dt><dd>${p[1]}</dd>`).join('')}</dl></section>`);}
   const smp=SAMPLES.find(s=>s.id===tab);
   if(smp)renderSample(smp,box);
   if(tab==='checks')renderChecks(box);
@@ -2415,6 +2441,293 @@ function renderChecks(box){
     if(e.target.closest('.qshow'))$('.whybox',q).innerHTML=`<div class="why"><b>ANSWER: ${esc(it[1])}</b> · ${fmt(it[2])}</div>`;};
   box.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('qa'))$('.qchk',e.target.closest('.qc')).click();};
 }
+
+/* ============ FIGURES (inline SVG, theme-aware) ============ */
+const FIG=(()=>{
+const R=(x,y,w,h,c='fb',rx=4,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}" ${extra}/>`;
+const T=(x,y,s,c='ft',a='middle',sz=13,extra='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}" font-size="${sz}" ${extra}>${s}</text>`;
+const Ln=(x1,y1,x2,y2,c='fl')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
+const Ar=(x1,y1,x2,y2,c='fl')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}" marker-end="url(#fah)"/>`;
+const C=(x,y,r,c='fb')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const P=(d,c='fl')=>`<path d="${d}" class="${c}"/>`;
+const svg=(w,h,inner,cap,maxw)=>`<figure class="fig"><svg viewBox="0 0 ${w} ${h}" style="max-width:${maxw||w}px" role="img" aria-label="${esc(cap)}"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fmk"/></marker></defs>${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const gauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const poly=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const grid=(x0,y0,vals,cs,cls,txt=true)=>vals.map((row,r)=>row.map((v,c)=>R(x0+c*cs,y0+r*cs,cs-2,cs-2,typeof cls==='function'?cls(v,r,c):cls,2)+(txt?T(x0+c*cs+cs/2-1,y0+r*cs+cs/2+4,v,'ft','middle',Math.min(12,cs*0.42)):'')).join('')).join('');
+const F={};
+
+F.neuron=()=>svg(600,210,
+ C(50,60,22,'fb')+T(50,65,'x₁=2')+C(50,150,22,'fb')+T(50,155,'x₂=3')+
+ Ar(74,62,232,98)+Ar(74,148,232,112)+T(150,68,'× w₁ = 0.5','fa2','middle',12)+T(150,152,'× w₂ = −1','fa2','middle',12)+
+ C(260,105,30,'fas')+T(260,112,'Σ','ft','middle',22)+Ar(260,30,260,73)+T(260,22,'+ bias b = 1','fm','middle',12)+
+ T(260,160,'2·0.5 + 3·(−1) + 1 = −1','fm','middle',12)+
+ Ar(292,105,368,105)+R(370,80,110,50,'fb',8)+T(425,102,'activation')+T(425,120,'ReLU','fa2','middle',12)+
+ Ar(482,105,535,105)+C(560,105,22,'fas')+T(560,110,'0')+T(560,145,'output','fm','middle',12)+T(425,160,'max(0, −1) = 0','fm','middle',12),
+ 'One neuron: multiply each input by its weight, add them up with the bias, then apply the activation. Here the total is −1, so ReLU outputs 0.');
+
+F.layers=()=>{const cols=[[2,'Input layer'],[4,'Hidden layer 1'],[4,'Hidden layer 2'],[2,'Output layer']];const X=[70,230,390,540];let s='';
+ const pos=cols.map(([n],i)=>Array.from({length:n},(_,k)=>[X[i],125+(k-(n-1)/2)*48]));
+ for(let i=0;i<3;i++)pos[i].forEach(a=>pos[i+1].forEach(b=>s+=Ln(a[0]+14,a[1],b[0]-14,b[1],'flt')));
+ pos.forEach((col,i)=>col.forEach((p,k)=>{s+=C(p[0],p[1],14,i===3?(k?'fbl':'fa'):'fb');}));
+ s+=T(70,85-25,'x₁ , x₂','fm','middle',12);s+=T(540,236-25,'orange / blue','fm','middle',12);
+ cols.forEach(([n,l],i)=>s+=T(X[i],245,l,'ft','middle',12));
+ return svg(620,255,s,'A small network. Every neuron connects to every neuron in the next layer (fully connected). Each line is one weight.');};
+
+F.descent=()=>{const f=x=>40+0.0009*(x-310)**2*1.0;let pts=[];for(let x=40;x<=580;x+=6)pts.push([x,Math.min(210,250-(f(x)<0?0:0)-(200-0.0016*(x-310)**2))]);
+ const yy=x=>40+0.0021*(x-310)**2;pts=[];for(let x=40;x<=580;x+=6)pts.push([x,Math.min(205,205-0.0021*(x-310)**2*-1>205?205:205-(205-yy(x)))]);
+ let s=P(poly(pts.map(p=>[p[0],yy(p[0])>205?205:yy(p[0])]).map(p=>[p[0],250-p[1]+0])),'fla');
+ const steps=[70,130,180,220,250,272,288,298];steps.forEach((x,i)=>{const y=250-yy(x);s+=C(x,y,6,i===steps.length-1?'fa':'fbl');if(i)s+=Ar(steps[i-1]+4,250-yy(steps[i-1])+2,x-5,y-3,'fl');});
+ s+=C(310,250-yy(310),7,'fok')+T(322,250-yy(310)-12,'minimum: lowest loss','fok2','start',12)+T(70,250-yy(70)-14,'start (random weights)','fm','start',12);
+ s+=Ln(30,20,30,235)+Ln(30,235,590,235)+T(16,130,'loss','fm','middle',12,'transform="rotate(-90 16 130)"')+T(310,252,'value of a weight','fm','middle',12);
+ return svg(600,260,s,'Gradient descent: each dot is one update. The slope tells which way is downhill; every step lowers the loss until it settles in the valley.');};
+
+F.lr=()=>{const panel=(ox,title,steps)=>{const yy=x=>20+0.0062*(x-130)**2;let s='';const pts=[];for(let x=20;x<=240;x+=5)pts.push([ox+x,170-Math.min(150,yy(x))+20]);s+=P(poly(pts),'fla');
+  steps.forEach((x,i)=>{const p=[ox+x,170-Math.min(150,yy(x))+20];s+=C(p[0],p[1],5,'fbl');if(i){const q=[ox+steps[i-1],170-Math.min(150,yy(steps[i-1]))+20];s+=Ar(q[0],q[1],p[0],p[1],'fl');}});
+  return s+T(ox+130,210,title,'ft','middle',13);};
+ return svg(600,220,panel(20,'Too small: tiny steps, slow',[30,42,53,63,72,80,87])+panel(320,'Too large: overshoots and bounces',[40,225,45,215,60]),
+ 'The learning rate is the step size. Small steps take forever; giant steps jump right over the valley.');};
+
+F.datasets=()=>{const r=rng(7);const panels=[['Gaussian (easy)',()=>{const c=r()<.5;return [c?-2+gauss(r)*.8:2+gauss(r)*.8,c?-2+gauss(r)*.8:2+gauss(r)*.8,c];}],
+ ['XOR',()=>{const x=r()*10-5,y=r()*10-5;return [x,y,x*y>0];}],
+ ['Circle',()=>{const c=r()<.5;const a=r()*6.28,d=c?r()*2:3.5+r()*1.2;return [Math.cos(a)*d,Math.sin(a)*d,c];}],
+ ['Spiral (hardest)',()=>{const c=r()<.5;const t=r()*3.2;const a=t*1.9+(c?Math.PI:0);return [Math.cos(a)*t*1.45+gauss(r)*.15,Math.sin(a)*t*1.45+gauss(r)*.15,c];}]];
+ let s='';panels.forEach(([name,g],i)=>{const ox=10+i*150;s+=R(ox,10,136,136,'fs',6);for(let k=0;k<110;k++){const [x,y,c]=g();if(Math.abs(x)>5.3||Math.abs(y)>5.3)continue;s+=C(ox+68+x*12,78-y*12,3,c?'fbl':'fa');}s+=T(ox+68,166,name,'ft','middle',12);});
+ return svg(610,175,s,'The four Playground datasets. Only the first can be split by one straight line.');};
+
+F.featmap=()=>{const r=rng(3);let a='',b='';for(let k=0;k<90;k++){const c=r()<.5;const ang=r()*6.28,d=c?r()*1.6:2.6+r()*1;const x=Math.cos(ang)*d,y=Math.sin(ang)*d;a+=C(130+x*28,110-y*28,3,c?'fbl':'fa');const X=x*x,Y=y*y;b+=C(390+X*9,200-Y*9,3,c?'fbl':'fa');}
+ return svg(620,240,R(20,10,220,200,'fs',6)+a+T(130,228,'inputs x₁, x₂: needs a circle','ft','middle',12)+Ar(255,110,345,110)+T(300,100,'square them','fm','middle',12)+
+ R(360,10,240,200,'fs',6)+b+Ln(384,152,438,206,'fla')+T(480,228,'inputs x₁², x₂²: a straight line works','ft','middle',12),
+ 'Feature engineering: the same dots, re-described as x₁² and x₂². The circle boundary becomes a straight line.');};
+
+F.batches=()=>{let s='';for(let b=0;b<5;b++){const ox=14+b*118;s+=R(ox,30,108,82,'fs',6);for(let k=0;k<20;k++)s+=R(ox+8+(k%5)*19,38+Math.floor(k/5)*17,15,12,b%2?'fbl':'fa',2);s+=T(ox+54,128,'batch '+(b+1)+': 20 cards','ft','middle',12);s+=Ar(ox+54,138,ox+54,162);s+=T(ox+54,178,'1 update','fa2','middle',12);}
+ s+=P('M14,198 L14,206 L602,206 L602,198','fl')+T(308,226,'all 100 cards once = 1 epoch = 5 updates','ft','middle',13);
+ return svg(616,234,T(308,18,'100 samples, batch size 20','fm','middle',12)+s,'Batch vs epoch. The weights update after every batch; one pass through everything is an epoch.');};
+
+F.activations=()=>{const fns=[['ReLU',z=>Math.max(0,z),[-0.5,3]],['Sigmoid',z=>1/(1+Math.exp(-z)),[-0.2,1.2]],['tanh',Math.tanh,[-1.2,1.2]],['Linear',z=>z,[-3,3]]];let s='';
+ fns.forEach(([n,f,[lo,hi]],i)=>{const ox=12+i*150,w=130,h=110,oy=20;const X=z=>ox+(z+3)/6*w,Y=v=>oy+h-(v-lo)/(hi-lo)*h;s+=R(ox,oy,w,h,'fs',6);s+=Ln(ox,Y(0),ox+w,Y(0),'flt')+Ln(X(0),oy,X(0),oy+h,'flt');const pts=[];for(let z=-3;z<=3.001;z+=0.1)pts.push([X(z),Y(f(z))]);s+=P(poly(pts),'fla');s+=T(ox+w/2,oy+h+20,n,'ft','middle',13);});
+ return svg(612,160,s,'The four activations. ReLU zeroes negatives; sigmoid squashes into 0–1; tanh into −1–1; linear changes nothing.');};
+
+F.overfit=()=>{const r=rng(11);const pts=Array.from({length:12},(_,i)=>{const x=i/11;return [x,0.5+0.35*Math.sin(x*3.2)+gauss(r)*0.07];});
+ const panel=(ox,title,f,cls)=>{let s=R(ox,10,180,140,'fs',6);const X=x=>ox+10+x*160,Y=y=>140-y*110;const c=[];for(let x=0;x<=1.001;x+=0.01)c.push([X(x),Y(f(x))]);s+=P(poly(c),cls);pts.forEach(p=>s+=C(X(p[0]),Y(p[1]),3.5,'fbl'));return s+T(ox+90,172,title,'ft','middle',12);};
+ const lag=x=>{let t=0;pts.forEach((pi,i)=>{let l=1;pts.forEach((pj,j)=>{if(i!==j)l*=(x-pj[0])/(pi[0]-pj[0]);});t+=pi[1]*l;});return Math.max(-0.1,Math.min(1.15,t));};
+ return svg(600,185,panel(10,'Underfit: too simple',x=>0.42+0.25*x,'fla')+panel(210,'Good fit: the real pattern',x=>0.5+0.35*Math.sin(x*3.2),'fla')+panel(410,'Overfit: memorized the noise',lag,'flb'),
+ 'Overfitting is memorizing. The right-hand curve hits every training dot but will be wrong on new ones.');};
+
+F.confusion=()=>{const v=[[130,1],[3,116]];let s=T(190,20,'predicted','fm','middle',12)+T(130,42,'0')+T(250,42,'1')+T(30,110,'true','fm','middle',12,'transform="rotate(-90 30 110)"')+T(58,85,'0')+T(58,165,'1');
+ v.forEach((row,r)=>row.forEach((n,c)=>{s+=R(72+c*120,50+r*80,116,76,r===c?'fok3':'fbad',6)+T(130+c*120,95+r*80,n,'ft','middle',22);}));
+ s+=T(330,80,'diagonal = correct','fok2','start',13)+T(330,100,'130 + 116 = 246','ft','start',13)+T(330,140,'off-diagonal = mistakes','fbad2','start',13)+T(330,160,'1 + 3 = 4','ft','start',13)+T(330,200,'accuracy = 246 / 250 = 98.4%','fa2','start',13);
+ return svg(560,220,s,'Reading a confusion matrix: rows are the truth, columns are the guess. Green = right, red = wrong.');};
+
+F.split=()=>svg(600,110,R(10,30,435,44,'fbl',6)+T(227,58,'training set (75%): the model learns from these','fw','middle',13)+R(449,30,141,44,'fa',6)+T(519,58,'test set (25%)','fw','middle',13)+T(519,96,'hidden until the end','fm','middle',12)+T(227,96,'fit(X_train, y_train)','fm','middle',12)+T(300,18,'train_test_split(X, y, test_size=0.25)','ft','middle',13),
+ 'Splitting the data. The test set is the honest quiz: the model never trains on it.');
+
+F.boundary=()=>{const r=rng(5);let s='';for(let i=0;i<24;i++)for(let j=0;j<24;j++){const x=(i-11.5)/11.5,y=(11.5-j)/11.5;s+=R(20+i*9,10+j*9,9,9,x*y>0?'fbgB':'fbgA',0);}
+ for(let k=0;k<70;k++){const x=r()*2-1,y=r()*2-1;s+=C(20+(x+1)*108,10+(1-y)*108,3,x*y<0?'fa':'fbl');}
+ s+=T(360,60,'1. make a grid of points','ft','start',13)+T(360,82,'   (np.meshgrid)','fm','start',12)+T(360,112,'2. predict the class of each','ft','start',13)+T(360,142,'3. color the background','ft','start',13)+T(360,164,'   by the prediction','fm','start',12)+T(360,194,'4. dots on top = real data','ft','start',13);
+ return svg(600,230,s,'How the decision-boundary plot is made (XOR example): where the background color changes is where the model changes its answer.');};
+
+F.softmax=()=>{const d=[['dog',.775],['cat',.116],['horse',.039],['cheetah',.07]];let s=T(90,18,'logits (raw scores)','fm','middle',12)+T(420,18,'softmax → probabilities','fm','middle',12);
+ [3.0,1.1,0.01,0.6].forEach((v,i)=>{s+=T(40,50+i*34,d[i][0],'ft','start',13)+R(110,38+i*34,v*20+2,18,'fs',3)+T(118+v*20,52+i*34,v,'fm','start',12);});
+ s+=Ar(215,95,285,95)+T(250,85,'e^z / Σe^z','fm','middle',11);
+ d.forEach(([n,p],i)=>{s+=T(300,50+i*34,n,'ft','start',13)+R(370,38+i*34,p*260,18,i?'fs':'fa',3)+T(376+p*260,52+i*34,p.toFixed(3),'ft','start',12);});
+ s+=T(420,190,'sum = 1.000  ·  truth = dog  ·  loss = −ln(0.775) ≈ 0.255','fa2','middle',12);
+ return svg(640,200,s,'Softmax turns any scores into probabilities that add to 1. Cross-entropy only looks at the probability given to the right answer.');};
+
+F.pixels=()=>{const img=['00000000','01111110','00000110','00001100','00011000','00110000','00110000','00000000'].map(r=>[...r].map(c=>c==='1'?255:0));
+ let s=T(110,16,'8 × 8 image of a 7','fm','middle',12)+img.map((row,r)=>row.map((v,c)=>R(30+c*22,26+r*22,21,21,v?'fpx1':'fpx0',1)+T(40+c*22,41+r*22,v?'255':'0',v?'fpxt1':'fpxt0','middle',7.5)).join('')).join('');
+ s+=Ar(220,110,272,110)+T(246,100,'flatten','fm','middle',12);
+ const flat=img.flat();let row='';for(let k=0;k<16;k++)row+=R(280+k*19,98,18,22,flat[k]?'fpx1':'fpx0',1);row+=T(590,114,'… 64','fm','start',12);
+ s+=row+T(440,88,'one long row: row 1, then row 2, …','fm','middle',12)+T(440,146,'MNIST: 28 × 28 = 784 numbers per image','ft','middle',13)+T(440,166,'0 = black, 255 = white (grayscale)','fm','middle',12);
+ return svg(640,210,s,'A picture is a grid of brightness numbers. Flattening lays the rows end to end so it fits in one row of a table.');};
+
+F.csvrow=()=>{const cells=[['label','5','fa'],['1x1','0','fs'],['1x2','0','fs'],['1x3','0','fs'],['…','…','fs'],['14x15','253','fpx1'],['…','…','fs'],['28x28','0','fs']];let s='';
+ cells.forEach(([h,v,c],i)=>{const x=10+i*76;s+=R(x,20,72,26,'fb',3)+T(x+36,38,h,'fm','middle',12)+R(x,48,72,30,c,3)+T(x+36,68,v,c==='fpx1'?'fpxt1':'ft','middle',13);});
+ s+=P('M12,90 L12,98 L80,98 L80,90','fl')+T(46,118,'y = iloc[:, 0]','fa2','middle',12)+P('M88,90 L88,98 L618,98 L618,90','fl')+T(352,118,'X = iloc[:, 1:]   (784 pixel columns)','fbl2','middle',12);
+ return svg(630,130,s,'One row of mnist_train.csv (letters.csv is the same): the first column is the answer, the other 784 are pixels.');};
+
+F.tensors=()=>{let s='';s+=R(30,70,34,34,'fas',3)+T(47,92,'11')+T(47,140,'scalar','ft','middle',12)+T(47,158,'rank 0 · ()','fm','middle',11);
+ [5,3,7].forEach((v,i)=>s+=R(110+i*36,70,34,34,'fas',3)+T(127+i*36,92,v));s+=T(163,140,'vector','ft','middle',12)+T(163,158,'rank 1 · (3,)','fm','middle',11);
+ [[4,19,8],[16,3,5]].forEach((row,r)=>row.forEach((v,c)=>s+=R(250+c*36,52+r*36,34,34,'fas',3)+T(267+c*36,74+r*36,v)));s+=T(303,140,'matrix','ft','middle',12)+T(303,158,'rank 2 · (2, 3)','fm','middle',11);
+ for(let d=2;d>=0;d--)for(let r=0;r<3;r++)for(let c=0;c<3;c++)s+=R(400+c*28+d*14,30+r*28-d*14,26,26,d===0?'fas':'fs',2);s+=T(470,140,'3-D tensor','ft','middle',12)+T(470,158,'rank 3 · (3, 3, 3)','fm','middle',11);
+ s+=T(580,72,'a color image','fm','middle',11)+T(580,88,'is rank 3:','fm','middle',11)+T(580,104,'(height, width, 3)','fm','middle',11);
+ return svg(640,170,s,'Rank = how many directions the numbers go in. Shape = how long each direction is.');};
+
+F.linefit=()=>{const r=rng(2);let s=Ln(40,200,580,200)+Ln(40,10,40,200);const X=x=>40+x*52,Y=y=>200-(y+2)*8.5;
+ for(let k=0;k<45;k++){const x=r()*10;s+=C(X(x),Y(2*x-1+gauss(r)),3.2,'fbl');}
+ s+=Ln(X(-0.5),Y(1.92*-0.5-0.52),X(10.3),Y(1.92*10.3-0.52),'fla')+T(X(6.2),Y(16),'learned: y ≈ 1.92x − 0.52','fa2','end',13)+T(X(6.2),Y(14.2),'true rule: y = 2x − 1 (+ noise)','fm','end',12);
+ s+=T(310,222,'x','fm','middle',12)+T(24,105,'y','fm','middle',12);
+ return svg(600,230,s,'One neuron with no activation computes w·x + b, which is a straight line. Training finds w ≈ 2 and b ≈ −1.');};
+
+F.sequential=()=>{const L=[['Input','(784,)','784 pixels','fb',''],['Dense 100','relu','(None, 100)','fbl3','78,500'],['Dense 100','relu','(None, 100)','fbl3','10,100'],['Dense 10','softmax','(None, 10)','fas','1,010']];let s='';
+ L.forEach(([a,b,c,cls,p],i)=>{const x=10+i*155;s+=R(x,40,135,70,cls,8)+T(x+67,68,a,'ft','middle',14)+T(x+67,88,b,'fm','middle',12)+T(x+67,130,c,'fm','middle',12)+(p?T(x+67,150,p+' params','fa2','middle',12):'');if(i)s+=Ar(x-18,75,x-2,75);});
+ s+=T(320,22,'keras.Sequential(): data flows left to right through the stack','ft','middle',13)+T(320,178,'total 89,610 parameters (Lecture 12)','ft','middle',13);
+ return svg(640,190,s,'A Sequential model is a stack of layers. Each Dense layer has (inputs × neurons + neurons) parameters.');};
+
+F.argmax=()=>{const p=[.01,.0,.02,.9,.0,.03,.0,.01,.02,.01];let s='';p.forEach((v,i)=>{const h=Math.max(2,v*150);s+=R(30+i*40,170-h,30,h,i===3?'fa':'fs',3)+T(45+i*40,188,i)+T(45+i*40,165-h,v.toFixed(2),'fm','middle',10);});
+ s+=T(250,210,'digit','fm','middle',12)+Ar(430,95,480,95)+T(540,90,'argmax','fm','middle',12)+T(540,118,'= 3','fa2','middle',22);
+ return svg(620,220,s,'Keras predict gives 10 probabilities per image. np.argmax picks the position of the tallest bar: that position is the predicted digit.');};
+
+F.optimizers=()=>{let s='';for(let k=1;k<=5;k++)s+=`<ellipse cx="300" cy="110" rx="${k*55}" ry="${k*17}" class="fl flt"/>`;s+=C(300,110,5,'fok');
+ s+=P('M40,40 L95,180 L130,45 L165,172 L195,55 L222,160 L246,70 L265,148 L280,90 L292,125 L300,110','flb')+P('M40,40 Q130,70 200,95 T300,110','fla');
+ s+=T(80,205,'SGD: zig-zags across the narrow valley','fm','start',12)+T(330,30,'Adam: momentum smooths the path','fa2','start',12)+T(310,128,'goal','fok2','start',12);
+ return svg(600,215,s,'Looking down on a long, narrow valley of the loss. SGD bounces wall to wall; Adam heads more directly to the bottom.');};
+
+F.cortex=()=>{let s='';const box=(x,t)=>R(x,30,150,120,'fs',8)+T(x+75,170,t,'ft','middle',12);
+ s+=box(20,'1. edges and lines')+Ln(45,55,75,55,'fla')+Ln(100,50,100,85,'fla')+Ln(45,100,70,125,'fla')+Ln(120,130,150,105,'fla')+Ln(130,60,155,60,'fla');
+ s+=Ar(176,90,214,90)+box(220,'2. shapes and parts')+P('M250,70 L280,70 L280,100','fla')+`<circle cx="320" cy="75" r="16" class="fla"/>`+`<path d="M250,125 Q290,105 330,125" class="fla"/>`;
+ s+=Ar(376,90,414,90)+box(420,'3. whole objects')+`<circle cx="495" cy="88" r="40" class="fla"/>`+C(480,78,4,'fa')+C(510,78,4,'fa')+`<path d="M478,102 Q495,114 512,102" class="fla"/>`;
+ return svg(600,185,s,'Vision builds up in stages, in your brain and in a CNN: simple edges, then parts, then whole objects.');};
+
+F.cvtasks=()=>{const scene=(ox,mode)=>{let s=R(ox,10,110,90,mode==='seg'?'fsky':'fs',4);s+=mode==='seg'?R(ox,70,110,30,'froad',0):'';
+  const car=(x)=>R(ox+x,58,40,18,mode==='seg'?'fa':'fbl3',4)+C(ox+x+9,78,5,'ft')+C(ox+x+31,78,5,'ft');const person=(x)=>C(ox+x,40,6,mode==='seg'?'fok':'fm')+R(ox+x-5,47,10,24,mode==='seg'?'fok':'fm',3);
+  if(mode==='track'){s+=car(8)+`<path d="M${ox+30},88 L${ox+95},88" class="fla" stroke-dasharray="4 4"/>`+`<rect x="${ox+58}" y="58" width="40" height="18" rx="4" class="fbl3" opacity=".45"/>`;}else s+=car(55)+person(28);
+  if(mode==='det')s+=`<rect x="${ox+50}" y="52" width="50" height="34" class="fbox2"/><rect x="${ox+19}" y="30" width="18" height="44" class="fbox2"/>`+T(ox+75,49,'car','fa2','middle',10)+T(ox+28,27,'person','fa2','middle',10);
+  return s;};
+ const items=[['cls','Classification','"street scene"'],['det','Detection','boxes + labels'],['seg','Segmentation','every pixel colored'],['cap','Captioning','"a person by a car"'],['track','Tracking','follow it over time']];
+ return svg(620,150,items.map(([m,t,sub],i)=>scene(10+i*122,m)+T(65+i*122,118,t,'ft','middle',12)+T(65+i*122,136,sub,'fm','middle',10)).join(''),'The five computer-vision tasks on the same street picture.');};
+
+F.conv=()=>{const img=[[0,1,0,0,0],[0,1,0,0,0],[0,1,0,1,1],[0,1,0,0,0],[0,1,0,0,0]];const f=[[0,1,0],[0,1,0],[0,1,0]];
+ const out=[0,1,2].map(i=>[0,1,2].map(j=>{let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=img[i+a][j+b]*f[a][b];return s;}));
+ let s=T(85,18,'input image 5×5','fm','middle',12)+grid(10,28,img,30,(v,r,c)=>(r<3&&c<3?(v?'fpx1h':'fpx0h'):(v?'fpx1':'fpx0')),false);
+ img.forEach((row,r)=>row.forEach((v,c)=>s+=T(10+c*30+14,28+r*30+19,v,v?'fpxt1':'fpxt0','middle',12)));
+ s+=`<rect x="9" y="27" width="90" height="90" class="fbox2"/>`;
+ s+=T(208,18,'filter 3×3','fm','middle',12)+grid(170,40,f,26,v=>v?'fas':'fs');s+=T(208,140,'(finds vertical lines)','fm','middle',11);
+ s+=T(310,60,'multiply each pair','ft','start',12)+T(310,78,'and add them up:','ft','start',12)+T(310,100,'0·0 + 1·1 + 0·0','fm','start',12)+T(310,116,'+ 0·0 + 1·1 + 0·0','fm','start',12)+T(310,132,'+ 0·0 + 1·1 + 0·0 = 3','fa2','start',12);
+ s+=Ar(470,95,500,95)+T(560,18,'feature map 3×3','fm','middle',12)+grid(515,40,out,30,(v,r,c)=>r===0&&c===0?'fa':(v>=3?'fas':'fs'));
+ s+=T(560,150,'then slide 1 step right','fm','middle',11)+T(560,166,'and repeat','fm','middle',11);
+ return svg(640,180,s,'Convolution: lay the filter on a 3×3 patch, multiply matching numbers, add them up. That sum is one cell of the feature map. Then slide and repeat.');};
+
+F.padding=()=>{let s='';const g=(x0,y0,n,cs,pad,cls)=>{let o='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const edge=pad&&(r===0||c===0||r===n-1||c===n-1);o+=R(x0+c*cs,y0+r*cs,cs-2,cs-2,edge?'fpad':cls,2)+(edge?T(x0+c*cs+cs/2-1,y0+r*cs+cs/2+3,'0','fm','middle',8):'');}return o;};
+ s+=T(150,18,"padding='valid' (no padding)",'ft','middle',13)+g(20,34,5,20,false,'fs')+Ar(130,84,165,84)+g(175,54,3,20,false,'fas')+T(150,170,'5×5 in → 3×3 out (shrinks)','fm','middle',12)+T(150,188,'size − filter + 1 = 5 − 3 + 1','fm','middle',11);
+ s+=T(470,18,"padding='same'",'ft','middle',13)+g(330,30,7,18,true,'fs')+Ar(462,92,497,92)+g(505,48,5,18,false,'fas')+T(470,170,'zeros around the edge → 5×5 out','fm','middle',12)+T(470,188,'(same size as the input)','fm','middle',11);
+ return svg(640,198,s,"'valid' lets the image shrink. 'same' adds a border of zeros so the output keeps the input's height and width.");};
+
+F.stride=()=>{let s='';const row=(y,st,label)=>{let o=T(10,y-14,label,'ft','start',12);for(let c=0;c<7;c++)o+=R(20+c*40,y,38,26,'fs',3);const pos=st===1?[0,1,2,3,4]:[0,2,4];pos.forEach((p,i)=>{o+=`<rect x="${20+p*40-1}" y="${y+30+i*7}" width="${3*40-2}" height="5" rx="2" class="${i%2?'fbl':'fa'}"/>`;});o+=T(330,y+18,(st===1?'5':'3')+' positions → output width '+(st===1?'5':'3'),'fm','start',12);return o;};
+ return svg(620,180,row(30,1,'stride 1: slide one pixel at a time')+row(115,2,'stride 2: jump two pixels (output about half as wide)'),'Stride is how far the 3-wide filter moves each time. Bigger stride, smaller output.');};
+
+F.pool=()=>{const m=[[1,3,2,0],[5,2,1,4],[0,1,3,3],[2,0,8,1]];const q=(r,c)=>['fq1','fq2','fq3','fq4'][(r>1?2:0)+(c>1?1:0)];
+ let s=T(85,18,'feature map 4×4','fm','middle',12)+grid(10,28,m,36,q);
+ s+=Ar(165,100,215,100)+T(190,88,'max of','fm','middle',11)+T(190,120,'each 2×2','fm','middle',11);
+ s+=T(285,18,'pooled 2×2','fm','middle',12)+grid(240,64,[[5,4],[2,8]],44,(v,r,c)=>['fq1','fq2','fq3','fq4'][r*2+c]);
+ s+=T(360,70,'• halves height and width','ft','start',12)+T(360,92,'• keeps the depth','ft','start',12)+T(360,114,'• 0 parameters (nothing to learn)','ft','start',12)+T(360,136,'(32, 32, 32) → (16, 16, 32)','fa2','start',12);
+ return svg(600,180,s,'2×2 max pooling: each colored square of four keeps only its biggest number.');};
+
+F.rgb=()=>{let s='';[['fred','red'],['fgrn','green'],['fblu','blue']].forEach(([c,n],i)=>{const ox=40+i*26,oy=20+i*22;for(let r=0;r<5;r++)for(let k=0;k<5;k++)s+=R(ox+k*20,oy+r*20,19,19,c,1);s+=T(ox+112,oy+10,n,'fm','start',11);});
+ s+=T(130,180,'one color image = 3 stacked grids','ft','middle',12);
+ s+=T(300,60,'shape = (height, width, channels)','ft','start',13)+T(300,84,'32 × 32 color photo → (32, 32, 3)','fa2','start',13)+T(300,108,'28 × 28 grayscale → (28, 28, 1)','fa2','start',13)+T(300,140,'a 3×3 filter on RGB covers all 3 grids:','fm','start',12)+T(300,158,'3·3·3 = 27 weights + 1 bias','fm','start',12);
+ return svg(620,195,s,'Color images have 3 channels. The last number of an image shape is always the channel count.');};
+
+F.dropout=()=>{const net=(ox,drop)=>{const cols=[3,4,4,2];const X=[ox+20,ox+90,ox+160,ox+230];const pos=cols.map((n,i)=>Array.from({length:n},(_,k)=>[X[i],95+(k-(n-1)/2)*38]));const off=new Set(drop);let s='';
+  for(let i=0;i<3;i++)pos[i].forEach((a,ai)=>pos[i+1].forEach((b,bi)=>{if(!off.has(i+'-'+ai)&&!off.has((i+1)+'-'+bi))s+=Ln(a[0]+10,a[1],b[0]-10,b[1],'flt');}));
+  pos.forEach((col,i)=>col.forEach((p,k)=>{const o=off.has(i+'-'+k);s+=C(p[0],p[1],10,o?'fs':'fbl');if(o)s+=Ln(p[0]-8,p[1]-8,p[0]+8,p[1]+8,'flb')+Ln(p[0]-8,p[1]+8,p[0]+8,p[1]-8,'flb');}));return s;};
+ return svg(620,200,net(20,[])+T(145,190,'normal','ft','middle',12)+net(340,['1-1','1-3','2-0','2-2'])+T(465,190,'with Dropout: random neurons switched off this batch','ft','middle',12),
+ 'Dropout turns off a random set of neurons on every training batch, so no single neuron can be relied on. It is off when predicting.');};
+
+F.cnnarch=()=>{const blocks=[['image',32,3,'32×32×3','fs'],['Conv2D',32,10,'32×32×32','fas'],['MaxPool',16,10,'16×16×32','fq2'],['Conv2D',16,18,'16×16×64','fas'],['MaxPool',8,18,'8×8×64','fq2']];let s='',x=10;
+ blocks.forEach(([n,h,d,lab,c],i)=>{const H=h*3.2,D=d*2.2,y=100-H/2;s+=`<path d="M${x},${y} l${D*0.6},${-D*0.5} l${18},0 l${-D*0.6},${D*0.5} z" class="${c}"/>`+`<path d="M${x+18},${y} l${D*0.6},${-D*0.5} l0,${H} l${-D*0.6},${D*0.5} z" class="${c}" opacity=".7"/>`+R(x,y,18,H,c,1)+T(x+20,180,n,'ft','middle',11)+T(x+20,196,lab,'fm','middle',10);x+=D*0.6+70;if(i<blocks.length-1)s+=Ar(x-48,100,x-12,100);});
+ s+=Ar(x-48,100,x-12,100)+R(x,30,10,140,'fbl3',2)+T(x+5,180,'Flatten','ft','middle',11)+T(x+5,196,'4,096','fm','middle',10);x+=60;
+ s+=Ar(x-48,100,x-12,100)+R(x,60,10,80,'fbl3',2)+T(x+5,180,'Dense','ft','middle',11)+T(x+5,196,'64','fm','middle',10);x+=56;
+ s+=Ar(x-48,100,x-12,100)+R(x,82,10,36,'fa',2)+T(x+5,180,'softmax','ft','middle',11)+T(x+5,196,'10','fm','middle',10);
+ return svg(Math.ceil(x+40),206,s,'A CNN (Sample 2B shape): blocks get smaller (pooling) and deeper (more filters), then get flattened and handed to Dense layers that decide.');};
+
+F.traincurves=()=>{let s=Ln(50,20,50,180)+Ln(50,180,580,180);const X=e=>50+e*26,Y=a=>180-(a-0.3)*240;const tr=[],va=[];for(let e=0;e<=20;e++){tr.push([X(e),Y(0.35+0.6*(1-Math.exp(-e/7)))]);va.push([X(e),Y(0.4+0.38*(1-Math.exp(-e/3.2)))]);}
+ s+=P(poly(tr),'fla')+P(poly(va),'flc')+`<path d="${poly(tr.slice(8))} L${va.slice(8).reverse().map(p=>p[0]+','+p[1]).join(' L')} z" class="fgap"/>`;
+ s+=T(X(20)+6,tr[20][1]+4,'training','fa2','start',12)+T(X(20)+6,va[20][1]+4,'validation','fbl2','start',12)+T(X(15),Y(0.72),'the gap = overfitting','ft','middle',12)+T(315,200,'epochs →','fm','middle',12)+T(30,100,'accuracy','fm','middle',12,'transform="rotate(-90 30 100)"');
+ return svg(660,210,s,'Training accuracy keeps rising while validation flattens: the model is memorizing. Fixes: dropout, stop earlier, more data.');};
+
+F.unroll=()=>{let s=R(20,70,70,50,'fas',8)+T(55,100,'RNN')+P('M90,82 C130,82 130,40 55,40 C20,40 20,60 30,70','fl')+`<line x1="30" y1="62" x2="32" y2="70" class="fl" marker-end="url(#fah)"/>`+Ar(55,160,55,122)+T(55,176,'xₜ','ft')+T(55,30,'memory loops back','fm','middle',11);
+ s+=T(140,100,'=','ft','middle',22);
+ for(let t=0;t<4;t++){const x=180+t*110;s+=R(x,70,70,50,'fas',8)+T(x+35,100,'cell')+Ar(x+35,160,x+35,122)+T(x+35,176,'x'+'₁₂₃₄'[t])+Ar(x+35,70,x+35,40)+T(x+35,32,'y'+'₁₂₃₄'[t],'fm');if(t<3)s+=Ar(x+70,95,x+108,95)+T(x+89,88,'h'+'₁₂₃'[t],'fa2','middle',12);}
+ s+=T(170,90,'h₀=0','fm','end',11)+T(410,200,'the same cell (same weights) reused at every step','fm','middle',12);
+ return svg(640,210,s,'Unrolling an RNN: one cell, drawn once per timestep. The hidden state h carries memory from each step to the next.');};
+
+F.lstm=()=>{let s=R(40,40,520,140,'fs',12)+Ln(20,60,580,60,'fla')+T(300,30,'long-term memory c: a conveyor belt through time','fa2','middle',12);
+ [['forget','what to erase',140,'×'],['input','what to write',300,'+'],['output','what to show as h',460,'→']].forEach(([n,d,x,sym])=>{s+=C(x,60,13,'fb')+T(x,65,sym,'ft','middle',14)+Ar(x,132,x,76)+R(x-55,132,110,34,'fas',8)+T(x,153,n+' gate','ft','middle',12)+T(x,190,d,'fm','middle',11);});
+ s+=Ar(20,150,80,150)+T(20,140,'xₜ, hₜ₋₁','fm','start',11);
+ return svg(600,200,s,'LSTM: three learned gates decide what to forget, what to add, and what to output from the long-term memory.');};
+
+F.reshape=()=>{let s=T(130,18,'one CSV row: 784 numbers','fm','middle',12);for(let k=0;k<20;k++)s+=R(10+k*12,30,11,22,k%7===3?'fpx1':'fpx0',1);s+=T(255,46,'…','fm','start',12);
+ s+=Ar(130,62,130,92)+T(140,80,'.values.reshape(-1, 28, 28, 1)','fa2','start',12);
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++)s+=R(60+c*20,100+r*20,19,19,(c===3||(r===2&&c>2))?'fpx1':'fpx0',1);s+=T(130,258,'28 × 28 grid','ft','middle',12);
+ s+=`<rect x="70" y="110" width="140" height="140" class="fl" opacity=".5"/>`+T(225,262,'× 1 channel','fm','start',11);
+ s+=T(320,130,'(number of images, 28, 28, 1)','ft','start',13)+T(320,154,'−1 = "however many images there are"','fm','start',12)+T(320,176,'1 = one grayscale channel','fm','start',12)+T(320,206,'A CNN needs the grid back;','ft','start',12)+T(320,224,'a Dense network can use the flat row.','ft','start',12);
+ return svg(620,272,s,'The reshape step in Question 2: turn each flat row back into a picture so the convolution filters can slide over it.');};
+
+F.hw6=()=>{const d=[[0.85,0.85,98],[0.86,0.85,991],[0.87,0.85,1101],[0.88,0.84,4951],[0.92,0.83,7501]];let s=Ln(50,190,580,190);const Y=a=>190-(a-0.78)*950;
+ d.forEach(([tr,te,p],i)=>{const x=80+i*100;s+=R(x,Y(tr),30,190-Y(tr),'fa',3)+R(x+34,Y(te),30,190-Y(te),'fbl',3)+T(x+15,Y(tr)-5,tr,'fm','middle',10)+T(x+49,Y(te)-5,te,'fm','middle',10)+T(x+32,208,'Model '+(i+1),'ft','middle',12)+T(x+32,224,N(p)+' params','fm','middle',10);});
+ s+=R(60,10,12,12,'fa',2)+T(78,20,'train accuracy','ft','start',12)+R(190,10,12,12,'fbl',2)+T(208,20,'test accuracy','ft','start',12);
+ return svg(600,232,s,'Homework 6, Question 1 (sample output from the assignment): bigger models score higher on training data but lower on test data. That widening gap is overfitting.');};
+
+F.examflow=()=>`<div class="flowchips">${[['Load','given line'],['Look','shapes + histogram'],['Scale','÷255 or StandardScaler'],['Reshape','Q2 CSV only'],['Split','train_test_split'],['Build','MLPClassifier / Sequential'],['Train','fit'],['Plot','loss (and accuracy) curves'],['Evaluate','score / confusion matrix'],['Show','predictions']].map(([a,b],i)=>`<div class="fchip"><b>${i+1}. ${a}</b><span>${b}</span></div>`).join('<i class="arr">→</i>')}</div><p class="mini" style="margin-top:6px">The order every Exam 2 question follows.</p>`;
+return F;
+})();
+
+/* which figures go in which section (matched by section title) */
+const FIGMAP={
+l8:{'What is one neuron? (the smallest piece)':['neuron'],'Layers: neurons working in teams':['layers'],'How does it learn? Guess, measure, nudge, repeat':['descent'],'The TensorFlow Playground website':['datasets'],'Batch, epoch and iteration (they get mixed up a lot)':['batches'],'Why giving it X₁² and X₂² helps':['featmap'],'Softmax and cross-entropy, step by step':['softmax'],'Learning rate: how big a step to take':['lr'],'Activation functions':['activations'],'Overfitting and regularization':['overfit'],'The coding recipe (and why each step exists)':['split','boundary'],'How to read a confusion matrix':['confusion']},
+l9:{'How a computer sees a picture':['pixels'],'The CSV file layout':['csvrow']},
+l10:{'What is a tensor?':['tensors']},
+l11:{'Refresher: the equation of a line':['linefit'],'Tensors: the vocabulary':['tensors']},
+l12:{'The MNIST model in Keras, line by line':['sequential'],'From probabilities to an answer: argmax':['argmax'],'Optimizers: SGD vs Adam':['optimizers']},
+l13:{'How humans see':['cortex'],'The five vision tasks':['cvtasks']},
+l14:{'What a filter is, and what "convolution" does':['conv'],'Stride: how far the filter jumps':['stride'],'Padding: same vs valid':['padding'],'Color images and the shapes of everything':['rgb'],'Pooling: shrinking the maps':['pool'],'Dropout: fighting memorization':['dropout'],'The usual CNN recipe':['cnnarch'],'Reading the training curves':['traincurves']},
+l15:{'Unrolling through time':['unroll'],'LSTM (Lecture 16)':['lstm']}
+};
+function figHTML(names){return names.map(n=>FIG[n]?FIG[n]():'').join('');}
+
+/* slide images placed into sections: [file, caption] */
+const SLIDEMAP={
+l8:{'The TensorFlow Playground website':[['l8-3.webp','The Playground: data on the left, features and hidden layers in the middle, the colored map of predictions on the right.']],
+'Every knob on the Playground, explained':[['l8-8.webp','The feature choices: X₁, X₂ and ready-made combinations like X₁², X₁X₂, sin(X₁).'],['l8-9.webp','Hidden layers: each small square is one neuron\'s picture of the data. Thicker lines = bigger weights.']],
+'What the Playground colors mean':[['l8-13.webp','Before training: test loss 0.500, the background is a guess.'],['l8-14.webp','After training: test loss 0.001, the blue region wraps the inner blob.']],
+'Softmax and cross-entropy, step by step':[['l8-10.webp','The slide\'s example: the network outputs logits, softmax turns them into probabilities that add to 1.'],['l8-12.webp','The same cross-entropy calculation written out: only the dog term survives, giving 0.255.']],
+'Learning rate: how big a step to take':[['l8-15.webp','Too small: very slow, can get stuck in a local minimum. Too large: overshoots and diverges.']],
+'Activation functions':[['l8-16.webp','The four activations from the slides.']],
+'Overfitting and regularization':[['l8-17.webp','The green curve captures the trend; the blue curve wiggles through every red point (overfit) and will predict new points badly.']],
+'How to read a confusion matrix':[['l8-26.webp','The 2-blob result: 125 and 125 on the diagonal, 0 mistakes.'],['l8-31.webp','The 5-blob result: class 0 is mostly predicted as 3 (49 times), and classes 1 and 2 get mixed up.']],
+'Results from class':[['l8-28.webp','2 blobs: one straight boundary.'],['l8-32.webp','5 blobs with a 2-neuron model: the regions don\'t fit the blobs.'],['l8-41.webp','XOR: four quadrants.'],['l8-48.webp','Circles: an oval around the center.']]},
+l9:{'The MNIST dataset':[['l9-3.webp','Sample MNIST digits: everyone writes them a little differently.']],
+'How a computer sees a picture':[['l9-5.webp','Zoom in on an 8 and you see the 28 × 28 grid of pixels.']],
+'The steps, with the reason for each':[['l9-12.webp','Step 3: one row of 784 numbers reshaped to 28 × 28 and drawn. The label says 5.']],
+'Reading the 10 × 10 confusion matrix':[['l9-18.webp','The test confusion matrix: a strong diagonal, with small mix-ups such as 7 → 9 (18).']],
+'Finding right and wrong examples (boolean masks)':[['l9-21.webp','Correct: a 2 read as 2.'],['l9-22.webp','Mistake: a 6 read as 5.']],
+'Reading your own handwriting':[['l9-23.webp','A handwritten 8 after resizing to 28 × 28 and inverting. The model said 8.']]},
+l11:{'TensorFlow in one paragraph':[['l11-3.gif','TensorFlow\'s graph: data (tensors) flows along the arrows through operations like MatMul (matrix multiply), BiasAdd and ReLU.']],
+'Tensors: the vocabulary':[['l11-4.webp','Scalar, vectors, matrix and a 3-D tensor.']],
+'fit, summary, get_weights, predict':[['l11-15.webp','The trained neuron\'s predictions (red line) over the noisy data.']]},
+l12:{'Turning categories into numbers':[['l12-2.webp','Dummy encoding: 3 colors → 2 columns (blue is "not red and not green").'],['l12-3.webp','One-hot encoding: 3 colors → 3 columns, exactly one 1 per row.']],
+'Neuron and activation (recap)':[['l12-4.webp','A single neuron: z = x₁w₁ + x₂w₂ + … + bias, then output A = f(z).'],['l12-5.webp','Sigmoid.'],['l12-6.webp','ReLU.']],
+'Training with fit':[['l12-22.webp','The Keras MNIST training history: accuracy climbs toward 0.99 while loss falls.']]},
+l13:{'How humans see':[['l13-2.webp','Light enters the eye, travels the optic nerve, and is processed in the visual cortex at the back of the brain.'],['l13-4.webp','Simple pieces (lines, angles) are combined layer by layer into a whole object, here a house.']],
+'The five vision tasks':[['l13-11.webp','Object detection: a labeled box around each object.'],['l13-12.webp','Semantic segmentation: every pixel colored by class (road, sidewalk, building, vehicle…).'],['l13-13.webp','Image captioning: "road leading into the mountains."'],['l13-15.webp','Object tracking: boxes follow each person and car from frame to frame.']],
+'How we\'ll do it: convolution':[['l13-16.webp','A typical CNN: convolutions → subsampling → convolutions → subsampling → fully connected → output.']]},
+l14:{'Why not just use a regular network on images?':[['l14-3.gif','LeNet-5 reading handwritten digits: the first famous CNN, used for bank checks.']],
+'What a filter is, and what "convolution" does':[['l14-8.webp','The slide\'s example: a vertical-line filter makes a feature map where vertical lines stand out; a horizontal one does the same for horizontal lines.']],
+'Receptive field':[['l14-4.webp','Each neuron looks at a small patch of the layer below; stacked layers see bigger areas.'],['l14-5.webp','A 3 × 3 receptive field (f_h = f_w = 3) sliding over the input, with zero padding in gray around the edge.']],
+'Stride: how far the filter jumps':[['l14-6.webp','Stride 2 (s_h = s_w = 2): the window jumps two cells, so the output layer is smaller.']],
+'Padding: same vs valid':[['l14-7.gif','A 3 × 3 filter sliding over an input with a border of zero padding.']],
+'Many filters → a stack of feature maps':[['l14-9.webp','Several filters per layer → a stack of feature maps. The input itself is a stack of 3 channels (red, green, blue).']],
+'Pooling: shrinking the maps':[['l14-11.webp','Max pooling keeps the largest value (5) in each 2 × 2 window. The picture shrinks but stays recognizable.']],
+'The usual CNN recipe':[['l14-12.webp','Convolution → pooling → convolution → pooling → fully connected.'],['l14-13.webp','Feature learning (conv + ReLU, pooling) then classification (flatten, fully connected, softmax).'],['l14-14.webp','What a real CNN sees: each column is a layer\'s feature maps; the end picks "car".']],
+'Benchmark image datasets':[['l14-16.webp','CIFAR-10: 10 classes of tiny 32 × 32 photos.'],['l14-18.webp','ImageNet: millions of photos in thousands of classes.']],
+'The CIFAR-10 demo: regular network vs CNN':[['l14-26.webp','Dense network training curves: training accuracy keeps rising to about 0.9, but test accuracy was only 0.54.'],['l14-35.webp','CNN predictions on the first 25 test photos, mostly right.']],
+'Reading the training curves':[['l14-32.webp','CNN loss: validation (green) stops improving around epoch 5–10 while training (black) keeps falling.'],['l14-33.webp','CNN accuracy: validation flattens near 0.79 while training reaches 0.92. That gap is overfitting.']]},
+l15:{'Unrolling through time':[['l15-4.webp','Left: one cell with a loop. Right: the same cell unrolled, reading J-A-Z-Z one letter at a time.'],['l15-7.webp','h₀ → h₁ → h₂ → … each hidden state is passed to the next step, and each step makes an output.']],
+'Recurrent neurons and layers':[['l15-8.webp','A layer of recurrent neurons: every neuron gets the input x and the previous outputs.'],['l15-10.webp','A memory cell: the hidden state h is fed to the next timestep.']],
+'Four ways to wire an RNN':[['l15-12.webp','Sequence-to-sequence (top left), sequence-to-vector (top right), vector-to-sequence (bottom left), encoder–decoder (bottom right).'],['l15-13.webp','A deep RNN: several RNN layers stacked.']],
+'The ridership demo, explained':[['l15-15.webp','June 2019 ridership: a clear weekly up-and-down pattern.'],['l15-17.gif','Sliding windows: each 56-day window (left) is paired with the next day (right) as its target.']],
+'Results':[['l15-21.webp','The slide\'s 14-day autoregressive forecast (red) against the real ridership (blue).']]}
+};
+function slideHTML(list,lnum){if(!list||!list.length)return '';const one=list.length===1;
+  return `<div class="figrow${one?' one':''}">${list.map(([f,c])=>`<figure class="fig slide"><img src="img/${f}" alt="${esc(c)}" loading="lazy" decoding="async"><figcaption>${esc(c)} <span class="src">Lecture ${lnum===15?'15':lnum} slides</span></figcaption></figure>`).join('')}</div>`;}
+function hydrateSections(box,lid,lnum){
+  const fm=FIGMAP[lid]||{},sm=SLIDEMAP[lid]||{};
+  $$('.concept',box).forEach(sec=>{const h=sec.querySelector('h3');if(!h)return;const t=h.textContent;const html=(fm[t]?figHTML(fm[t]):'')+slideHTML(sm[t],lnum);if(!html)return;
+    const first=h.nextElementSibling;(first||h).insertAdjacentHTML('afterend',html);});
+}
+
+const HW=[];function renderHW(){}
 
 /* ============ WIDGETS ============ */
 const PRESETS={
@@ -2620,7 +2933,7 @@ function renderNav(active){
   $('#nav').innerHTML=`<a href="#home" class="${active==='home'?'on':''}"><span class="num">⌂</span><span class="t">Overview</span><span></span></a>
   <a href="#exam2" class="${active==='exam2'?'on':''} navx"><span class="num">★</span><span class="t">Exam 2 · Dec 2</span><span></span></a>
   <div class="nav-label">Lectures</div>`+L.map(l=>`<a href="#${l.id}" class="${active===l.id?'on':''}"><span class="num">${l.num===15?'15–16':'L'+l.num}</span><span class="t">${esc(l.short)}</span><span class="pct">${lectureProgress(l)}%</span></a>`).join('')+
-  `<div class="nav-label">Practice</div><a href="#glossary" class="${active==='glossary'?'on':''}"><span class="num">Aa</span><span class="t">Glossary</span><span></span></a><a href="#lab" class="${active==='lab'?'on':''}"><span class="num">⚗</span><span class="t">Lab tools</span><span></span></a><a href="#exam" class="${active==='exam'?'on':''}"><span class="num">✎</span><span class="t">Mixed quiz</span><span></span></a>`;
+  (typeof HW!=='undefined'&&HW.length?`<a href="#hw" class="${active==='hw'?'on':''}"><span class="num">HW</span><span class="t">Homework 5–7</span><span></span></a>`:'')+`<div class="nav-label">Practice</div><a href="#glossary" class="${active==='glossary'?'on':''}"><span class="num">Aa</span><span class="t">Glossary</span><span></span></a><a href="#lab" class="${active==='lab'?'on':''}"><span class="num">⚗</span><span class="t">Lab tools</span><span></span></a><a href="#exam" class="${active==='exam'?'on':''}"><span class="num">✎</span><span class="t">Mixed quiz</span><span></span></a>`;
 }
 function renderHome(){
   const totalQ=L.reduce((a,l)=>a+l.quiz.length,0),totalC=L.reduce((a,l)=>a+l.cards.length,0),totalCode=L.reduce((a,l)=>a+l.code.length,0);
@@ -2655,6 +2968,7 @@ function renderLecture(l,tab){
   if(tab==='learn'){
     box.innerHTML=l.learn.map(([h,html])=>`<section class="concept"><h3>${esc(h)}</h3>${html}</section>`).join('')+l.widgets.map((w,i)=>`<div class="widget" id="w${i}"></div>`).join('');
     l.widgets.forEach((w,i)=>mountWidget($('#w'+i),w));
+    hydrateSections(box,l.id,l.num);
     linkTerms(box);
   }
   if(tab==='code')renderCode(l,box);
@@ -2768,6 +3082,7 @@ function route(){
   const view=$('#view');view.onclick=null;
   if(lec){renderNav(lec.id);renderLecture(lec,tab||'learn');}
   else if(id==='exam2'){renderNav('exam2');renderExam2(tab);}
+  else if(id==='hw'&&typeof HW!=='undefined'&&HW.length){renderNav('hw');renderHW(tab);}
   else if(id==='glossary'){renderNav('glossary');renderGlossary();}
   else if(id==='lab'){renderNav('lab');renderLab();}
   else if(id==='exam'){renderNav('exam');renderExam();}

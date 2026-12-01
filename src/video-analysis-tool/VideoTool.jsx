@@ -64,19 +64,53 @@ function downloadCsv(videos) {
   URL.revokeObjectURL(a.href)
 }
 
-/** Checks the analysis server; free hosts sleep when idle, so the first check can take up to a minute. */
+/**
+ * Checks the analysis server. Free hosts sleep when idle (and restart on each deploy), answering with
+ * errors or nothing for a minute or more while they wake, so keep retrying for up to 5 minutes.
+ */
 function useServer() {
   const [server, setServer] = useState({ state: 'checking', codeRequired: false })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
-    const slow = setTimeout(() => setServer((s) => (s.state === 'checking' ? { ...s, state: 'waking' } : s)), 3000)
-    fetch(API_URL + '/health', { signal: AbortSignal.timeout(90000) })
-      .then((r) => r.json())
-      .then((d) => setServer({ state: 'online', codeRequired: d.code_required }))
-      .catch(() => setServer({ state: 'offline', codeRequired: false }))
-      .finally(() => clearTimeout(slow))
-    return () => clearTimeout(slow)
-  }, [])
-  return server
+    let stopped = false
+    let ctrl
+    const start = Date.now()
+    const slow = setTimeout(
+      () => !stopped && setServer((s) => (s.state === 'checking' ? { ...s, state: 'waking' } : s)),
+      3000,
+    )
+    ;(async () => {
+      while (!stopped && Date.now() - start < 300000) {
+        ctrl = new AbortController()
+        const timer = setTimeout(() => ctrl.abort(), 20000)
+        try {
+          const r = await fetch(API_URL + '/health', { signal: ctrl.signal, cache: 'no-store' })
+          if (r.ok) {
+            const d = await r.json()
+            if (!stopped) setServer({ state: 'online', codeRequired: d.code_required })
+            return
+          }
+        } catch {
+          // asleep or restarting: try again
+        } finally {
+          clearTimeout(timer)
+        }
+        if (!stopped) setServer((s) => ({ ...s, state: 'waking' }))
+        await new Promise((r) => setTimeout(r, 4000))
+      }
+      if (!stopped) setServer({ state: 'offline', codeRequired: false })
+    })()
+    return () => {
+      stopped = true
+      clearTimeout(slow)
+      ctrl?.abort()
+    }
+  }, [attempt])
+  const retry = () => {
+    setServer({ state: 'checking', codeRequired: false })
+    setAttempt((a) => a + 1)
+  }
+  return [server, retry]
 }
 
 function Embed({ v }) {
@@ -124,7 +158,7 @@ function Detail({ v, onClose }) {
 }
 
 export default function VideoTool() {
-  const server = useServer()
+  const [server, retryServer] = useServer()
   const [step, setStep] = useState(0)
   const [input, setInput] = useState('')
   const [note, setNote] = useState('')
@@ -269,9 +303,16 @@ export default function VideoTool() {
       {server.state !== 'online' && (
         <p className="vt-server">
           {server.state === 'checking' && 'Connecting…'}
-          {server.state === 'waking' && 'Waking up the analysis server. This can take up to a minute…'}
-          {server.state === 'offline' &&
-            "The analysis server is offline right now. You can add videos, but analysis won't run."}
+          {server.state === 'waking' &&
+            'Waking up the analysis server. This can take a minute or two. You can add videos meanwhile…'}
+          {server.state === 'offline' && (
+            <>
+              The analysis server isn’t responding. You can still add videos.{' '}
+              <button className="vt-link" onClick={retryServer}>
+                Try again
+              </button>
+            </>
+          )}
         </p>
       )}
 

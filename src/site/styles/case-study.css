@@ -5,14 +5,14 @@
   --text-figcaption: 15px;
 }
 .cs {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--sp-8) max(20px, calc(var(--gutter) * 0.6)) var(--sp-15);
+  max-width: calc(1040px + 2 * var(--page-x));
+  margin: 0; /* left edge = the logo's edge, like every page */
+  padding: var(--nav-clear) var(--page-x) var(--sp-15);
 }
 /* one column: every block (text, images, interactives, the details row) shares the same left
    and right edge, centred on the page */
 .cs {
-  --cs-col: 800px;
+  --cs-col: var(--col);
 }
 .cs-intro,
 .cs-section,
@@ -30,13 +30,12 @@
 }
 .cs-end {
   max-width: var(--cs-col);
-  margin-inline: auto;
+  margin-inline: 0;
 }
 .cs-back {
   display: inline-block;
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent-ink);
   text-decoration: none;
   margin-bottom: var(--sp-3);
@@ -56,7 +55,6 @@
   --mt-start: 100ms;
 }
 .cs-intro .page-title {
-  font-size: clamp(40px, 4.6vw, 64px);
   margin: 0 0 var(--sp-2);
 }
 .cs-link {
@@ -111,7 +109,6 @@
 .cs-meta dt {
   font: 700 14px var(--font-body);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink);
   margin-bottom: var(--sp-1);
 }
@@ -126,8 +123,8 @@
   margin-bottom: var(--sp-12);
 }
 .cs-h2 {
-  font: 700 clamp(24px, 2.6vw, 30px)/1.2 var(--font-body);
-  letter-spacing: -0.015em;
+  /* section headings: Norman, like the homepage's "Selected work" */
+  font: 400 var(--type-h2) / 1.15 var(--font-display);
   margin: 0 0 var(--sp-3);
 }
 .cs-h3 {
@@ -195,7 +192,6 @@
 .cs-table th {
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent-ink);
   border-bottom: 1.5px solid var(--line-strong);
 }
@@ -239,7 +235,6 @@
 .cs-media-kind {
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent-ink);
   border: 1px solid var(--accent-ink);
   padding: 2px var(--sp-1);
@@ -283,7 +278,6 @@
 .cs-phone-cap {
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent-ink);
   margin-top: var(--sp-1);
 }

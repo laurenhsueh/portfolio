@@ -1,7 +1,8 @@
 /* ── Design tokens ─────────────────────────────────────────────────────────── */
 :root {
-  /* two typefaces: Cesso for display (big titles), Figtree for everything else */
-  --font-display: 'cesso', serif; /* Adobe Fonts kit vvb4ptb */
+  /* two typefaces: Norman for display (big titles), Figtree for everything else. (Was Cesso, whose
+     lowercase is drawn as small capitals, so every title read as all caps.) */
+  --font-display: 'norman-variable', serif; /* Adobe Fonts kit vvb4ptb */
   --font-body: 'Figtree', system-ui, sans-serif; /* Google Fonts */
 
   /* spacing: 8pt grid on desktop (multiples of 8). Redefined below 900px on a 4pt grid. */
@@ -193,5 +194,5 @@ button {
   cursor: pointer;
 }
 .skip-link:focus-visible {
-  top: calc(var(--taskbar-h) + var(--sp-1));
+  top: var(--page-y);
 }

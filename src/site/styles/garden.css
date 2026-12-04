@@ -1,7 +1,7 @@
 /* Garden orbit (pages/GardenSwirl.jsx): hidden until the butterfly arrives, then rings → cards */
 .swirl {
   position: relative;
-  padding: var(--sp-12) var(--gutter) var(--sp-12);
+  padding: var(--sp-12) var(--page-x) var(--sp-12);
   overflow: hidden;
 }
 .swirl-head {
@@ -188,7 +188,6 @@
   color: #fff;
   font: 700 11px/1 var(--font-body);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
   box-shadow: 0 0 24px rgba(232, 93, 158, 0.5);
   pointer-events: none;
 }

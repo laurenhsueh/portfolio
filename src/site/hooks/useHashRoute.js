@@ -40,7 +40,12 @@ export function useHashRoute() {
     const onChange = () => {
       const next = read()
       setRoute(next)
-      if (!next.endsWith('/work')) window.scrollTo(0, 0) // '/work' scrolls to its section itself
+      // '/work' scrolls to its section itself; everything else starts at the top (again once the
+      // new page has rendered, since the homepage's scroll snap can carry the old position over)
+      if (!next.endsWith('/work')) {
+        window.scrollTo(0, 0)
+        requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)))
+      }
     }
     document.addEventListener('click', onLinkClick)
     window.addEventListener('popstate', onChange)

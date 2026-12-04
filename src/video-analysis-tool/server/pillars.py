@@ -1,6 +1,6 @@
 """Content pillar analysis core, used by app.py (the web API).
 Also works alone: put reel links in links.txt (one per line), then: python3 pillars.py"""
-import base64, csv, html, io, json, os, re, sys, tempfile, time
+import base64, csv, html, io, json, os, re, sys, tempfile, threading, time
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -20,10 +20,11 @@ if env_file.exists():
 import certifi
 os.environ.setdefault("SSL_CERT_FILE", certifi.where())  # fixes SSL errors on python.org Python
 import anthropic, av, yt_dlp
-from faster_whisper import WhisperModel
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 whisper = None
+# Downloading and decoding is the memory-heavy part: cap how many videos do it at once (Render free = 512MB)
+heavy = threading.BoundedSemaphore(int(os.environ.get("MAX_PARALLEL", 2)))
 
 
 def ask_json(content, max_tokens=1500, model=MODEL):
@@ -37,6 +38,7 @@ def frames(path, n_spread=4):
     out = []
     with av.open(path) as c:
         s = c.streams.video[0]
+        s.codec_context.thread_count = 1  # FFmpeg's default (one thread per core) multiplies memory
         dur = (c.duration or 0) / 1e6 or 15
         times = [0.3, 2.0] + [dur * (i + 1) / (n_spread + 1) for i in range(n_spread)]
         for t in times:
@@ -58,6 +60,7 @@ def audio(path):
     with av.open(path) as c:
         if not c.streams.audio:
             return None
+        c.streams.audio[0].codec_context.thread_count = 1
         r = av.AudioResampler(format="s16", layout="mono", rate=16000)
         chunks = [rf.to_ndarray() for f in c.decode(audio=0) for rf in r.resample(f)]
     return np.concatenate(chunks, axis=1).flatten().astype(np.float32) / 32768 if chunks else None
@@ -70,7 +73,7 @@ def analyze(url):
     opts = {"outtmpl": "%(id)s.%(ext)s", "format": "best[ext=mp4]/best", "quiet": True, "no_warnings": True, "noprogress": True}
     if os.environ.get("COOKIES_BROWSER"):
         opts["cookiesfrombrowser"] = (os.environ["COOKIES_BROWSER"],)
-    with tempfile.TemporaryDirectory() as tmp:
+    with heavy, tempfile.TemporaryDirectory() as tmp:
         opts["paths"] = {"home": tmp}
         with yt_dlp.YoutubeDL(opts) as y:
             info = y.extract_info(url, download=True)
@@ -78,15 +81,19 @@ def analyze(url):
         timing = {"download": lap()}
         imgs = frames(path)
         timing["frames"] = lap()
-        whisper = whisper or WhisperModel(os.environ.get("WHISPER_MODEL", "base"), compute_type="int8")
-        pcm = audio(path)
+        use_whisper = os.environ.get("WHISPER_MODEL", "base") != "none"  # "none" saves ~250MB
+        if use_whisper and not whisper:
+            from faster_whisper import WhisperModel
+
+        whisper = whisper or (use_whisper and WhisperModel(os.environ.get("WHISPER_MODEL", "base"), compute_type="int8", cpu_threads=2))
+        pcm = audio(path) if whisper else None
         transcript = " ".join(s.text.strip() for s in whisper.transcribe(pcm[: 16000 * 60], beam_size=1, vad_filter=True, condition_on_previous_text=False)[0]) if pcm is not None and len(pcm) else ""
         timing["transcribe"] = lap()
     caption = info.get("description") or ""
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": d}} for d in imgs]
     content.append({"type": "text", "text": f"""These are frames from an Instagram video (first 2 frames = first 3 seconds, the hook; the rest are spread across the video).
 Caption: {caption[:1500]}
-Audio transcript (may be empty if it's music only): {transcript[:3000]}
+{f"Audio transcript (may be empty if it's music only): {transcript[:3000]}" if whisper else "Audio was not transcribed: judge the audio hook from the caption and visuals, and say when you are inferring it."}
 
 Break this video down like a social media content strategist. Return ONLY JSON with these keys:
 description (1 sentence of what happens), medium (Reel/Post/Story/Carousel), visual_hook (what grabs attention in the first seconds),

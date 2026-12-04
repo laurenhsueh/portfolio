@@ -74,6 +74,7 @@ export function Flyer({
   haloSize = null,
   intro = 0,
   sharePhase = false,
+  expose = null, // optional ref: receives { mats, halo, smoke, group } (the /concepts prototypes use it)
 }) {
   const gltf = useLoader(GLTFLoader, GLB)
   const { size, gl } = useThree()
@@ -194,6 +195,9 @@ export function Flyer({
   )
   const mainRef = useRef() // position + a roll in the screen plane (drv.roll)
   const poseRef = useRef() // the body's pose + scale
+  useEffect(() => {
+    if (expose) expose.current = { mats, halo, smoke, group: mainRef }
+  }, [expose, mats, halo, smoke])
 
   useFrame(({ camera, scene }, rawDt) => {
     const g = mainRef.current

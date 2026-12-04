@@ -131,7 +131,6 @@
   letter-spacing: 0.05em;
   padding: var(--sp-1);
   border: 1px solid transparent;
-  text-transform: uppercase;
 }
 .desktop-file:hover .desktop-file-label,
 .desktop-file:focus-visible .desktop-file-label {

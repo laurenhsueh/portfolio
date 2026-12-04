@@ -1,11 +1,13 @@
 /* ── Inner pages ───────────────────────────────────────────────────────────── */
+/* every subpage: the shared reading column, on the left edge, inside the page's edges, starting below the
+   pinned header (case studies use the same column: case-study.css) */
 .page {
-  max-width: 832px;
-  margin: 0 auto;
-  padding: var(--sp-12) var(--gutter);
+  max-width: calc(var(--col) + 2 * var(--page-x));
+  margin: 0; /* left edge = the logo's edge */
+  padding: var(--nav-clear) var(--page-x) var(--sp-15);
 }
 .page-title {
-  font: 400 clamp(56px, 8vw, 96px)/1 var(--font-display);
+  font: 400 var(--type-h1) / 1.05 var(--font-display);
   margin: 0 0 var(--sp-3);
 }
 .page-lede {

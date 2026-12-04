@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import './site.css'
-import Taskbar from './Taskbar'
+import SiteNav from './SiteNav'
 import Footer from './Footer'
 import { useTheme } from './hooks/useTheme'
 import { useHashRoute } from './hooks/useHashRoute'
@@ -13,6 +13,7 @@ import { useScrollReveal } from './motion/useScrollReveal'
 
 const ButterflyLab = lazy(() => import('../lab/ButterflyLab'))
 const ElephantApp = lazy(() => import('../elephant/ElephantApp'))
+const Concepts = lazy(() => import('../concepts/Concepts'))
 const VideoTool = lazy(() => import('../video-analysis-tool/VideoTool'))
 
 /** Figma's multiplayer-style arrow: pink fill, white outline, soft shadow. Tip at (4, 3). */
@@ -35,6 +36,15 @@ export default function Site() {
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
     document.documentElement.style.setProperty('--cursor-arrow', `url("${arrowCursor(accent)}") 4 3`)
   }, [theme])
+
+  // homepage redesign prototypes (not linked anywhere; see src/concepts/)
+  if (route === '/concepts' || route.startsWith('/concepts/')) {
+    return (
+      <Suspense fallback={null}>
+        <Concepts route={route} theme={theme} onToggleTheme={toggleTheme} />
+      </Suspense>
+    )
+  }
 
   if (route === '/garden/butterfly-lab') {
     return (
@@ -63,10 +73,14 @@ export default function Site() {
   const study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)\/?$/)?.[1]]
 
   let page
+  let home = false
   if (study) page = <CaseStudy key={study.id} study={study} />
   else if (route.startsWith('/garden')) page = <Garden />
   else if (route.startsWith('/about')) page = <About />
-  else page = <Home route={route} theme={theme} />
+  else {
+    home = true
+    page = <Home route={route} theme={theme} onToggleTheme={toggleTheme} />
+  }
 
   return (
     <div className="site">
@@ -74,7 +88,8 @@ export default function Site() {
       <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         Skip to content
       </button>
-      <Taskbar route={route} theme={theme} onToggleTheme={toggleTheme} />
+      {/* the same header everywhere; on the homepage the Bloom hero draws it (so it can take the poster's colours) */}
+      {!home && <SiteNav route={route} theme={theme} onToggleTheme={toggleTheme} />}
       <main id="main" tabIndex={-1}>
         {page}
       </main>

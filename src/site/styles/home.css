@@ -150,7 +150,6 @@
   border-bottom: 1px solid var(--line-strong);
 }
 .orbit-name {
-  text-transform: uppercase;
   grid-column: 1;
   grid-row: 1;
   position: relative;

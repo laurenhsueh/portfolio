@@ -10,7 +10,6 @@
 .tour-btn {
   font: 700 var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--bg);
   background: var(--accent-ink);
   border: 1.5px solid var(--accent-ink);
@@ -122,7 +121,6 @@
 }
 .wordle-head {
   font-weight: 800;
-  text-transform: uppercase;
   letter-spacing: 0.02em;
   margin: 0 0 var(--sp-2);
 }
@@ -192,7 +190,6 @@
 .wordle-key.is-wide {
   flex-basis: 48px;
   font-size: 10px;
-  text-transform: uppercase;
   color: #fff;
 }
 .wordle-key.is-del {
@@ -217,7 +214,6 @@
 .wordle-reveal-kicker {
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent-ink);
   margin: 0 0 var(--sp-1);
 }
@@ -237,7 +233,6 @@
 .wordle-board-title {
   font: var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   margin: 0 0 var(--sp-1);
 }
 .wordle-board {
@@ -309,7 +304,6 @@
   top: var(--sp-1);
   font: 700 var(--text-caption) var(--font-body);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: #fff;
   background: rgba(41, 35, 41, 0.72);
   padding: 2px var(--sp-1);
@@ -429,7 +423,6 @@
 .brand-tag {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   color: #fff;
   background: var(--huddle-red);
   padding: 3px 8px;

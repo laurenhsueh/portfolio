@@ -67,8 +67,10 @@ def analyze(body: VideoIn, req: Request):
     try:
         row = pillars.analyze(body.url)
     except Exception as ex:
-        print("analyze failed:", body.url, ex)
-        raise HTTPException(422, "Couldn't analyze this one. It may be private, a photo, or Instagram blocked the download.")
+        print("analyze failed:", body.url, repr(ex), flush=True)
+        if "yt_dlp" in type(ex).__module__:
+            raise HTTPException(422, "Instagram wouldn't let the server download it (private, removed, a photo post, or blocked).")
+        raise HTTPException(422, "Something went wrong analyzing it. Try again.")
     cache[body.url] = row
     return row
 

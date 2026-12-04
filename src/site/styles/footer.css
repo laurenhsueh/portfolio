@@ -1,7 +1,7 @@
 /* ── Footer ────────────────────────────────────────────────────────────────── */
 .site-footer {
   border-top: 1px solid var(--line-strong);
-  padding: var(--sp-10) var(--gutter);
+  padding: var(--sp-10) var(--page-x);
   background: var(--bg);
   transition: background-color 0.4s ease;
 }
@@ -13,7 +13,7 @@
 }
 .footer-name {
   margin: 0;
-  font: 400 clamp(40px, 4.4vw, 56px)/1 var(--font-display);
+  font: 400 var(--type-h1) / 1 var(--font-display);
 }
 .footer-contacts {
   margin: 0;

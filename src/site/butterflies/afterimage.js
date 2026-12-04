@@ -167,8 +167,15 @@ class TrailPass extends Pass {
  * Builds the pipeline: scene → trail → bloom → output (tone mapping + sRGB, as without it).
  * Bloom runs at `bloomScale` of the canvas resolution.
  */
-export function createAfterimage(gl, scene, camera, { trailScale = 0.5, bloomScale = 0.5, bloom = {} } = {}) {
+export function createAfterimage(
+  gl,
+  scene,
+  camera,
+  { trailScale = 0.5, bloomScale = 0.5, bloom = {}, toTexture = false } = {},
+) {
   const composer = new EffectComposer(gl)
+  // toTexture: keep the result off-screen (read it from `texture` after render) for a caller's own post pass
+  composer.renderToScreen = !toTexture
   composer.addPass(new RenderPass(scene, camera))
   const trail = new TrailPass({ scale: trailScale })
   composer.addPass(trail)
@@ -193,6 +200,10 @@ export function createAfterimage(gl, scene, camera, { trailScale = 0.5, bloomSca
     },
     render(dt) {
       composer.render(dt)
+    },
+    /** With toTexture: the last frame's output (tone mapped, sRGB), valid until the next render. */
+    get texture() {
+      return composer.readBuffer.texture
     },
     /** Wipe the trail (e.g. after a while unused, so an old ghost doesn't flash up). */
     reset() {

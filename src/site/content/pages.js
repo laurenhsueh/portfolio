@@ -29,6 +29,10 @@ export const PAGES = {
     title: 'Qwesty · Lauren Hsueh',
     description: "Redefining children's play through imagination. Co-Founder.",
   },
+  '/work/elephant': {
+    title: 'Elephant · Lauren Hsueh',
+    description: 'Making big tasks feel like one step at a time. Product Designer.',
+  },
   '/garden/elephant': {
     title: 'Elephant app · Lauren Hsueh',
     description: 'A to-do app that breaks big tasks into bites.',

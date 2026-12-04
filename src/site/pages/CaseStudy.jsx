@@ -3,9 +3,16 @@ import MaskedTitle from '../motion/MaskedTitle'
 import PhoneTour from '../interactives/PhoneTour'
 import MiniWordle from '../interactives/MiniWordle'
 import { V1V2Compare, BrandCompare } from '../interactives/HuddleCompares'
+import { GroupsCompare } from '../interactives/ElephantCompares'
 
 // interactive media slots name one of these with `widget`
-const WIDGETS = { tour: PhoneTour, wordle: MiniWordle, v1v2: V1V2Compare, brand: BrandCompare }
+const WIDGETS = {
+  tour: PhoneTour,
+  wordle: MiniWordle,
+  v1v2: V1V2Compare,
+  brand: BrandCompare,
+  elephantGroups: GroupsCompare,
+}
 
 /** '**bold**' → <strong>. The only inline formatting case study text uses. */
 function rich(text) {

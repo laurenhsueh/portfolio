@@ -1,0 +1,631 @@
+/* Homepage concepts (prototypes). Everything is scoped under .cx so it can't touch the live site. */
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
+
+.cx {
+  --cx-bg: #0b0910;
+  --cx-ink: #f6eef3;
+  --cx-soft: rgba(246, 238, 243, 0.62);
+  --cx-line: rgba(246, 238, 243, 0.16);
+  --cx-mono: 'Geist Mono', ui-monospace, monospace;
+  position: relative;
+  min-height: 100svh;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+:root[data-theme='light'] .cx {
+  --cx-bg: #f3e8ee;
+  --cx-ink: #2a2129;
+  --cx-soft: rgba(42, 33, 41, 0.66);
+  --cx-line: rgba(42, 33, 41, 0.16);
+}
+.cx a {
+  color: inherit;
+  text-decoration: none;
+}
+.cx-mono {
+  font-family: var(--cx-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.cx-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cx-soft);
+}
+
+/* index */
+.cx-index {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 32px;
+  padding: 0 max(24px, 10vw);
+}
+.cx-index ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 96px);
+  line-height: 1.05;
+}
+.cx-index a:hover {
+  color: #e85d9e;
+}
+
+/* prototype switcher: not part of any design */
+.cx-switch {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 16, 22, 0.72);
+  backdrop-filter: blur(12px);
+  color: #f6eef3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.cx-switch a,
+.cx-switch button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.cx-switch a[aria-current],
+.cx-switch a:hover,
+.cx-switch button:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+}
+.cx-switch-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 4px;
+}
+
+/* shared top bar */
+.cx-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px clamp(20px, 4vw, 48px);
+}
+.cx-nav {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 32px);
+  font-size: 15px;
+}
+.cx-nav a {
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.cx-nav a:hover {
+  opacity: 1;
+}
+
+/* ── 1 · Portal ─────────────────────────────────────────────────────────── */
+.portal {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  justify-items: center;
+  row-gap: clamp(20px, 4.5svh, 48px);
+}
+.portal-name {
+  grid-row: 2;
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 7.2vw, 112px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+.portal-window {
+  grid-row: 3;
+  width: min(72vw, 1040px);
+  aspect-ratio: 2.95;
+  border-radius: 999px;
+}
+.portal-tag {
+  grid-row: 4;
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  line-height: 1.5;
+  text-transform: none;
+  font-size: 13px;
+  color: var(--cx-soft);
+}
+.portal-canvas {
+  z-index: 2;
+}
+@media (max-width: 700px) {
+  .portal-window {
+    width: calc(100vw - 32px);
+    aspect-ratio: 1.6;
+  }
+}
+
+/* ── 2 · Dot matrix ─────────────────────────────────────────────────────── */
+.matrix {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  background: #050407;
+  color: #f6eef3;
+}
+:root[data-theme='light'] .matrix {
+  background: #f3e8ee;
+  color: #2a2129;
+}
+.matrix canvas {
+  cursor: crosshair;
+}
+.mx-mark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.01em;
+}
+.mx-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12svh;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.mx-track {
+  display: flex;
+  width: max-content;
+  animation: mx-scroll 38s linear infinite;
+}
+.mx-roles {
+  display: flex;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.mx-roles > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+}
+/* the separator is a dot, like the matrix */
+.mx-roles i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  opacity: 0.75;
+}
+@keyframes mx-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.mx-down {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12svh - 56px);
+  transform: translateX(-50%);
+  z-index: 3;
+  opacity: 0.7;
+  animation: mx-bob 2.4s ease-in-out infinite;
+}
+@keyframes mx-bob {
+  50% {
+    transform: translate(-50%, 4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-track,
+  .mx-down {
+    animation: none;
+  }
+}
+
+/* ── 3 · Bloom ──────────────────────────────────────────────────────────── */
+.bloom {
+  --bl-ink: #3a1f2e;
+  --bl-soft: rgba(58, 31, 46, 0.7);
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  color: var(--bl-ink);
+  isolation: isolate;
+}
+.bloom {
+  --bl-accent: #b4466d; /* the one accent (set from the panel): butterfly, links, cursor ring, focus */
+}
+.bloom ::selection {
+  background: var(--bl-accent);
+  color: #fff;
+}
+.bloom.is-dark {
+  --bl-ink: #f8eef4;
+  --bl-soft: rgba(248, 238, 244, 0.66);
+}
+.bloom > * {
+  position: absolute;
+}
+.bl-fly {
+  inset: 0;
+  pointer-events: none;
+}
+/* one spacing system for every edge: the logo, nav, copy and footer all sit on the same inset */
+.bloom {
+  --bl-pad-x: clamp(24px, 4.5vw, 72px);
+  --bl-pad-y: clamp(20px, 3.5svh, 40px);
+}
+.bl-top {
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--bl-pad-y) var(--bl-pad-x) 0;
+}
+.bl-logo {
+  display: block;
+  line-height: 0;
+  color: var(--bl-ink);
+  transition: opacity 0.2s;
+}
+.bl-logo:hover {
+  opacity: 0.75;
+}
+/* the nav: frosted glass with a soft halo, so it reads as lit by the same light as the butterfly */
+.bl-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.55),
+    0 0 56px rgba(255, 214, 236, 0.45),
+    0 8px 24px rgba(90, 30, 60, 0.08);
+  font: 500 var(--text-body) / 1 var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+.is-dark .bl-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 0 22px rgba(255, 200, 232, 0.16),
+    0 0 60px rgba(214, 120, 190, 0.14);
+}
+.bl-pill a,
+.bl-theme {
+  padding: 8px 16px;
+  border-radius: 999px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.bl-theme {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.bl-pill-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: currentColor;
+  opacity: 0.2;
+}
+.bl-pill a:hover,
+.bl-theme:hover {
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--bl-accent);
+}
+.is-dark .bl-pill a:hover,
+.is-dark .bl-theme:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.bl-pill a:focus-visible,
+.bl-theme:focus-visible,
+.bl-logo:focus-visible,
+.bl-down:focus-visible {
+  outline: 2px solid var(--bl-accent);
+  outline-offset: 3px;
+}
+/* the copy fades in once the butterfly has moved aside */
+.bl-copy {
+  /* set in from the edges more than the chrome, so the copy has room to breathe */
+  /* nudged by the panel's Layout → text x / y */
+  right: calc(var(--bl-pad-x) - var(--bl-text-x, 0px));
+  bottom: calc(var(--bl-pad-y) + 88px + var(--bl-text-y, 0px));
+  /* as wide as the name, so its right edge sits flush with the nav pill's above it */
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--bl-pad-x));
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s ease;
+}
+.is-settled .bl-copy {
+  opacity: 1;
+  transform: none;
+}
+/* the type system (site tokens): Norman for the name, Figtree for everything else, 8pt rhythm */
+.bl-name {
+  margin: 0 0 var(--sp-3);
+  /* off the width, but never taller than the screen allows (short laptops, landscape phones) */
+  font: 400 var(--type-display) / 1 var(--font-display);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--bl-ink);
+}
+.bl-intro {
+  margin: 0;
+  font: 400 clamp(var(--text-body), 1.4vw, 20px) / 1.5 var(--font-body);
+  letter-spacing: var(--tracking-body);
+  color: var(--bl-soft);
+  max-width: 34ch; /* two lines under the name */
+  text-wrap: balance;
+}
+.bl-foot {
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  padding: 0 var(--bl-pad-x) var(--bl-pad-y);
+  color: var(--bl-soft);
+  font: 400 var(--text-label) / 1 var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+.bl-foot-end {
+  justify-self: end;
+}
+/* contact icons, bottom left */
+.bl-contact {
+  display: flex;
+  gap: var(--sp-1);
+  margin: -10px 0 -10px -10px; /* the 46px hit areas line up with the page edge, not their padding */
+}
+.bl-contact a {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--bl-ink);
+  opacity: 0.75;
+  transition:
+    opacity 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.bl-contact a:hover {
+  opacity: 1;
+  color: var(--bl-accent);
+  background: rgba(255, 255, 255, 0.4);
+}
+.is-dark .bl-contact a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.bl-contact a:focus-visible {
+  outline: 2px solid var(--bl-accent);
+  outline-offset: 2px;
+}
+/* "view projects" with a caret, bottom centre; it nudges down on hover */
+.bl-down {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  font: 500 var(--text-body) / 1 var(--font-body);
+  color: var(--bl-ink);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.is-settled .bl-down {
+  opacity: 1;
+}
+/* a soft pool of light behind it, so it reads over the orchid's lowest petals */
+.bl-down {
+  position: relative;
+  isolation: isolate; /* keeps the glow below the label, not below the whole page */
+}
+.bl-down::before {
+  content: '';
+  position: absolute;
+  inset: -18px -36px -14px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 244, 249, 0.75), rgba(255, 244, 249, 0));
+  filter: blur(6px);
+  pointer-events: none;
+}
+.is-dark .bl-down::before {
+  background: radial-gradient(closest-side, rgba(18, 6, 16, 0.7), rgba(18, 6, 16, 0));
+}
+.bl-down svg {
+  color: var(--bl-accent);
+  animation: bl-nudge 2.4s ease-in-out infinite;
+}
+.bl-down:hover svg {
+  animation-duration: 1.2s;
+}
+@keyframes bl-nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+/* mouse parallax: the name and blurb drift together with the (smoothed) cursor, as one layer in
+   front of the backdrop, which drifts the other way (BloomRender). `translate` stacks with the
+   fade-in's `transform`, so the two never fight. */
+.bl-copy {
+  translate: calc(var(--bl-px, 0) * 10px) calc(var(--bl-py, 0) * 6px);
+}
+/* optical alignment: both lines' ink starts on the same edge. Norman's L sits 0.03em in from its box
+   and Figtree's M 0.093em, so each is pulled back by its own side bearing (measured from the fonts). */
+.bl-name {
+  margin-left: -0.03em;
+}
+.bl-intro {
+  margin-left: -0.093em;
+}
+
+/* the heavy cursor: the real one is hidden and a small dot trails it (BloomConcept's tick); over a
+   link it opens into a ring. Only for a mouse; the tuning panel keeps the normal cursor. */
+.bl-cursor {
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: none;
+}
+.bl-cursor span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--bl-ink);
+  border: 1.5px solid transparent;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.bl-cursor.is-on span {
+  opacity: 0.9;
+  transform: scale(1);
+}
+.bl-cursor.is-on.is-link span {
+  background: transparent;
+  border-color: var(--bl-accent);
+  transform: scale(3.4);
+  border-width: 0.6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bl-cursor {
+    display: block;
+  }
+  /* the site's pink arrow is !important on links, so this must be too: here it's only the circle */
+  .bloom,
+  .bloom :is(a, button, [role='button'], label, summary):not([class*='leva-c-'] *) {
+    cursor: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-copy {
+    translate: none;
+  }
+}
+
+/* the prototype switcher moves to the top here, out of the way of "view projects" */
+.cx-bloom .cx-switch {
+  top: 16px;
+  bottom: auto;
+}
+@media (max-width: 700px) {
+  .bl-copy {
+    right: var(--bl-pad-x);
+    bottom: calc(var(--bl-pad-y) + 88px);
+  }
+  .bl-pill a {
+    padding: 8px 10px;
+  }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-down svg {
+    animation: none;
+  }
+}
+
+/* the intro is a loading screen: just the butterfly's dots. The menu, logo and contact icons
+   arrive with the name once the poster has resolved (coming back to the homepage, they're
+   already there: .is-instant) */
+.bloom > .snav,
+.bloom .bl-contact {
+  transition:
+    opacity 1.2s ease,
+    visibility 0s linear 0s;
+}
+.bloom:not(.is-settled) > .snav,
+.bloom:not(.is-settled) .bl-contact {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+.bloom.is-instant :is(.snav, .bl-contact, .bl-copy, .bl-down) {
+  transition: none;
+}
+
+/* the phone note on the loading screen (shown on small screens only, gone once the poster resolves) */
+.bl-note {
+  display: none;
+}
+@media (max-width: 700px) {
+  .bl-note {
+    display: block;
+    position: absolute;
+    inset: auto var(--bl-pad-x) calc(var(--bl-pad-y) + 24px);
+    z-index: 2;
+    margin: 0;
+    text-align: center;
+    font: 400 13px / 1.5 var(--font-body);
+    color: var(--bl-soft);
+    pointer-events: none;
+    opacity: 0;
+    animation: bl-note-in 0.8s ease 0.3s forwards;
+    transition: opacity 0.6s ease;
+  }
+  .bloom.is-settled .bl-note {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes bl-note-in {
+  to {
+    opacity: 1;
+  }
+}

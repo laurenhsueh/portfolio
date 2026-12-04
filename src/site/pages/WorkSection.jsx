@@ -6,9 +6,10 @@ import { invalidateLayout } from '../butterflies/layout'
 import MaskedTitle from '../motion/MaskedTitle'
 import HuddleArt from '../art/HuddleArt'
 import QwestyArt from '../art/QwestyArt'
+import ElephantArt from '../art/ElephantArt'
 
 // animated card art by project `art` key (content/projects.js)
-const ART = { huddle: HuddleArt, qwesty: QwestyArt }
+const ART = { huddle: HuddleArt, qwesty: QwestyArt, elephant: ElephantArt }
 function CardArt({ name }) {
   const Art = ART[name]
   return <Art />

@@ -1,60 +1,36 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import SafeBoundary from '../SafeBoundary'
-import OrbitDesktop from '../desktop/OrbitDesktop'
-import WorkSection from './WorkSection'
-import GardenSwirl from './GardenSwirl'
+import '../../concepts/concepts.css'
+import WorkGrid from './WorkGrid'
 import { useScrollToWork } from '../hooks/useScrollToWork'
-import { useReducedMotion } from '../hooks/useReducedMotion'
-import { useAfterPaint } from '../hooks/useAfterPaint'
-import { useNearViewport } from '../hooks/useNearViewport'
 
-const GuideButterfly = lazy(() => import('../butterflies/GuideButterfly'))
+const BloomConcept = lazy(() => import('../../concepts/BloomConcept'))
 
 /**
- * The home page: the orbit desktop (glass README, neon icons, the blooming ghost butterflies),
- * then Work and the Garden orbit, with a butterfly that lands on the case study in view and
- * then flies down into the Garden. '#/work' lands here and glides down to Work.
+ * The homepage: the Bloom poster as the hero (its own nav stays pinned at the top), fading at its
+ * foot into a compact, filterable grid of work. Scrolling snaps to one or the other.
+ * '/work' lands here and glides down to the work grid. The tuning panel shows with ?tune.
+ * (The previous orbit-desktop homepage is kept in HomeOrbit.jsx.)
  */
-/** true a while after `ready` (in an idle moment), for warming up heavy extras ahead of use. */
-function useSettled(ready, delay) {
-  const [settled, setSettled] = useState(false)
-  useEffect(() => {
-    if (!ready || settled) return
-    let idle = 0
-    const timer = setTimeout(() => {
-      if ('requestIdleCallback' in window) idle = requestIdleCallback(() => setSettled(true), { timeout: 1500 })
-      else setSettled(true)
-    }, delay)
-    return () => {
-      clearTimeout(timer)
-      if (idle) cancelIdleCallback(idle)
-    }
-  }, [ready, settled, delay])
-  return settled
-}
-
-export default function Home({ route, theme }) {
+export default function Home({ route, theme, onToggleTheme }) {
   useScrollToWork(route, '/work')
-  const reduced = useReducedMotion()
-  const afterPaint = useAfterPaint()
-  // the scroll butterfly (a second WebGL canvas) only starts once Work is about to scroll in
-  const nearWork = useNearViewport('work', '50%')
-  // …or earlier, in a quiet moment once the load-in animations are done, so its setup never
-  // lands mid-scroll
-  const settled = useSettled(afterPaint, 3500)
+  // arriving straight on '/work' (a shared link): skip the intro and go to the projects
+  const [straightToWork] = useState(() => route === '/work')
+
+  // snap between the hero and work only while the homepage is up
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.add('is-home-snap')
+    return () => root.classList.remove('is-home-snap')
+  }, [])
 
   return (
-    <>
-      <OrbitDesktop theme={theme} />
-      <WorkSection />
-      <GardenSwirl reduced={reduced} />
-      {afterPaint && (nearWork || settled) && (
-        <SafeBoundary>
-          <Suspense fallback={null}>
-            <GuideButterfly reduced={reduced} theme={theme} />
-          </Suspense>
-        </SafeBoundary>
-      )}
-    </>
+    <div className="home-bloom">
+      <div className="cx cx-bloom home-hero">
+        <Suspense fallback={<div className="home-hero-ph" />}>
+          <BloomConcept theme={theme} home skipIntro={straightToWork} replay={0} onReplay={() => {}} onToggleTheme={onToggleTheme} />
+        </Suspense>
+      </div>
+      <WorkGrid />
+    </div>
   )
 }

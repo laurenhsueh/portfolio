@@ -160,6 +160,32 @@
 .is-theme-switching *::after {
   transition: none !important;
 }
+/* radiating from the toggle: the old page stays put underneath while the new one grows over it
+   in a circle (the clip-path animation itself is in useTheme.js) */
+.is-theme-radiating::view-transition-old(root),
+.is-theme-radiating::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* …through a soft-edged circle: a radial mask whose rim fades over --vt-soft, so the new theme
+   glows outward like light rather than wiping in with a hard line. --vt-r is registered so it
+   can be animated (useTheme.js sets the centre and animates the radius). */
+@property --vt-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.is-theme-radiating::view-transition-new(root) {
+  z-index: 1;
+  --vt-mask: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 50%),
+    #000 calc(var(--vt-r) - var(--vt-soft, 240px)),
+    rgba(0, 0, 0, 0.5) calc(var(--vt-r) - var(--vt-soft, 240px) * 0.5),
+    transparent var(--vt-r)
+  );
+  -webkit-mask-image: var(--vt-mask);
+  mask-image: var(--vt-mask);
+}
 /* the dissolve's overlay mustn't swallow clicks (e.g. a quick second tap on the theme toggle) */
 ::view-transition {
   pointer-events: none;

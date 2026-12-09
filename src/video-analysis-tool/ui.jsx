@@ -171,11 +171,24 @@ export function Chips({ label, options, value, onChange, multiple = true }) {
  * Back steps one screen back. The Motif wordmark is home. Brands and Scripts are top-level sections, so they stay
  * in the bar on every screen; `activity` (work in progress) sits next to them while anything is running.
  */
-export function Nav({ onBack, onHome, section, onSection, savedCount, activity }) {
+export function Nav({ onBack, onHome, section, onSection, savedCount, videos }) {
   const tabs = [
+    ['videos', 'Your videos', 'play'],
     ['brands', 'Brands', 'user'],
     ['saved', 'Scripts', 'star'],
   ]
+  // Your videos shows a spinner while anything is running and a rose dot when something new is ready
+  const badge = (k) =>
+    k === 'videos' && videos.busy > 0 ? (
+      <span className="m-spinner" role="img" aria-label={`${videos.busy} in progress`} />
+    ) : k === 'videos' && videos.ready > 0 ? (
+      <span className="m-count m-count-ready">
+        {videos.ready}
+        <span className="m-sr"> ready</span>
+      </span>
+    ) : k === 'saved' && savedCount > 0 ? (
+      <span className="m-count">{savedCount}</span>
+    ) : null
   return (
     <nav className="m-nav" aria-label="Motif">
       <div className="m-nav-left">
@@ -195,7 +208,6 @@ export function Nav({ onBack, onHome, section, onSection, savedCount, activity }
         </button>
       </div>
       <div className="m-seg">
-        {activity}
         {tabs.map(([k, label, icon]) => (
           <button
             key={k}
@@ -206,7 +218,7 @@ export function Nav({ onBack, onHome, section, onSection, savedCount, activity }
           >
             <Icon name={icon} size={18} />
             <span className="m-seg-label">{label}</span>
-            {k === 'saved' && savedCount > 0 && <span className="m-count">{savedCount}</span>}
+            {badge(k)}
           </button>
         ))}
       </div>

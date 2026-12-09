@@ -6,10 +6,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './motif.css'
 import { platformOf, pollJob, startBreakdown, startScripts, useServer } from './api'
-import { Activity } from './activity'
 import { BrandEditScreen, BrandPickScreen, BrandsScreen } from './brands'
 import { recommend } from './data'
-import { HomeScreen, titleOf } from './home'
+import { HomeScreen, titleOf, VideosScreen } from './home'
 import {
   brandPayload,
   BreakdownLoading,
@@ -26,8 +25,8 @@ const FONT = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;
 const HOME = { name: 'home' }
 const errorOf = (e) => e?.message || 'Something went wrong. Try again.'
 const POLL_MS = 1500
-const sectionOf = (r) =>
-  r.name === 'brands' || r.name === 'brand' ? 'brands' : r.name === 'saved' || r.name === 'item' ? 'saved' : r.name
+const SECTION = { brand: 'brands', item: 'saved', project: 'videos' }
+const sectionOf = (r) => SECTION[r.name] || r.name
 
 export default function VideoTool() {
   const [server, retryServer] = useServer()
@@ -209,7 +208,10 @@ export default function VideoTool() {
     }
     add(fresh)
     if (urls.length === 1) show({ name: 'project', id: opened[0].id, step: 'breakdown' })
-    else say(`Breaking down ${urls.length} videos. Each one shows up below as it’s ready.`)
+    else {
+      show({ name: 'videos' })
+      say(`Breaking down ${urls.length} videos`)
+    }
   }
 
   const openProject = (p) =>
@@ -297,6 +299,16 @@ export default function VideoTool() {
           onReset={() => saved.update(item.id, { data: item.data.original })}
         />
       </>
+    )
+  } else if (route.name === 'videos') {
+    screen = (
+      <VideosScreen
+        projects={projects}
+        ready={ready}
+        onOpen={openProject}
+        onDelete={deleteProject}
+        onStart={() => toSection('home')}
+      />
     )
   } else if (route.name === 'brands') {
     screen = (
@@ -420,9 +432,6 @@ export default function VideoTool() {
         code={code}
         setCode={setCode}
         onSubmit={addLinks}
-        projects={projects}
-        onOpen={openProject}
-        onDelete={deleteProject}
         suggestions={suggestions}
         brandName={homeBrand?.name}
         brands={brands}
@@ -475,7 +484,10 @@ export default function VideoTool() {
           section={sectionOf(route)}
           onSection={toSection}
           savedCount={saved.items.length}
-          activity={<Activity projects={projects} ready={ready} onOpen={openProject} />}
+          videos={{
+            busy: projects.filter((p) => isBusy(p.bd) || isBusy(p.sc)).length,
+            ready: ready.length,
+          }}
         />
         <main className={`m-screen m-dir-${dir}`} key={key}>
           {screen}

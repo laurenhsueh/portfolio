@@ -1,9 +1,9 @@
-// Home: paste one or more reference links, see your videos (with live progress), or pick a starting point.
+// Home: paste one or more reference links, or pick a starting point. Also the Your videos page.
 import { useState } from 'react'
 import { parseLinks, STAGES, thumbUrl } from './api'
 import { SUGGESTIONS } from './data'
 import { isBusy } from './storage'
-import { Alert, Button, Field, Icon, Preview, Shelf, TextInput } from './ui'
+import { Alert, Button, Field, Header, Icon, Preview, Shelf, TextInput } from './ui'
 
 const MAX_LINKS = 10
 
@@ -13,9 +13,6 @@ export function HomeScreen({
   code,
   setCode,
   onSubmit,
-  projects,
-  onOpen,
-  onDelete,
   suggestions,
   brandName,
   brands,
@@ -59,7 +56,7 @@ export function HomeScreen({
       <ServerNotice server={server} retry={retryServer} />
 
       <form
-        className="m-card m-compose m-reveal"
+        className="m-card m-reveal"
         style={{ '--i': 0 }}
         onSubmit={(e) => {
           e.preventDefault()
@@ -124,26 +121,6 @@ export function HomeScreen({
           </Button>
         </div>
       </form>
-
-      {projects.length > 0 && (
-        <section className="m-shelf-section m-reveal" style={{ '--i': 1 }} aria-labelledby="m-yours">
-          <Shelf
-            label="Your videos"
-            head={
-              <div className="m-card-head">
-                <h2 className="m-card-title" id="m-yours">
-                  Your videos
-                </h2>
-                <p className="m-body m-muted">Work keeps going if you leave. Come back any time.</p>
-              </div>
-            }
-          >
-            {projects.map((p) => (
-              <ProjectCard key={p.id} p={p} onOpen={onOpen} onDelete={onDelete} />
-            ))}
-          </Shelf>
-        </section>
-      )}
 
       <section className="m-shelf-section m-reveal" style={{ '--i': 2 }} aria-labelledby="m-start">
         <Shelf
@@ -217,7 +194,32 @@ export function progressOf(p) {
   return isBusy(p.sc) ? null : 1 // the server can't say how far along scripts are: show motion, not a number
 }
 
-function ProjectCard({ p, onOpen, onDelete }) {
+/** Every video you've pasted, newest first, in a grid that reads fine with one or with thirty. */
+export function VideosScreen({ projects, ready, onOpen, onDelete, onStart }) {
+  return (
+    <>
+      <Header title="Your videos">Breakdowns and scripts keep going if you leave. Come back any time.</Header>
+      {projects.length ? (
+        <ul className="m-video-grid">
+          {projects.map((p) => (
+            <ProjectCard key={p.id} p={p} fresh={ready.includes(p.id)} onOpen={onOpen} onDelete={onDelete} />
+          ))}
+        </ul>
+      ) : (
+        <div className="m-card m-empty">
+          <Icon name="play" size={32} />
+          <h2 className="m-card-title">No videos yet</h2>
+          <p className="m-body m-muted">Paste a link to a video you like, and it shows up here.</p>
+          <Button icon="arrowRight" onClick={onStart}>
+            Paste a link
+          </Button>
+        </div>
+      )}
+    </>
+  )
+}
+
+function ProjectCard({ p, fresh, onOpen, onDelete }) {
   const st = statusOf(p)
   const busy = st.tone === 'busy'
   return (
@@ -233,8 +235,9 @@ function ProjectCard({ p, onOpen, onDelete }) {
         </span>
         <span className="m-suggestion-title">{titleOf(p)}</span>
         <span className={`m-status is-${st.tone}`}>
-          {busy && <span className="m-dot" />}
+          {(busy || fresh) && <span className="m-dot" />}
           {st.short}
+          {fresh && <span className="m-sr">, new</span>}
         </span>
       </button>
       <button type="button" className="m-card-x" aria-label={`Delete ${titleOf(p)}`} onClick={() => onDelete(p)}>

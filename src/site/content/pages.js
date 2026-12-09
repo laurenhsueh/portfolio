@@ -42,8 +42,8 @@ export const PAGES = {
     description: 'Shader experiments for my 3D butterfly.',
   },
   '/garden/video-analysis-tool': {
-    title: 'Video analysis tool',
-    description: 'Find the content pillars in the Instagram videos you save, and get ideas for your own brand.',
+    title: 'Motif · Lauren Hsueh',
+    description: 'Start with a reference video. See what makes it work, then get scripts for your own brand.',
   },
 }
 

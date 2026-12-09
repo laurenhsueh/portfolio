@@ -1,570 +1,579 @@
-// Video analysis tool: paste saved Instagram videos, get a breakdown of each, the content pillars they share,
-// and ideas for your own brand. Unlisted: only reachable by direct link at #/garden/video-analysis-tool.
-// The analysis runs on the server in ./server (see README); this page only talks to it.
-// Flow, one step at a time: 1 Add videos → 2 Your brand → 3 Results (tabs: Pillars, Brand ideas, Patterns).
-import { useEffect, useState } from 'react'
-import './videoTool.css'
-import { API_URL } from './config'
+// Motif: start with a reference video, see what makes it work, get scripts for your own brand.
+// Unlisted: only reachable by direct link at /garden/video-analysis-tool. The analysis runs on the server in
+// ./server (see README); this page only talks to it.
+// Every pasted link becomes a project: breakdown job → (brand picked) → scripts job. Jobs run on the server, so
+// the user can leave any screen, or close the tab, and pick the work up from Home.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import './motif.css'
+import { platformOf, pollJob, startBreakdown, startScripts, useServer } from './api'
+import { Activity } from './activity'
+import { BrandEditScreen, BrandPickScreen, BrandsScreen } from './brands'
+import { recommend } from './data'
+import { HomeScreen, titleOf } from './home'
+import {
+  brandPayload,
+  BreakdownLoading,
+  BreakdownView,
+  SavedScreen,
+  ScriptsLoading,
+  ScriptsTabs,
+  ScriptView,
+} from './screens'
+import { BRAND, isBusy, NAV, readJson, useBrands, useProjects, useSaved, writeJson } from './storage'
+import { Alert, Button, Header, Nav, Toast } from './ui'
 
-const FONT = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap'
-const STEPS = ['Add videos', 'Your brand', 'Results']
-const FIELDS = [
-  ['description', 'What happens'],
-  ['visual_hook', 'Visual hook'],
-  ['audio_hook', 'Audio hook'],
-  ['value', 'Value'],
-  ['cta', 'Call to action'],
-  ['purpose', 'Purpose'],
-  ['medium', 'Format'],
-  ['series', 'Series'],
-]
-
-function parseLink(raw) {
-  const m = raw.match(/instagram\.com\/(reels?|p|tv)\/([\w-]+)/)
-  if (!m) return null
-  const kind = m[1].startsWith('reel') ? 'reel' : 'p'
-  const url = `https://www.instagram.com/${kind}/${m[2]}/`
-  return { id: m[2], url, embed: url + 'embed', status: 'ready' }
-}
-
-async function post(path, body) {
-  const res = await fetch(API_URL + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Request failed (${res.status})`)
-  return data
-}
-
-function downloadCsv(videos) {
-  const head = [
-    'Reference',
-    'Content Pillar',
-    'Description',
-    'Medium',
-    'Series',
-    'Purpose',
-    'Visual Hook',
-    'Audio Hook',
-    'Value (Body)',
-    'CTA (if present)',
-    'Creator',
-  ]
-  const keys = ['description', 'medium', 'series', 'purpose', 'visual_hook', 'audio_hook', 'value', 'cta', 'creator']
-  const rows = videos.filter((v) => v.row).map((v) => [v.url, v.pillar || '', ...keys.map((k) => v.row[k] || '')])
-  const esc = (s) => `"${String(s).replace(/"/g, '""')}"`
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(
-    new Blob(['﻿' + [head, ...rows].map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' }),
-  )
-  a.download = 'video-analysis.csv'
-  a.click()
-  URL.revokeObjectURL(a.href)
-}
-
-/**
- * Checks the analysis server. Free hosts sleep when idle (and restart on each deploy), answering with
- * errors or nothing for a minute or more while they wake, so keep retrying for up to 5 minutes.
- */
-function useServer() {
-  const [server, setServer] = useState({ state: 'checking', codeRequired: false })
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let stopped = false
-    let ctrl
-    const start = Date.now()
-    const slow = setTimeout(
-      () => !stopped && setServer((s) => (s.state === 'checking' ? { ...s, state: 'waking' } : s)),
-      3000,
-    )
-    ;(async () => {
-      while (!stopped && Date.now() - start < 300000) {
-        ctrl = new AbortController()
-        const timer = setTimeout(() => ctrl.abort(), 20000)
-        try {
-          const r = await fetch(API_URL + '/health', { signal: ctrl.signal, cache: 'no-store' })
-          if (r.ok) {
-            const d = await r.json()
-            if (!stopped) setServer({ state: 'online', codeRequired: d.code_required })
-            return
-          }
-        } catch {
-          // asleep or restarting: try again
-        } finally {
-          clearTimeout(timer)
-        }
-        if (!stopped) setServer((s) => ({ ...s, state: 'waking' }))
-        await new Promise((r) => setTimeout(r, 4000))
-      }
-      if (!stopped) setServer({ state: 'offline', codeRequired: false })
-    })()
-    return () => {
-      stopped = true
-      clearTimeout(slow)
-      ctrl?.abort()
-    }
-  }, [attempt])
-  const retry = () => {
-    setServer({ state: 'checking', codeRequired: false })
-    setAttempt((a) => a + 1)
-  }
-  return [server, retry]
-}
-
-function Embed({ v }) {
-  return (
-    <div className="vt-embed">
-      <iframe src={v.embed} title={`Instagram video ${v.id}`} loading="lazy" scrolling="no" />
-    </div>
-  )
-}
-
-/** Full breakdown of one video, opened from the results grid. */
-function Detail({ v, onClose }) {
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [onClose])
-  return (
-    <div className="vt-overlay" onClick={onClose}>
-      <div className="vt-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button className="vt-close" onClick={onClose} aria-label="Close">
-          ×
-        </button>
-        <Embed v={v} />
-        <div>
-          <div className="vt-tags">
-            {v.pillar && <span className="vt-tag vt-dark">{v.pillar}</span>}
-            {v.row?.creator && <span className="vt-muted">@{v.row.creator}</span>}
-          </div>
-          <dl>
-            {FIELDS.map(([k, label]) => (
-              <div key={k}>
-                <dt>{label}</dt>
-                <dd>{v.row?.[k] || '—'}</dd>
-              </div>
-            ))}
-          </dl>
-          <a href={v.url} target="_blank" rel="noreferrer" className="vt-muted">
-            Open on Instagram ↗
-          </a>
-        </div>
-      </div>
-    </div>
-  )
-}
+const FONT = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'
+const HOME = { name: 'home' }
+const errorOf = (e) => e?.message || 'Something went wrong. Try again.'
+const POLL_MS = 1500
+const sectionOf = (r) =>
+  r.name === 'brands' || r.name === 'brand' ? 'brands' : r.name === 'saved' || r.name === 'item' ? 'saved' : r.name
 
 export default function VideoTool() {
   const [server, retryServer] = useServer()
-  const [step, setStep] = useState(0)
-  const [input, setInput] = useState('')
-  const [note, setNote] = useState('')
-  const [videos, setVideos] = useState([])
-  const [brand, setBrand] = useState('')
+  const saved = useSaved()
+  const { projects, update, add, remove, restore } = useProjects()
+  const brandsApi = useBrands()
+  const { brands } = brandsApi
+
+  // screens are a stack, so Back steps one screen back and Home clears it
+  const [stack, setStack] = useState(() => readJson(sessionStorage, NAV, [HOME]))
+  const [dir, setDir] = useState('forward')
+  const route = stack[stack.length - 1]
   const [code, setCode] = useState('')
-  const [running, setRunning] = useState('')
-  const [progress, setProgress] = useState(0)
-  const [error, setError] = useState('')
-  const [result, setResult] = useState(null) // { pillars, analysis }
-  const [recs, setRecs] = useState(null)
-  const [tab, setTab] = useState('pillars')
-  const [filter, setFilter] = useState('')
-  const [open, setOpen] = useState(null)
+  const [draft, setDraft] = useState(() => readJson(localStorage, BRAND, {})) // a brand typed in but not saved
+  const [toast, setToast] = useState(null)
+
+  const say = useCallback((text, action) => setToast({ text, action, key: Date.now() }), [])
+  const clearToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
     const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONT })
     document.head.appendChild(link)
     return () => link.remove()
   }, [])
+  useEffect(() => void writeJson(sessionStorage, NAV, stack.slice(-12)), [stack])
+  useEffect(() => void writeJson(localStorage, BRAND, draft), [draft])
 
-  const update = (id, patch) => setVideos((vs) => vs.map((v) => (v.id === id ? { ...v, ...patch } : v)))
-  const analyzed = videos.filter((v) => v.row)
-  const failed = videos.filter((v) => v.status === 'failed')
+  const show = (next, how = 'push') => {
+    setDir(how === 'back' ? 'back' : 'forward')
+    setStack((s) => (how === 'reset' ? [next] : how === 'replace' ? [...s.slice(0, -1), next] : [...s, next]))
+    window.scrollTo({ top: 0, behavior: 'instant' }) // the new screen slides in, so no scroll animation
+  }
+  const back = () => {
+    setDir('back')
+    setStack((s) => (s.length > 1 ? s.slice(0, -1) : [HOME]))
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const toSection = (k) => show(k === 'home' ? HOME : { name: k }, 'reset')
 
-  function addLinks() {
-    const have = new Set(videos.map((v) => v.id))
+  /* ---------- jobs: start what's pending, poll what's running ---------- */
+
+  const latest = useRef(projects)
+  latest.current = projects
+  const inflight = useRef(new Set())
+
+  const finish = useCallback(
+    (id, kind, result) =>
+      update(id, (p) =>
+        kind === 'bd'
+          ? { bd: { status: 'done', result } }
+          : {
+              sc: {
+                ...p.sc,
+                status: 'done',
+                jobId: null,
+                data: { variations: result.variations.map((v) => ({ ...v, id: crypto.randomUUID() })) },
+              },
+              active: 0,
+            },
+      ),
+    [update],
+  )
+  const fail = useCallback(
+    (id, kind, e) => update(id, (p) => ({ [kind]: { ...p[kind], status: 'error', jobId: null, error: errorOf(e) } })),
+    [update],
+  )
+
+  useEffect(() => {
+    if (server.state !== 'online') return
+    for (const p of projects)
+      for (const kind of ['bd', 'sc']) {
+        const job = p[kind]
+        const key = p.id + kind
+        if (job.status !== 'pending' || inflight.current.has(key)) continue
+        inflight.current.add(key)
+        const start = kind === 'bd' ? startBreakdown(p.url, code) : startScripts(p.bd.result, job.brand, code)
+        start
+          .then((r) =>
+            r.result
+              ? finish(p.id, kind, r.result)
+              : update(p.id, (x) => ({
+                  [kind]: { ...x[kind], status: 'running', jobId: r.job, stage: r.stage, startedAt: Date.now() },
+                })),
+          )
+          .catch((e) => fail(p.id, kind, e))
+          .finally(() => inflight.current.delete(key))
+      }
+  }, [projects, server.state, code, update, finish, fail])
+
+  useEffect(() => {
+    if (server.state !== 'online') return
+    const tick = () => {
+      for (const p of latest.current)
+        for (const kind of ['bd', 'sc']) {
+          const job = p[kind]
+          const key = p.id + kind + ':poll'
+          if (job.status !== 'running' || !job.jobId || inflight.current.has(key)) continue
+          inflight.current.add(key)
+          pollJob(job.jobId)
+            .then((j) => {
+              if (j.stage === 'done') finish(p.id, kind, j.result)
+              else if (j.stage === 'error') fail(p.id, kind, new Error(j.error))
+              else if (j.stage !== job.stage) update(p.id, (x) => ({ [kind]: { ...x[kind], stage: j.stage } }))
+            })
+            .catch((e) => {
+              // the server restarted (or a day passed): run it again; a network blip just waits for the next tick
+              if (e.expired) update(p.id, (x) => ({ [kind]: { ...x[kind], status: 'pending', jobId: null } }))
+            })
+            .finally(() => inflight.current.delete(key))
+        }
+    }
+    tick()
+    const t = setInterval(tick, POLL_MS)
+    return () => clearInterval(t)
+  }, [server.state, update, finish, fail])
+
+  // tell people when something finishes while they're looking at something else
+  const [ready, setReady] = useState([]) // finished this visit, not opened yet
+  const before = useRef(null)
+  const here = useRef(route)
+  here.current = route
+  useEffect(() => {
+    const prev = before.current
+    before.current = new Map(projects.map((p) => [p.id, [p.bd.status, p.sc.status]]))
+    if (!prev) return
+    for (const p of projects) {
+      const was = prev.get(p.id)
+      if (!was) continue
+      const kind = was[0] !== p.bd.status ? 'bd' : was[1] !== p.sc.status ? 'sc' : null
+      if (
+        !kind ||
+        !['done', 'error'].includes(p[kind].status) ||
+        !['pending', 'running'].includes(was[kind === 'bd' ? 0 : 1])
+      )
+        continue
+      const step = kind === 'bd' ? 'breakdown' : 'scripts'
+      const r = here.current
+      if (r.name === 'project' && r.id === p.id && r.step === step) continue // they're watching it
+      setReady((ids) => [p.id, ...ids.filter((x) => x !== p.id)])
+      const what = kind === 'bd' ? 'Breakdown' : 'Scripts'
+      say(p[kind].status === 'done' ? `${what} ready: ${titleOf(p)}` : `${what} didn’t work: ${titleOf(p)}`, [
+        'Open',
+        () => openRef.current(p.id, step),
+      ])
+    }
+  }, [projects, say])
+  useEffect(() => {
+    if (route.name === 'project') setReady((ids) => (ids.includes(route.id) ? ids.filter((x) => x !== route.id) : ids))
+  }, [route])
+  const openRef = useRef(null)
+  openRef.current = (id, step) => {
+    setReady((ids) => ids.filter((x) => x !== id))
+    show({ name: 'project', id, step })
+  }
+
+  /* ---------- actions ---------- */
+
+  function addLinks(urls) {
+    const existing = new Map(projects.map((p) => [p.url, p]))
     const fresh = []
-    let bad = 0
-    for (const p of input
-      .split(/\n|\s(?=https?:)/)
-      .map((s) => s.trim())
-      .filter(Boolean)) {
-      const v = parseLink(p)
-      if (!v) bad++
-      else if (!have.has(v.id)) {
-        have.add(v.id)
-        fresh.push(v)
+    const opened = []
+    for (const url of urls) {
+      const old = existing.get(url)
+      if (old && old.bd.status !== 'error') opened.push(old)
+      else {
+        if (old) remove(old.id)
+        const p = {
+          id: crypto.randomUUID(),
+          url,
+          platform: platformOf(url)?.platform || 'Video',
+          createdAt: Date.now(),
+          bd: { status: 'pending', stage: 'queued', startedAt: Date.now() },
+          sc: { status: 'idle' },
+          active: 0,
+        }
+        fresh.push(p)
+        opened.push(p)
       }
     }
-    setVideos((vs) => [...vs, ...fresh])
-    setInput('')
-    setNote(
-      bad ? `Skipped ${bad} line${bad > 1 ? 's' : ''} that ${bad > 1 ? "weren't" : "wasn't"} an Instagram link.` : '',
+    add(fresh)
+    if (urls.length === 1) show({ name: 'project', id: opened[0].id, step: 'breakdown' })
+    else say(`Breaking down ${urls.length} videos. Each one shows up below as it’s ready.`)
+  }
+
+  const openProject = (p) =>
+    openRef.current(p.id, p.sc.status !== 'idle' && p.bd.status === 'done' ? 'scripts' : 'breakdown')
+
+  function deleteProject(p) {
+    remove(p.id)
+    say('Deleted', ['Undo', () => restore(p)])
+  }
+
+  function writeFor(p, brand) {
+    update(p.id, {
+      sc: { status: 'pending', brand: brandPayload(brand), brandId: brand.id || null, startedAt: Date.now() },
+      active: 0,
+    })
+    show({ name: 'project', id: p.id, step: 'scripts' }, 'replace')
+  }
+
+  const refOf = (r) => ({ title: r.title, url: r.url, platform: r.platform, creator: r.creator, thumb: r.thumb })
+  function toggle(id, make) {
+    if (saved.has(id)) {
+      const old = saved.items.find((i) => i.id === id)
+      saved.remove(id)
+      say('Removed from Scripts', ['Undo', () => saved.restore(old)])
+    } else if (saved.add(make())) say('Saved')
+    else say('Your browser is out of room. Delete a saved item and try again.')
+  }
+
+  /* ---------- recommendations ---------- */
+
+  // picks follow the brand used last (or saved last, if none has been used yet)
+  const [picksFor, setPicksFor] = useState(null) // a brand chosen on Home; otherwise the one used last
+  const lastBrand = useMemo(() => {
+    const used = [...projects]
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .find((p) => brands.some((b) => b.id === p.sc.brandId))
+    return brands.find((b) => b.id === used?.sc.brandId) || brands[0] || null
+  }, [brands, projects])
+  const homeBrand = brands.find((b) => b.id === picksFor) || lastBrand
+  const suggestions = useMemo(
+    () =>
+      recommend({
+        brand: homeBrand ? brandPayload(homeBrand) : null,
+        history: projects.filter((p) => p.bd.result).map((p) => p.bd.result),
+        exclude: new Set(projects.map((p) => p.url)),
+      }),
+    [homeBrand, projects],
+  )
+
+  /* ---------- screens ---------- */
+
+  let screen
+  const project = route.name === 'project' ? projects.find((p) => p.id === route.id) : null
+
+  if (route.name === 'saved') {
+    screen = (
+      <SavedScreen
+        items={saved.items}
+        onCreate={() => toSection('home')}
+        onOpen={(it) => show({ name: 'item', id: it.id })}
+        onRemove={(it) => {
+          saved.remove(it.id)
+          say('Deleted', ['Undo', () => saved.restore(it)])
+        }}
+      />
+    )
+  } else if (route.name === 'item') {
+    const item = saved.items.find((i) => i.id === route.id)
+    screen = !item ? (
+      <Gone onHome={() => toSection('saved')} what="saved item" />
+    ) : item.type === 'breakdown' ? (
+      <>
+        <Header title="See what makes it work">Saved breakdown.</Header>
+        <BreakdownView r={item.data} />
+      </>
+    ) : (
+      <>
+        <Header title="Saved script">
+          For {item.brandName}, based on {item.ref.title}.
+        </Header>
+        <ScriptView
+          v={item.data}
+          onCopy={(t) => copy(t, say)}
+          onEdit={(v) => saved.update(item.id, { data: v }) && say('Changes saved')}
+          onReset={() => saved.update(item.id, { data: item.data.original })}
+        />
+      </>
+    )
+  } else if (route.name === 'brands') {
+    screen = (
+      <BrandsScreen
+        brands={brands}
+        onAdd={() => show({ name: 'brand', id: null })}
+        onEdit={(b) => show({ name: 'brand', id: b.id })}
+        onDelete={(b) => {
+          brandsApi.remove(b.id)
+          say(`Deleted ${b.name}`, ['Undo', () => brandsApi.restore(b)])
+        }}
+      />
+    )
+  } else if (route.name === 'brand') {
+    const b = brands.find((x) => x.id === route.id)
+    screen = (
+      <BrandEditScreen
+        brand={b}
+        onCancel={back}
+        onSave={(next) => {
+          brandsApi.save(next)
+          say(b ? 'Brand updated' : 'Brand saved')
+          back()
+        }}
+      />
+    )
+  } else if (route.name === 'project' && !project) {
+    screen = <Gone onHome={() => toSection('home')} what="video" />
+  } else if (route.name === 'project' && route.step === 'brand') {
+    screen = (
+      <BrandPickScreen
+        brands={brands}
+        draft={draft}
+        setDraft={setDraft}
+        refTitle={project.bd.result?.title}
+        onSaveBrand={(b) => {
+          const savedBrand = brandsApi.save(b)
+          setDraft({})
+          say(`Saved ${savedBrand.name}. Find it under Brands.`)
+          return savedBrand
+        }}
+        onUse={(b) => writeFor(project, b)}
+      />
+    )
+  } else if (route.name === 'project' && route.step === 'scripts') {
+    screen = (
+      <ScriptsScreen
+        p={project}
+        update={update}
+        saved={saved}
+        toggle={toggle}
+        refOf={refOf}
+        say={say}
+        onRewrite={() => update(project.id, (p) => ({ sc: { ...p.sc, status: 'pending', startedAt: Date.now() } }))}
+        onPickBrand={() => show({ name: 'project', id: project.id, step: 'brand' })}
+      />
+    )
+  } else if (route.name === 'project') {
+    const { bd } = project
+    const r = bd.result
+    const bdId = r && `bd:${r.url}`
+    screen = (
+      <>
+        <Header title="See what makes it work">Each part of the reference: what happens, and why it lands.</Header>
+        {bd.status === 'done' ? (
+          <BreakdownView
+            r={r}
+            saved={saved.has(bdId)}
+            onSave={() => toggle(bdId, () => ({ id: bdId, type: 'breakdown', ref: refOf(r), data: r }))}
+            footer={
+              <div className="m-footer-cta m-sticky-cta">
+                {project.sc.status === 'idle' ? (
+                  <Button
+                    icon="arrowRight"
+                    className="m-btn-wide"
+                    onClick={() => show({ name: 'project', id: project.id, step: 'brand' })}
+                  >
+                    Create scripts for my brand
+                  </Button>
+                ) : (
+                  <Button
+                    icon="arrowRight"
+                    className="m-btn-wide"
+                    onClick={() => show({ name: 'project', id: project.id, step: 'scripts' })}
+                  >
+                    {isBusy(project.sc) ? 'See script progress' : 'See scripts'}
+                  </Button>
+                )}
+              </div>
+            }
+          />
+        ) : bd.status === 'error' ? (
+          <Alert
+            actions={
+              <>
+                <Button
+                  onClick={() =>
+                    update(project.id, { bd: { status: 'pending', stage: 'queued', startedAt: Date.now() } })
+                  }
+                >
+                  Try again
+                </Button>
+                <Button variant="outline" onClick={() => toSection('home')}>
+                  Use another link
+                </Button>
+              </>
+            }
+          >
+            {bd.error}
+          </Alert>
+        ) : (
+          <BreakdownLoading stage={server.state !== 'online' ? 'waking' : bd.stage} startedAt={bd.startedAt} />
+        )}
+      </>
+    )
+  } else {
+    screen = (
+      <HomeScreen
+        server={server}
+        retryServer={retryServer}
+        code={code}
+        setCode={setCode}
+        onSubmit={addLinks}
+        projects={projects}
+        onOpen={openProject}
+        onDelete={deleteProject}
+        suggestions={suggestions}
+        brandName={homeBrand?.name}
+        brands={brands}
+        brandId={homeBrand?.id}
+        onBrand={setPicksFor}
+      />
     )
   }
 
-  async function getRecs(rows, pillars) {
-    setRunning('Writing ideas for your brand…')
-    setRecs(await post('/recommend', { rows, pillars, brand, code }))
+  // once a video has scripts, one switch moves between its breakdown and its scripts
+  if (
+    route.name === 'project' &&
+    project &&
+    project.bd.status === 'done' &&
+    project.sc.status !== 'idle' &&
+    route.step !== 'brand'
+  ) {
+    const to = (step) => step !== route.step && show({ name: 'project', id: project.id, step }, 'replace')
+    screen = (
+      <>
+        <div className="m-switch" role="group" aria-label="Show">
+          {[
+            ['breakdown', 'Breakdown'],
+            ['scripts', 'Scripts'],
+          ].map(([step, label]) => (
+            <button
+              key={step}
+              type="button"
+              className={route.step === step ? 'is-on' : ''}
+              aria-pressed={route.step === step}
+              onClick={() => to(step)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {screen}
+      </>
+    )
   }
 
-  async function analyzeAll() {
-    setError('')
-    setStep(2)
-    const queue = videos.filter((v) => v.status !== 'done')
-    const rows = new Map(analyzed.map((v) => [v.id, v.row]))
-    let n = 0
-    setProgress(0)
-    try {
-      const worker = async () => {
-        while (queue.length) {
-          const v = queue.shift()
-          update(v.id, { status: 'analyzing', error: '' })
-          setRunning(`Analyzing your videos…`)
-          try {
-            const row = await post('/analyze', { url: v.url, code })
-            rows.set(v.id, row)
-            update(v.id, { status: 'done', row })
-          } catch (e) {
-            update(v.id, { status: 'failed', error: e.message })
-            if (/code|limit/i.test(e.message)) throw e
-          }
-          setProgress(++n / (n + queue.length))
-        }
-      }
-      await Promise.all([worker(), worker(), worker()]) // 3 at a time
-      const done = videos.filter((v) => rows.has(v.id)).map((v) => ({ ...v, row: rows.get(v.id) }))
-      if (done.length < 2) throw new Error('At least 2 videos need to work to find pillars. Go back and add more.')
-      setRunning('Finding content pillars…')
-      const res = await post('/pillars', { rows: done.map((v) => v.row), code })
-      const pillarOf = Object.fromEntries(
-        done.map((v, i) => [v.id, res.assign?.[i] ?? res.assign?.[String(i)] ?? 'Other']),
-      )
-      setVideos((vs) => vs.map((v) => (pillarOf[v.id] ? { ...v, pillar: pillarOf[v.id] } : v)))
-      setResult({ pillars: res.pillars, analysis: res.analysis })
-      setFilter('')
-      setTab('pillars')
-      if (brand.trim())
-        await getRecs(
-          done.map((v) => ({ ...v.row, pillar: pillarOf[v.id] })),
-          res.pillars,
-        )
-    } catch (e) {
-      setError(e.message)
-    }
-    setRunning('')
-  }
-
-  async function recsOnly() {
-    setError('')
-    try {
-      await getRecs(
-        analyzed.map((v) => ({ ...v.row, pillar: v.pillar })),
-        result.pillars,
-      )
-    } catch (e) {
-      setError(e.message)
-    }
-    setRunning('')
-  }
-
-  function startOver() {
-    setVideos([])
-    setResult(null)
-    setRecs(null)
-    setError('')
-    setStep(0)
-  }
-
-  const shown = filter ? analyzed.filter((v) => v.pillar === filter) : analyzed
-  const ready = server.state === 'online'
+  const key = route.name + (route.id || '') + (route.step || '')
 
   return (
-    <div className="vt">
-      <header className="vt-head">
-        <h1>Video analysis tool</h1>
-        <p className="vt-muted">
-          Find the content pillars in the Instagram videos you save for inspiration, and get ideas for your own brand.
-        </p>
-      </header>
-
-      <ol className="vt-steps">
-        {STEPS.map((s, i) => (
-          <li key={s} className={i === step ? 'is-on' : i < step ? 'is-done' : ''}>
-            <span>{i < step ? '✓' : i + 1}</span>
-            {s}
-          </li>
-        ))}
-      </ol>
-
-      {server.state !== 'online' && (
-        <p className="vt-server">
-          {server.state === 'checking' && 'Connecting…'}
-          {server.state === 'waking' &&
-            'Waking up the analysis server. This can take a minute or two. You can add videos meanwhile…'}
-          {server.state === 'offline' && (
-            <>
-              The analysis server isn’t responding. You can still add videos.{' '}
-              <button className="vt-link" onClick={retryServer}>
-                Try again
-              </button>
-            </>
-          )}
-        </p>
-      )}
-
-      {step === 0 && (
-        <section>
-          <h2>Paste links to Instagram videos you saved</h2>
-          <p className="vt-muted">
-            On Instagram: open a video → Share → Copy link. Paste as many as you like, one per line.
-          </p>
-          <textarea
-            rows={4}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && addLinks()}
-            placeholder="https://www.instagram.com/reel/…"
-          />
-          <div className="vt-row">
-            <button onClick={addLinks} disabled={!input.trim()}>
-              Add
-            </button>
-            {note && <span className="vt-muted">{note}</span>}
-          </div>
-
-          {videos.length > 0 && (
-            <>
-              <div className="vt-grid vt-add">
-                {videos.map((v) => (
-                  <div key={v.id} className="vt-card">
-                    <Embed v={v} />
-                    <button
-                      className="vt-remove"
-                      onClick={() => setVideos((vs) => vs.filter((x) => x.id !== v.id))}
-                      aria-label="Remove"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div className="vt-bar">
-                <span>
-                  {videos.length} video{videos.length > 1 ? 's' : ''} added
-                  {videos.length < 2 && <span className="vt-muted"> · add at least 2</span>}
-                </span>
-                <button className="vt-primary" disabled={videos.length < 2} onClick={() => setStep(1)}>
-                  Next
-                </button>
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {step === 1 && (
-        <section className="vt-narrow">
-          <h2>
-            Describe your brand <span className="vt-muted">optional</span>
-          </h2>
-          <p className="vt-muted">
-            We’ll suggest pillars and video ideas that fit you. Skip it to just see the analysis.
-          </p>
-          <textarea
-            rows={5}
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-            placeholder="Who you are, who you make content for, and your vibe. e.g. A college freestyle dance club in LA. Welcoming and playful. We post session highlights and event promos."
-          />
-          {server.codeRequired && (
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Access code" />
-          )}
-          <div className="vt-bar">
-            <button className="vt-link" onClick={() => setStep(0)}>
-              ← Back
-            </button>
-            <button className="vt-primary" disabled={!ready} onClick={analyzeAll}>
-              Analyze {videos.filter((v) => v.status !== 'done').length || videos.length} videos
-            </button>
-          </div>
-        </section>
-      )}
-
-      {step === 2 && (
-        <section>
-          {running && (
-            <div className="vt-progress">
-              <p>{running}</p>
-              <div className="vt-meter">
-                <span
-                  style={{ width: `${Math.round((running.startsWith('Analyzing') ? progress * 0.85 : 0.92) * 100)}%` }}
-                />
-              </div>
-              <p className="vt-muted">About 10 seconds per video. Keep this tab open.</p>
-            </div>
-          )}
-          {error && (
-            <p className="vt-error">
-              {error}{' '}
-              <button className="vt-link" onClick={() => setStep(0)}>
-                Back to videos
-              </button>
-            </p>
-          )}
-
-          {result && !running && (
-            <>
-              <div className="vt-bar vt-top">
-                <span>
-                  {analyzed.length} videos · {result.pillars.length} pillars
-                  {failed.length > 0 && <span className="vt-muted"> · {failed.length} couldn’t be analyzed</span>}
-                </span>
-                <span className="vt-row">
-                  <button onClick={() => downloadCsv(videos)}>Download spreadsheet</button>
-                  <button className="vt-link" onClick={() => setStep(0)}>
-                    Add more
-                  </button>
-                  <button className="vt-link" onClick={startOver}>
-                    Start over
-                  </button>
-                </span>
-              </div>
-
-              <div className="vt-tabs" role="tablist">
-                {[
-                  ['pillars', 'Pillars & videos'],
-                  ['brand', 'Ideas for your brand'],
-                  ['patterns', 'Patterns'],
-                ].map(([k, label]) => (
-                  <button
-                    key={k}
-                    role="tab"
-                    aria-selected={tab === k}
-                    className={tab === k ? 'is-on' : ''}
-                    onClick={() => setTab(k)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {tab === 'pillars' && (
-                <>
-                  <div className="vt-pillars">
-                    {result.pillars.map((p) => {
-                      const count = analyzed.filter((v) => v.pillar === p.name).length
-                      return (
-                        <button
-                          key={p.name}
-                          className={`vt-pillar ${filter === p.name ? 'is-on' : ''}`}
-                          onClick={() => setFilter(filter === p.name ? '' : p.name)}
-                        >
-                          <span className="vt-pct">{Math.round((100 * count) / Math.max(analyzed.length, 1))}%</span>
-                          <strong>{p.name}</strong>
-                          <span className="vt-small">{p.definition}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <p className="vt-muted vt-hint">
-                    {filter ? (
-                      <>
-                        Showing {shown.length} in {filter}.{' '}
-                        <button className="vt-link" onClick={() => setFilter('')}>
-                          Show all
-                        </button>
-                      </>
-                    ) : (
-                      'Click a pillar to filter. Click a video for its full breakdown.'
-                    )}
-                  </p>
-                  <div className="vt-grid vt-results">
-                    {shown.map((v) => (
-                      <button key={v.id} className="vt-card vt-result" onClick={() => setOpen(v)}>
-                        {v.row.thumb ? (
-                          <img src={`data:image/jpeg;base64,${v.row.thumb}`} alt="" />
-                        ) : (
-                          <div className="vt-noimg" />
-                        )}
-                        <span className="vt-tag vt-dark">{v.pillar}</span>
-                        <span className="vt-small vt-clamp">{v.row.description}</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {tab === 'brand' &&
-                (recs ? (
-                  <>
-                    <h3>Pillars for your brand</h3>
-                    <div className="vt-pillars">
-                      {recs.pillars?.map((p) => (
-                        <div key={p.name} className="vt-pillar">
-                          <strong>{p.name}</strong>
-                          <span className="vt-small">{p.why}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <h3>Video ideas</h3>
-                    <div className="vt-ideas">
-                      {recs.ideas?.map((idea, i) => (
-                        <details key={i} className="vt-box">
-                          <summary>
-                            <span className="vt-tags">
-                              <span className="vt-tag">{idea.pillar}</span>
-                              <span className="vt-tag">{idea.format}</span>
-                            </span>
-                            <strong>{idea.title}</strong>
-                          </summary>
-                          <p>
-                            <b>Hook:</b> {idea.hook}
-                          </p>
-                          <p className="vt-muted">{idea.why}</p>
-                        </details>
-                      ))}
-                    </div>
-                    <button className="vt-link" onClick={() => setRecs(null)}>
-                      Edit your brand
-                    </button>
-                  </>
-                ) : (
-                  <div className="vt-narrow">
-                    <p className="vt-muted">
-                      Describe your brand to get pillars and video ideas based on these videos.
-                    </p>
-                    <textarea
-                      rows={4}
-                      value={brand}
-                      onChange={(e) => setBrand(e.target.value)}
-                      placeholder="Who you are, who you make content for, and your vibe."
-                    />
-                    <button className="vt-primary" disabled={!brand.trim() || !!running} onClick={recsOnly}>
-                      Get ideas
-                    </button>
-                  </div>
-                ))}
-
-              {tab === 'patterns' && (
-                <div className="vt-patterns">
-                  {Object.entries(result.analysis || {}).map(([q, a]) => (
-                    <div key={q} className="vt-box">
-                      <h3>{q}</h3>
-                      <p>{String(a)}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
-
-      {open && <Detail v={open} onClose={() => setOpen(null)} />}
+    <div className="motif">
+      <div className="m-shell">
+        <Nav
+          onBack={stack.length > 1 ? back : null}
+          onHome={() => toSection('home')}
+          section={sectionOf(route)}
+          onSection={toSection}
+          savedCount={saved.items.length}
+          activity={<Activity projects={projects} ready={ready} onOpen={openProject} />}
+        />
+        <main className={`m-screen m-dir-${dir}`} key={key}>
+          {screen}
+        </main>
+      </div>
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   )
+}
+
+function ScriptsScreen({ p, update, saved, toggle, refOf, say, onRewrite, onPickBrand }) {
+  const { sc, bd } = p
+  const v = sc.data?.variations?.[p.active]
+  const brandName = sc.brand?.name || 'your brand'
+  const setActive = (i) => update(p.id, { active: i })
+  const editVariation = (next) =>
+    update(p.id, (x) => ({
+      sc: { ...x.sc, data: { variations: x.sc.data.variations.map((y) => (y.id === next.id ? next : y)) } },
+    }))
+  const scId = (v) => `sc:${v.id}`
+  return (
+    <>
+      <Header title={`Scripts for ${brandName}`}>
+        Three ways to remake {bd.result?.title ? `“${bd.result.title}”` : 'the reference'}. Edit any of them, and save
+        the ones you like.
+      </Header>
+      {sc.status === 'done' && v ? (
+        <>
+          <ScriptsTabs variations={sc.data.variations} active={p.active} setActive={setActive} />
+          <div id="m-tabpanel" role="tabpanel" aria-labelledby={`m-tab-${p.active}`} key={p.active} className="m-fade">
+            <ScriptView
+              v={v}
+              saved={saved.has(scId(v))}
+              onSave={() =>
+                toggle(scId(v), () => ({
+                  id: scId(v),
+                  type: 'script',
+                  ref: refOf(bd.result),
+                  brandName,
+                  data: v,
+                }))
+              }
+              onCopy={(t) => copy(t, say)}
+              onEdit={(next) => {
+                editVariation(next)
+                if (saved.has(scId(v))) saved.update(scId(v), { data: next })
+                say('Changes saved')
+              }}
+              onReset={() => {
+                editVariation(v.original)
+                if (saved.has(scId(v))) saved.update(scId(v), { data: v.original })
+              }}
+            />
+          </div>
+          <div className="m-footer-cta">
+            <Button variant="outline" iconLeft="refresh" onClick={onRewrite}>
+              Write 3 new ones
+            </Button>
+            <Button variant="ghost" onClick={onPickBrand}>
+              Use a different brand
+            </Button>
+          </div>
+        </>
+      ) : sc.status === 'error' ? (
+        <Alert
+          actions={
+            <>
+              <Button onClick={onRewrite}>Try again</Button>
+              <Button variant="outline" onClick={onPickBrand}>
+                Use a different brand
+              </Button>
+            </>
+          }
+        >
+          {sc.error}
+        </Alert>
+      ) : (
+        <ScriptsLoading brandName={brandName} startedAt={sc.startedAt} />
+      )}
+    </>
+  )
+}
+
+function Gone({ onHome, what }) {
+  return (
+    <div className="m-card m-empty">
+      <h2 className="m-card-title">That {what} is gone</h2>
+      <p className="m-body m-muted">It was deleted, or this device ran out of room.</p>
+      <Button onClick={onHome}>Back to home</Button>
+    </div>
+  )
+}
+
+async function copy(text, say) {
+  try {
+    await navigator.clipboard.writeText(text)
+    say('Copied to clipboard')
+  } catch {
+    say("Couldn't copy. Select the text and copy it instead.")
+  }
 }

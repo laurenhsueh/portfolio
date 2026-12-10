@@ -8,7 +8,7 @@ import base64, copy, io, json, os, re, tempfile, threading, time
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 HERE = Path(__file__).parent
 
@@ -27,7 +27,7 @@ import anthropic, av, yt_dlp
 
 MODEL = os.environ.get("MODEL", "claude-sonnet-5-5")
 MAX_SECONDS = int(os.environ.get("MAX_VIDEO_SECONDS", 600))  # longer videos cost too much to download and decode
-client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+client = anthropic.Anthropic(max_retries=5, timeout=180)  # reads ANTHROPIC_API_KEY; retries busy/overloaded errors
 whisper = None
 # Downloading and decoding is the memory-heavy part: cap how many videos do it at once (Render free = 512MB)
 heavy = threading.BoundedSemaphore(int(os.environ.get("MAX_PARALLEL", 2)))
@@ -100,8 +100,12 @@ def frames(path, duration):
         dur = duration or (c.duration or 0) / 1e6 or 15
         times = [0.3, 1.5, min(3.0, dur * 0.3)] + [3 + (dur - 3) * (i + 1) / 6 for i in range(5)] if dur > 6 else [dur * (i + 0.5) / 8 for i in range(8)]
         for t in times:
-            c.seek(int(t / s.time_base), stream=s)
-            f = next(c.decode(s), None)
+            try:
+                c.seek(int(t / s.time_base), stream=s)
+                f = next(c.decode(s), None)
+            except (av.error.FFmpegError, StopIteration) as ex:  # one bad seek shouldn't sink the whole video
+                print("frame failed at", t, repr(ex), flush=True)
+                continue
             if f is not None:
                 out.append((round(t, 1), jpeg(f.to_image())))
     return out
@@ -218,14 +222,14 @@ def download(url, platform):
 def ask_json(content, model_cls, max_tokens=4000):
     """Ask for JSON that fits model_cls; one retry with the validation error if it doesn't."""
     messages = [{"role": "user", "content": content}]
-    for attempt in range(2):
+    for attempt in range(3):
         msg = client.messages.create(model=MODEL, max_tokens=max_tokens, messages=messages)
-        text = next(b.text for b in msg.content if b.type == "text")
+        text = next((b.text for b in msg.content if b.type == "text"), "")
         try:
             m = re.search(r"\{.*\}", text, re.S)
             return model_cls.model_validate(json.loads(m.group(0) if m else text))
         except (ValueError, ValidationError, AttributeError) as ex:
-            if attempt:
+            if attempt == 2:
                 raise
             messages += [
                 {"role": "assistant", "content": text},
@@ -250,14 +254,39 @@ class Pattern(BaseModel):
     evidence: str
 
 
+def _cut(cls, v, info):
+    return v[: LIMITS[info.field_name]] if isinstance(v, list) else v
+
+
+def trim(names):
+    """Cut an over-long list down instead of rejecting the whole answer."""
+    return field_validator(*names, mode="before")(_cut)
+
+
+LIMITS = {"tags": 6, "patterns": 6, "comment_themes": 5, "hashtags": 8}
+
+
 class BreakdownAI(BaseModel):
     title: str
     summary: str
     format: str
-    tags: list[str] = Field(max_length=6)
-    elements: list[Element] = Field(min_length=5, max_length=5)
-    patterns: list[Pattern] = Field(min_length=2, max_length=6)
-    comment_themes: list[str] = Field(default_factory=list, max_length=5)
+    tags: list[str] = Field(default_factory=list)
+    elements: list[Element] = Field(min_length=5)
+    patterns: list[Pattern] = Field(min_length=2)
+    comment_themes: list[str] = Field(default_factory=list)
+    _trim = trim(["tags", "patterns", "comment_themes"])
+
+    @field_validator("elements")
+    @classmethod
+    def one_of_each(cls, v):
+        """Exactly one of each element, in order: hook, imagery, audio, caption, cta."""
+        by = {}
+        for e in v:
+            by.setdefault(e.key, e)
+        missing = [k for k in ElementKey.__args__ if k not in by]
+        if missing:
+            raise ValueError(f"missing elements: {missing}")
+        return [by[k] for k in ElementKey.__args__]
 
 
 def mmss(t):
@@ -362,17 +391,23 @@ class Beat(BaseModel):
 class Variation(BaseModel):
     title: str
     angle: str
-    length_seconds: int = Field(ge=5, le=180)
+    length_seconds: int = Field(ge=1, le=600)
     why_it_fits: str
     needs: str
-    beats: list[Beat] = Field(min_length=3, max_length=8)
+    beats: list[Beat] = Field(min_length=3, max_length=12)
     caption: str
     cta: str
-    hashtags: list[str] = Field(max_length=8)
+    hashtags: list[str] = Field(default_factory=list)
+    _trim = trim(["hashtags"])
 
 
 class ScriptsAI(BaseModel):
-    variations: list[Variation] = Field(min_length=3, max_length=3)
+    variations: list[Variation] = Field(min_length=3)
+
+    @field_validator("variations")
+    @classmethod
+    def three(cls, v):
+        return v[:3]
 
 
 def scripts(ref, brand):

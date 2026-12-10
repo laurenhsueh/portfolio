@@ -122,7 +122,7 @@ export function HomeScreen({
         </div>
       </form>
 
-      <section className="m-shelf-section m-reveal" style={{ '--i': 2 }} aria-labelledby="m-start">
+      <section className="m-card m-shelf-section m-reveal" style={{ '--i': 2 }} aria-labelledby="m-start">
         <Shelf
           label="Suggested videos"
           head={

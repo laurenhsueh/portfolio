@@ -7,12 +7,14 @@ Settings (environment variables, or a .env file next to this one):
   ACCESS_CODE            optional: if set, visitors must enter this code to use the tool
   MODEL, MAX_VIDEO_SECONDS, MAX_PARALLEL, COOKIES_BROWSER, WHISPER_MODEL  see analysis.py
 """
-import os, threading, time, uuid
+import os, threading, time, traceback, uuid
 from collections import defaultdict
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+import anthropic
 
 import analysis
 
@@ -90,13 +92,19 @@ def run(job_id, fn, failed_msg):
     job = jobs[job_id]
 
     def work():
-        try:
-            job.update(stage="done", result=fn(lambda s: job.update(stage=s)))
-        except analysis.DownloadError as ex:
-            job.update(stage="error", error=str(ex))
-        except Exception as ex:
-            print(job["kind"], "failed:", repr(ex), flush=True)
-            job.update(stage="error", error=failed_msg)
+        for attempt in range(2):  # most odd failures (a dropped connection, a garbled answer) pass on a second try
+            try:
+                job.update(stage="done", result=fn(lambda s: job.update(stage=s)))
+                return
+            except analysis.DownloadError as ex:
+                job.update(stage="error", error=str(ex))
+                return
+            except Exception as ex:
+                print(job["kind"], "failed, attempt", attempt + 1, flush=True)
+                traceback.print_exc()
+                if attempt:
+                    busy = isinstance(ex, (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError))
+                    job.update(stage="error", error="Claude is busy right now. Try again in a minute." if busy else failed_msg)
 
     threading.Thread(target=work, daemon=True).start()
     return {"job": job_id, "stage": "queued"}

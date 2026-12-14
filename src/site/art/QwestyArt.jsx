@@ -16,17 +16,21 @@ export default function QwestyArt() {
   const [fit, setFit] = useState(0.5)
   const [active, setActive] = useState(false)
 
-  // fit the laptop to the art's height
+  // fit the laptop to the art: half its height, capped by width (sized for a 4:3 box) so it
+  // doesn't overflow sideways in taller cards like the square Work cards
   useEffect(() => {
     const el = rootRef.current
-    const ro = new ResizeObserver(([e]) => setFit((e.contentRect.height * 0.5) / MON_H))
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect
+      setFit(Math.min(height * 0.5, width * 0.375) / MON_H)
+    })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
 
   // hover is on the whole Work card, not just the art
   useEffect(() => {
-    const card = rootRef.current?.closest('.work-card')
+    const card = rootRef.current?.closest('.work-card, .wk-link')
     if (!card || !matchMedia('(hover: hover)').matches) return
     const on = () => setActive(true)
     const off = () => setActive(false)

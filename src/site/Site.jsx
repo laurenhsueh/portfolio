@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import './site.css'
 import SiteNav from './SiteNav'
 import Footer from './Footer'
+import SiteCursor from './SiteCursor'
 import { useTheme } from './hooks/useTheme'
 import { useHashRoute } from './hooks/useHashRoute'
 import Home from './pages/Home'
@@ -94,6 +95,7 @@ export default function Site() {
         {page}
       </main>
       <Footer />
+      <SiteCursor />
     </div>
   )
 }

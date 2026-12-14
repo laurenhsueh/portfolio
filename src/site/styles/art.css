@@ -1,4 +1,50 @@
 /* ── Work card art: Huddle (art/HuddleArt.jsx) ─────────────────────────────── */
+/* the Blender hero render, filling the card art */
+.ha-hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-card:hover .ha-hero {
+  transform: scale(1.03);
+}
+/* Huddle's hover video sits over the still, scales with it, and fades in once it's playing */
+.ha-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ha-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ha-video.is-on {
+  opacity: 1;
+}
+.work-card:hover .ha-video {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ha-hero,
+  .ha-video {
+    transition: none;
+  }
+}
+
+/* the earlier CSS phone mockup (no longer rendered; kept until the hover video replaces it) */
 .ha {
   --ha-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: absolute;
@@ -247,7 +293,7 @@
   position: absolute;
   left: 6cqw;
   top: 50%;
-  height: 60cqh;
+  height: min(60cqh, 45cqw); /* capped by width so taller (square) cards keep the 4:3 balance */
   width: auto;
   translate: 0 -50%;
   filter: drop-shadow(0 14px 22px rgba(120, 70, 20, 0.28));

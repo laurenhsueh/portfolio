@@ -181,6 +181,58 @@ button {
   }
 }
 
+/* the hero's circle cursor, site-wide (SiteCursor.jsx): the real pointer is hidden and a dot
+   trails it, opening into an accent ring over anything clickable. The class is only set for a
+   mouse, so touch and the Garden apps keep their normal cursors. Text fields keep the caret. */
+.site-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: none;
+}
+.site-cursor span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1.5px solid transparent;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.site-cursor.is-on span {
+  opacity: 0.9;
+  transform: scale(1);
+}
+.site-cursor.is-on.is-link span {
+  background: transparent;
+  border-color: var(--accent);
+  transform: scale(3.4);
+  border-width: 0.6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-site-cursor .site-cursor {
+    display: block;
+  }
+  .has-site-cursor,
+  .has-site-cursor body,
+  .has-site-cursor :is(a, button, [role='button'], label, summary, .work-card, .wk-link),
+  .has-site-cursor .orbit-desktop .orbit-window .win-bar {
+    cursor: none !important;
+  }
+  .has-site-cursor :is(input, textarea, select, [contenteditable='true']) {
+    cursor: auto !important;
+  }
+}
+
 .skip-link {
   position: fixed;
   left: var(--sp-2);

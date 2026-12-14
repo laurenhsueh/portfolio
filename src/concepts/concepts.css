@@ -496,7 +496,7 @@
    front of the backdrop, which drifts the other way (BloomRender). `translate` stacks with the
    fade-in's `transform`, so the two never fight. */
 .bl-copy {
-  translate: calc(var(--bl-px, 0) * 10px) calc(var(--bl-py, 0) * 6px);
+  translate: calc(var(--bl-px, 0) * 24px) calc(var(--bl-py, 0) * 14px);
 }
 /* optical alignment: both lines' ink starts on the same edge. Norman's L sits 0.03em in from its box
    and Figtree's M 0.093em, so each is pulled back by its own side bearing (measured from the fonts). */

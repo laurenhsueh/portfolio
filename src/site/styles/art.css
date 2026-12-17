@@ -12,7 +12,7 @@
 .work-card:hover .ha-hero {
   transform: scale(1.03);
 }
-/* Huddle's hover video sits over the still, scales with it, and fades in once it's playing */
+/* the hover video (art/HoverVideoArt.jsx) sits over the still, scales with it, and fades in once it's playing */
 .ha-art {
   position: absolute;
   inset: 0;

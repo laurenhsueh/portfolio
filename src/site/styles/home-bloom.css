@@ -87,11 +87,11 @@ html.is-home-snap .site-footer {
   color: var(--ink);
 }
 
-/* the top four: big cards, two across (one on phones) */
+/* three across, so a whole row (art and text) fits on a laptop screen; two on tablets, one on phones */
 .wk-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 32px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -104,7 +104,6 @@ html.is-home-snap .site-footer {
 .wk-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  border-radius: 4px;
   overflow: hidden;
   background: var(--ph, rgba(127, 127, 127, 0.12));
 }
@@ -128,43 +127,46 @@ html.is-home-snap .site-footer {
 a.wk-link:hover .wk-media > img {
   transform: scale(1.03);
 }
+/* one line under the art: name — what it is, and the year on the right */
 .wk-text {
-  padding-top: 16px;
-  max-width: 52ch;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-top: 14px;
 }
 .wk-title {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0 0 6px;
-  font: 500 19px / 1.3 var(--font-body);
+  margin: 0;
+  min-width: 0;
+  font: 500 16px / 1.4 var(--font-body);
   color: var(--ink);
   transition: color 0.2s;
 }
 a.wk-link:hover .wk-title {
   color: var(--accent);
 }
-.wk-soon {
-  font: 400 13px / 1.4 var(--font-body);
+.wk-short {
+  font-weight: 400;
   color: var(--ink-soft);
 }
-.wk-meta {
-  margin: 0 0 8px;
-  font: 400 13px / 1.4 var(--font-body);
-  color: var(--ink-soft);
-}
-.wk-line {
+.wk-date {
+  flex: none;
   margin: 0;
-  font: 400 var(--text-body) / 1.55 var(--font-body);
-  color: var(--ink);
+  font: 400 14px / 1.4 var(--font-body);
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 a.wk-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
+@media (max-width: 1000px) {
+  .wk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 700px) {
   .wk-grid {
     grid-template-columns: 1fr;

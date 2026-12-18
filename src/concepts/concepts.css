@@ -283,7 +283,7 @@
 }
 /* one spacing system for every edge: the logo, nav, copy and footer all sit on the same inset */
 .bloom {
-  --bl-pad-x: clamp(24px, 4.5vw, 72px);
+  --bl-pad-x: var(--page-x); /* the site's edges (nav.css) */
   --bl-pad-y: clamp(20px, 3.5svh, 40px);
 }
 .bl-top {

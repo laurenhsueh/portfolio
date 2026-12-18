@@ -8,6 +8,7 @@ import { easeInOut, lerp, smooth } from '../site/butterflies/math'
 import BloomRender, { T_DOTS, T_HOLD, T_REVEAL } from './BloomRender'
 import { useBloomTune } from './bloomTune'
 import SiteNav from '../site/SiteNav'
+import SafeBoundary from '../site/SafeBoundary'
 import { CONTACT } from '../site/content/contact'
 
 // Concept 3 · Bloom (+ the dot-matrix intro). The page opens on a plain field (white / near-black)
@@ -19,6 +20,7 @@ import { CONTACT } from '../site/content/contact'
 
 const MOVE_AT = T_DOTS + T_HOLD // seconds after the butterfly has loaded: it flies while the screen resolves
 const MOVE_DUR = T_REVEAL + 0.8
+const INTRO_MAX_MS = 12000 // if the intro hasn't finished by now (a stalled GPU, a failed download), show the page anyway
 const CENTRE = { at: [0.5, 0.46], span: 0.5, rot: [0.42, 0, 0] } // front-on, for the dots
 const SIDE_ROT = [0.38, 0.3, 0.26] // its resting 3/4 pose; where it rests is in the panel (Layout)
 
@@ -123,7 +125,7 @@ function Stage({ theme, reduced, skip, pointer, onPhase, tune, active = true }) 
 let introPlayed = false
 
 export default function BloomConcept({ theme, replay, onReplay, onToggleTheme, home = false, skipIntro = false }) {
-  const [skip] = useState(() => home && (introPlayed || skipIntro))
+  const [skip, setSkip] = useState(() => home && (introPlayed || skipIntro))
   useEffect(() => {
     if (home) introPlayed = true
   }, [home])
@@ -151,18 +153,30 @@ export default function BloomConcept({ theme, replay, onReplay, onToggleTheme, h
         const on = e.isIntersecting && e.intersectionRatio > 0
         visible.current = on
         setOnScreen(on)
+        // reloaded while scrolled down to Work: the hero doesn't draw off screen, so the intro would
+        // never finish and the projects it hides would never show. Skip straight to the end of it.
+        if (home && !on && !settled.current) {
+          setSkip(true)
+          setPhase(2)
+        }
       },
       { threshold: [0, 0.001] },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [home])
   const [v, tune] = useBloomTune(theme, { onReplay })
   // the tuning panel: always on the prototype page; on the homepage only with ?tune in the URL
   const tuning = typeof location !== 'undefined' && new URLSearchParams(location.search).has('tune')
 
   // a replay restarts the intro; a theme switch doesn't (the new theme radiates in over the settled page)
-  useEffect(() => setPhase(0), [replay])
+  useEffect(() => {
+    setPhase(0)
+    const id = setTimeout(() => setPhase(2), INTRO_MAX_MS)
+    return () => clearTimeout(id)
+  }, [replay])
+  // the rest of the homepage stays hidden until the intro is done, so no 3D must count as done
+  const onStageError = useCallback(() => setPhase(2), [])
 
   useEffect(() => {
     const el = stage.current
@@ -241,7 +255,10 @@ export default function BloomConcept({ theme, replay, onReplay, onToggleTheme, h
     >
       <div className="bl-fly" aria-hidden="true">
         {/* keyed on replay, so it restarts the intro cleanly; theme changes are applied live */}
-        <Stage key={replay} theme={theme} reduced={reduced} skip={skip} pointer={pointer} onPhase={onPhase} tune={tune} active={onScreen} />
+        {/* no WebGL on this machine: the hero is its plain background, and the page still works */}
+        <SafeBoundary key={replay} onError={onStageError}>
+          <Stage theme={theme} reduced={reduced} skip={skip} pointer={pointer} onPhase={onPhase} tune={tune} active={onScreen} />
+        </SafeBoundary>
       </div>
 
       <SiteNav theme={theme} onToggleTheme={onToggleTheme} />

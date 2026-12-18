@@ -9,7 +9,7 @@ import { useReducedMotion } from './hooks/useReducedMotion'
  * It steps aside where a page draws its own: the Bloom hero (its own dot, in the poster's colours),
  * the Garden swirl (the pink DRAG disc), the tuning panel, and text fields (they keep the caret).
  */
-const LINK = 'a, button, [role="button"], label, summary, .work-card, .wk-link, .orbit-window .win-bar'
+const LINK = 'a, button, [role="button"], label, summary, .work-card, .orbit-window .win-bar'
 const OWN = '.bloom, .swirl-stage, [class*="leva-c-"], input, textarea, select, [contenteditable="true"]'
 
 export default function SiteCursor() {

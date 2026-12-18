@@ -2,9 +2,10 @@ import { PROJECTS } from '../content/projects'
 import HuddleArt from '../art/HuddleArt'
 import QwestyArt from '../art/QwestyArt'
 import ElephantArt from '../art/ElephantArt'
+import LampArt from '../art/LampArt'
 
 // animated card art by project `art` key (content/projects.js)
-const ART = { huddle: HuddleArt, qwesty: QwestyArt, elephant: ElephantArt }
+const ART = { huddle: HuddleArt, qwesty: QwestyArt, elephant: ElephantArt, lamp: LampArt }
 
 function Media({ p }) {
   const Art = ART[p.art]
@@ -15,9 +16,9 @@ function Media({ p }) {
 }
 
 /**
- * Work: Lauren's top four, as big cards in a 2 × 2 grid (one column on phones). Each card: the art,
- * then the title, role · dates, and one line on what it is, so a reviewer gets the story without
- * clicking. Cards without a case study yet say so.
+ * Work: Lauren's featured projects, three across (two on tablets, one on phones). Each card: the art,
+ * then one line under it, "name — what it is" on the left and the year on the right. Cards without a
+ * case study yet aren't links.
  */
 export default function WorkGrid() {
   return (
@@ -37,13 +38,9 @@ export default function WorkGrid() {
                 </div>
                 <div className="wk-text">
                   <h3 className="wk-title">
-                    {p.title}
-                    {!p.href && <span className="wk-soon">Case study soon</span>}
+                    {p.title} <span className="wk-short">— {p.short}</span>
                   </h3>
-                  <p className="wk-meta">
-                    {p.role} · {p.dates}
-                  </p>
-                  <p className="wk-line">{p.line}</p>
+                  <p className="wk-date">{p.year}</p>
                 </div>
               </Tag>
             </li>

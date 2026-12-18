@@ -3,7 +3,9 @@
 /* one set of edges and one type scale for every page */
 :root {
   /* the page's edges: the logo, the menu and the homepage's content all sit on these */
-  --page-x: clamp(24px, 4.5vw, 72px);
+  /* small screens: 4.5vw. Laptops stay fairly tight (54px at 1280, 73px at 1440, 107px at 1728),
+     and past about 1550px the content stops growing at 1440px wide and stays centred */
+  --page-x: max(clamp(24px, 4.5vw, 54px), 12vw - 100px, (100vw - 1440px) / 2);
   --page-y: clamp(20px, 3.5svh, 40px);
   --nav-h: 46px; /* the logo and the menu pill */
   /* where page content starts: below the pinned header, plus breathing room */

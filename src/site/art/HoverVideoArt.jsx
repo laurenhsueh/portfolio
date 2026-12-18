@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'react'
  * the still from the start, and leaving fades back. Frame 1 of the video must be the same picture
  * as the still, so it starts without a jump. Used by HuddleArt and ElephantArt.
  *
+ * `quick` fades the video in faster, for clips whose action starts right away.
+ *
  * The video only loads once the card is near the screen, and never for touch or reduced motion.
  */
-export default function HoverVideoArt({ still, video }) {
+export default function HoverVideoArt({ still, video, quick = false }) {
   const rootRef = useRef(null)
   const videoRef = useRef(null)
   const [load, setLoad] = useState(false)
@@ -78,7 +80,7 @@ export default function HoverVideoArt({ still, video }) {
       {load && (
         <video
           ref={videoRef}
-          className={`ha-video${playing ? ' is-on' : ''}`}
+          className={`ha-video${quick ? ' is-quick' : ''}${playing ? ' is-on' : ''}`}
           src={video}
           muted
           loop

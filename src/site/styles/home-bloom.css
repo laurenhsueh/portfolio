@@ -87,14 +87,16 @@ html.is-home-snap .site-footer {
   color: var(--ink);
 }
 
-/* three across, so a whole row (art and text) fits on a laptop screen; two on tablets, one on phones */
+/* three staggered columns on laptops; square cards two across on tablets, one on phones */
 .wk-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 32px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: start;
+}
+.wk-col {
+  display: grid;
+  gap: inherit;
 }
 .wk-link {
   display: block;
@@ -103,7 +105,8 @@ html.is-home-snap .site-footer {
 }
 .wk-media {
   position: relative;
-  aspect-ratio: 1 / 1;
+  /* each project's own shape, from content/projects.js */
+  aspect-ratio: var(--ratio, 1);
   overflow: hidden;
   background: var(--ph, rgba(127, 127, 127, 0.12));
 }
@@ -113,6 +116,9 @@ html.is-home-snap .site-footer {
   object-fit: cover;
   display: block;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wk-media :is(img, video) {
+  object-position: var(--focus, 50% 50%);
 }
 .wk-ph {
   position: absolute;
@@ -165,6 +171,15 @@ a.wk-link:focus-visible {
 @media (max-width: 1000px) {
   .wk-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wk-col {
+    display: contents;
+  }
+  .wk-item {
+    order: var(--order);
+  }
+  .wk-media {
+    aspect-ratio: 1;
   }
 }
 @media (max-width: 700px) {

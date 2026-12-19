@@ -1,12 +1,10 @@
 import HoverVideoArt from './HoverVideoArt'
 
 /**
- * Record Player Lamp's Work card art: Lauren's cover photo of the lamp glowing pink, and on hover her
- * phone clip, cropped square, of swapping coloured records on as the light changes colour. The photo
- * is a different shot from the clip, so hover is a quick cut rather than a seamless start.
- * The clip was iPhone HDR, so it's converted to standard range first (macOS avconvert) or it looks
- * washed out. It starts 1.4 s in, with her hand already in frame, and fades in quickly so it shows
- * right away. Originals: case-studies/record-player-lamp/assets.
+ * Record Player Lamp's Work card art: Lauren's cover photo of the lamp glowing pink, and on hover her own
+ * 10 s square edit of the lamp (records swapped on, the light cycling teal, purple, yellow, pink). Her hand
+ * is in frame from the first frame, and it fades in quickly so the cut from the photo shows right away.
+ * Originals: case-studies/record-player-lamp/assets (lamp-hover-edit.mov).
  */
 const ART = '/case-studies/record-player-lamp/art/'
 

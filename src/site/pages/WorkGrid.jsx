@@ -14,7 +14,7 @@ const COLS = [0, 1, 2].map((c) => PROJECTS.filter((_, i) => i % 3 === c))
 function Media({ p }) {
   const Art = ART[p.art]
   if (Art) return <Art />
-  if (p.image && p.video) return <HoverVideoArt still={p.image} video={p.video} />
+  if (p.image && p.video) return <HoverVideoArt still={p.image} video={p.video} pan={p.pan} />
   if (p.image) return <img src={p.image} alt="" loading="lazy" />
   if (p.ph) return <div className="wk-ph" style={{ '--a': p.ph[0], '--b': p.ph[1] }} aria-hidden="true" />
   return <div className="media-ph" aria-hidden="true" />

@@ -7,9 +7,13 @@ import { useEffect, useRef, useState } from 'react'
  *
  * `quick` fades the video in faster, for clips whose action starts right away.
  *
+ * `pan` (optional) moves the crop sideways as the video plays, for wide clips in a narrower card:
+ * [[seconds, x%], ...] with x as in object-position (0 = left edge in view, 100 = right edge). It eases
+ * between the points and holds the last one.
+ *
  * The video only loads once the card is near the screen, and never for touch or reduced motion.
  */
-export default function HoverVideoArt({ still, video, quick = false }) {
+export default function HoverVideoArt({ still, video, quick = false, pan = null }) {
   const rootRef = useRef(null)
   const videoRef = useRef(null)
   const [load, setLoad] = useState(false)
@@ -54,12 +58,39 @@ export default function HoverVideoArt({ still, video, quick = false }) {
         v.currentTime = 0
       }
     }
+    // pan: follow the video's time every frame while it plays
+    let raf = 0
+    const panAt = (t) => {
+      const i = pan.findIndex(([s]) => s > t)
+      if (i === 0) return pan[0][1]
+      if (i < 0) return pan[pan.length - 1][1]
+      const [s0, x0] = pan[i - 1]
+      const [s1, x1] = pan[i]
+      const u = (t - s0) / (s1 - s0)
+      return x0 + (x1 - x0) * u * u * (3 - 2 * u)
+    }
+    const step = () => {
+      v.style.objectPosition = `${panAt(v.currentTime)}% 50%`
+      raf = requestAnimationFrame(step)
+    }
+    const panStart = () => {
+      if (!pan || raf) return
+      raf = requestAnimationFrame(step)
+    }
+    const panStop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+    if (pan) v.style.objectPosition = `${panAt(0)}% 50%`
+    v.addEventListener('play', panStart)
+    v.addEventListener('pause', panStop)
     const shown = () => hovered && setPlaying(true)
     // once faded out, rewind so the next hover starts on the still's frame
     const rewind = (e) => {
       if (e.propertyName === 'opacity' && !hovered) {
         v.pause()
         v.currentTime = 0
+        if (pan) v.style.objectPosition = `${panAt(0)}% 50%`
       }
     }
     card.addEventListener('mouseenter', on)
@@ -71,8 +102,11 @@ export default function HoverVideoArt({ still, video, quick = false }) {
       card.removeEventListener('mouseleave', off)
       v.removeEventListener('playing', shown)
       v.removeEventListener('transitionend', rewind)
+      v.removeEventListener('play', panStart)
+      v.removeEventListener('pause', panStop)
+      panStop()
     }
-  }, [load])
+  }, [load, pan])
 
   return (
     <div className="ha-art" ref={rootRef}>

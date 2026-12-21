@@ -50,7 +50,8 @@ export const PROJECTS = [
     video: '/case-studies/annenberg-media/art/hover.mp4',
     ratio: '1',
   },
-  // draft for Lauren to confirm. Placeholder colours until there's art.
+  // draft for Lauren to confirm. Cover: frame 227 (7.57 s) of case-studies/beatmap/assets/beatmap-ar-walk_1.mp4;
+  // the hover clip is that whole video from the beginning.
   {
     id: 'beatmap',
     tags: ['Spatial', 'UX/UI'],
@@ -60,8 +61,17 @@ export const PROJECTS = [
     dates: '[Date]',
     role: '[Role]', // made at MIT Reality Hack, on Meta Quest 3
     line: 'An augmented reality map that turns music into motion graphics around you.',
-    ph: ['#a9b8ef', '#d6c3f2'],
+    image: '/case-studies/beatmap/art/cover.webp',
+    video: '/case-studies/beatmap/art/hover.mp4',
     ratio: '5 / 4',
+    focus: '18% 50%', // the 16:9 frame is cropped at the sides: as far right as keeps the route pill in view
+    // the hover video pans with the phone: framed right on the hand and "Take me to Grand Park" while it
+    // looks down, then glides left as it lifts (5.4 to 6.8 s) to the same framing as the cover
+    pan: [
+      [0, 95],
+      [5.4, 95],
+      [6.8, 18],
+    ],
   },
   {
     id: 'elephant',

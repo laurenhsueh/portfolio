@@ -8,29 +8,20 @@ const QwestyToy = lazy(() => import('./QwestyToy'))
 const IMG = '/case-studies/qwesty/'
 
 // The story a parent's request turns into, one per pose in QwestyToy.jsx, in the same order.
-// The third part is what the toy says out loud.
+// Each is a title that explains the step by itself, then what the toy says out loud.
 const STEPS = [
-  ['A parent sends their requests', 'They type what needs to get done into the app, and it goes to the toy.'],
+  ['Parents type in what needs to get done'],
+  ['Qwesty turns the tasks into a story', 'Hello, Princess! Your Cinderella adventure is beginning.'],
   [
-    'Qwesty turns tasks into stories kids love',
-    'The toy greets them as a character, so it feels like the start of an adventure.',
-    'Hello, Princess! Your Cinderella adventure is beginning.',
-  ],
-  [
-    'Tasks become part of the story',
-    'In this example, kids have to make their own bed and put away their own toys to help Cinderella.',
+    'Kids do their own chores to help Cinderella',
     'Oh no! Her stepmother won’t let her go to the ball until the house is clean. Can you help?',
   ],
   [
-    'Kids act it out',
-    'To finish, they put their hands together and make a final wish for the ball. The camera follows their hands.',
+    'Kids act out the ending with their hands',
     'Great job! Now let’s put our hands together and wish to go to the ball.',
   ],
-  [
-    'Finishing moves the story along',
-    'When the child has finished, the parent gets a notification to see how it went.',
-  ],
-  ['Parents see how it went', 'The app shows them what their child finished.'],
+  ['When they finish, their parent gets a notification'],
+  ['Parents see what their child got done'],
 ]
 
 // where each star lands around the toy (% of its area), its size, tilt and color
@@ -240,10 +231,9 @@ export default function Qwesty() {
               <Suspense fallback={still}>{near ? <QwestyToy trackRef={track} /> : still}</Suspense>
             </SafeBoundary>
             <ol className="qw-steps">
-              {STEPS.map(([title, text, says]) => (
+              {STEPS.map(([title, says]) => (
                 <li key={title}>
-                  <h3 className="k-h2">{title}</h3>
-                  <p className="k-p">{text}</p>
+                  <h3 className="k-h1">{title}</h3>
                   {says && <p className="qw-says">{says}</p>}
                 </li>
               ))}

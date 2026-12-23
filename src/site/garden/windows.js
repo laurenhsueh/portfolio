@@ -11,16 +11,16 @@ export const deepOf = (z) => (z < -10 ? 2.55 : 1.7)
 const PLACE = {
   'Soul Cal': { at: [-2.9, 1.15, 1], w: 2.6 },
   'Robot Game': { at: [3.4, 1.7, -2.6], w: 4.7 },
-  Gnoceipt: { at: [8.8, 1.1, 0.2], w: 1.75 },
+  Gnoceipt: { at: [8.8, 1.1, 0.2], w: 1.7 },
   'Kendrick Lamar album cover': { at: [15.2, 1.9, -2.8], w: 4.7 },
   Teadrops: { at: [19.6, 1.1, 0.2], w: 1.7 },
   'Original characters': { at: [-9.6, 1.2, 0.3], w: 2.7 },
-  'West Valley Water Polo': { at: [-15.6, 1.8, -2.8], w: 4.8 },
-  Fragmentation: { at: [-20.2, 1.2, 0.2], w: 2.6 },
+  'Character art': { at: [-14.9, 1.25, 0.2], w: 2.6 },
+  'West Valley Water Polo': { at: [-21.4, 1.8, -2.8], w: 4.8 },
   // further away, above the others
-  'Character art': { at: [-14.4, 6.1, -9], w: 3.6 },
-  'Paintings and drawings': { at: [-5.4, 6.1, -9], w: 3.4 },
-  'Fire It Up': { at: [3, 5.9, -9], w: 5.6 },
+  'Paintings and drawings': { at: [-14.4, 6.1, -9], w: 2.7 },
+  Fragmentation: { at: [-5.4, 6.1, -9], w: 2.6 },
+  'Blaze Pizza': { at: [3, 5.9, -9], w: 5.6 },
   'Motion graphics': { at: [12.6, 6, -9], w: 2.6 },
 }
 export const WINDOWS = GARDEN_ITEMS.filter((it) => PLACE[it.name]).map((it) => ({ ...it, ...PLACE[it.name] }))
@@ -32,12 +32,12 @@ const ROW = [
   'Fragmentation',
   'Motion graphics',
   'West Valley Water Polo',
-  'Character art',
   'Original characters',
+  'Character art',
   'Soul Cal',
   'Robot Game',
   'Gnoceipt',
-  'Fire It Up',
+  'Blaze Pizza',
   'Kendrick Lamar album cover',
   'Teadrops',
 ]
@@ -84,30 +84,42 @@ export function landing(href) {
   return [see(d + deepOf(win.at[2])), see(d), shown]
 }
 
+// Phones have room for one opening on the homepage, so it changes into each of these in turn
+const TURNS = [
+  'Soul Cal',
+  'Character art',
+  'Robot Game',
+  'Gnoceipt',
+  'Kendrick Lamar album cover',
+  'Original characters',
+]
+
 /** The homepage preview's openings, placed for the shape of the screen (`aspect`: width / height). */
 export function peekWindows(aspect) {
   const half = 4.41 * aspect // half the screen's width at the main layer
-  const tall = aspect < 1.15
-  const x = tall ? half * 0.5 : Math.min(4.9, half * 0.69)
-  const k = tall ? Math.min(0.8, half * 0.31) : 1
-  const put = (name, at, size = 1) => {
-    const w = WINDOWS.find((it) => it.name === name)
-    return { ...w, at, w: w.w * k * size }
+  const find = (name) => WINDOWS.find((it) => it.name === name)
+  if (aspect < 1.15) {
+    // the biggest each picture can be, in the space between the words and the grass
+    const cycle = TURNS.map((name) => {
+      const it = find(name)
+      const [pw, ph] = it.picSize ?? it.pictures[0].size
+      const w = Math.min(half * 1.5, (3.3 * pw) / ph)
+      return { ...it, w, h: (w * ph) / pw }
+    })
+    return [{ ...cycle[0], at: [0, -0.35, 0], cycle }]
   }
-  const near = [
-    put('Soul Cal', [-x, tall ? -0.7 : 0.7, 0]),
-    put('Robot Game', [x, tall ? -0.6 : 0.5, -0.8], tall ? 0.6 : 0.8),
-  ]
-  if (tall) return [...near, put('Kendrick Lamar album cover', [x * 1.1, -2.3, -1], 0.58)]
+  const x = Math.min(4.9, half * 0.69)
   const out = Math.min(1, half / 7.06) // squarer screens pull the outer ones in
+  const put = (name, at, size = 1) => ({ ...find(name), at, w: find(name).w * size })
   return [
-    ...near,
-    // small and further back: two under the words, four across the top
-    put('Kendrick Lamar album cover', [1.6 - 3.95 * out, -2.3, -5], 0.72),
-    put('Original characters', [2.5 * out, -2.05, -5], 0.66),
-    put('Paintings and drawings', [-10.6 * out, 5.2, -8], 0.9),
-    put('Character art', [-5.6 * out, 5.5, -8.4], 0.62),
-    put('Motion graphics', [5.2 * out, 5.6, -8.4], 0.8),
-    put('Fire It Up', [10.6 * out, 5.3, -8], 0.72),
+    put('Soul Cal', [-x, 0.95, 0], 0.95),
+    put('Robot Game', [x, 0.75, -0.8], 0.8),
+    // small and further back: two under the words, four across the top. All of them clear the grass
+    put('Kendrick Lamar album cover', [1.6 - 3.95 * out, -0.95, -5], 0.62),
+    put('Character art', [2.4 * out, -0.75, -5], 0.72),
+    put('Original characters', [-11.2 * out, 5, -8], 0.72),
+    put('Motion graphics', [-5.4 * out, 5.5, -8.4], 0.8),
+    put('Blaze Pizza', [4.4 * out, 5.5, -8.4], 0.68),
+    put('Gnoceipt', [10.8 * out, 4.9, -8], 0.8),
   ]
 }

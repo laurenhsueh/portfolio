@@ -1,4 +1,5 @@
-import { CONTACT } from '../content/contact'
+import { CONTACT, README_TEXT } from '../content/contact'
+import CopyEmail from '../CopyEmail'
 import { useLate } from '../hooks/connection'
 import SiteNav from '../SiteNav'
 import { LOOK } from './look'
@@ -56,27 +57,36 @@ function MailGlyph() {
   )
 }
 
+function Contact() {
+  return (
+    <span className="bl-contact">
+      <a href={CONTACT.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+        <LinkedInGlyph />
+      </a>
+      <CopyEmail aria-label="Copy email" title="Copy email">
+        {(copied) => (
+          <>
+            <MailGlyph />
+            {copied && <b>Copied</b>}
+          </>
+        )}
+      </CopyEmail>
+    </span>
+  )
+}
+
 export function HeroText() {
   return (
     <>
       <div className="bl-copy">
         <h1 className="bl-name">Lauren Hsueh</h1>
-        <p className="bl-intro">Multidisciplinary designer making magic with art and technology.</p>
+        <p className="bl-intro">{README_TEXT}</p>
+        {/* phones have it here, under the words; everywhere else it's in the corner */}
+        <Contact />
       </div>
 
       <footer className="bl-foot">
-        <span className="bl-contact">
-          {CONTACT.linkedin && (
-            <a href={CONTACT.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-              <LinkedInGlyph />
-            </a>
-          )}
-          {CONTACT.email && (
-            <a href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`} title={CONTACT.email}>
-              <MailGlyph />
-            </a>
-          )}
-        </span>
+        <Contact />
         <a className="bl-down" href="/work">
           <span>View projects</span>
           <svg viewBox="0 0 24 12" width="18" height="9" aria-hidden="true">

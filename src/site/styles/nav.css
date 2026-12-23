@@ -140,8 +140,104 @@ html {
   outline: 2px solid var(--nav-accent, var(--accent-ink));
   outline-offset: 3px;
 }
+/* phones: the links move into a menu that fills the screen (PhoneMenu.jsx) */
+.snav-burger,
+.pmenu {
+  display: none;
+}
 @media (max-width: 700px) {
-  .snav-pill a {
-    padding: 8px 10px;
+  .snav-pill > a {
+    display: none;
+  }
+  .snav-pill {
+    gap: 0;
+    padding: 2px;
+  }
+  .snav-theme,
+  .snav-burger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+  .pmenu[open] {
+    display: flex;
+  }
+}
+.pmenu {
+  --menu: #f6eaf0;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--page-edge) 40px;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--menu);
+  color: var(--ink);
+  animation: pmenu-in 0.25s ease;
+}
+.pmenu.is-dark {
+  --menu: #1a141a;
+}
+@keyframes pmenu-in {
+  from {
+    opacity: 0;
+  }
+}
+html:has(.pmenu[open]) {
+  overflow: hidden;
+}
+/* right where the button that opened it was */
+.pmenu-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  margin: calc(var(--page-y) + 3px) 3px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pmenu nav {
+  display: grid;
+  gap: 16px;
+}
+.snav .pmenu nav a {
+  padding: 8px 0;
+  font: 400 64px / 1 var(--font-display);
+}
+.snav .pmenu nav a[aria-current='page'] {
+  color: var(--accent-ink);
+}
+.pmenu-contact {
+  display: grid;
+  justify-items: start;
+}
+.snav .pmenu-contact > * {
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  font: 400 18px / 24px var(--font-body);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmenu {
+    animation: none;
   }
 }

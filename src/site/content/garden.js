@@ -1,3 +1,4 @@
+import { PHONE } from '../hooks/connection'
 import { SOUL_CAL } from './soulCal'
 
 // Side projects for the Garden page and the homepage's preview of it. `pic` is what hangs in the
@@ -24,6 +25,7 @@ const pizza = from('fire-it-up')
 const paint = from('paintings')
 const motion = from('motion')
 const chars = from('character-art')
+const CUT = { cut: true } // a phone cut out of its background: nothing shows around it
 const SCREEN = { round: true } // phone screens keep their rounded corners
 
 export const GARDEN_ITEMS = [
@@ -37,7 +39,7 @@ export const GARDEN_ITEMS = [
   },
   {
     name: 'Robot Game',
-    note: 'Concept art for a world with one robot left.',
+    note: 'Concept art for a post-apocalyptic world.',
     tag: 'concept art',
     href: '/garden/robot-game',
     about:
@@ -45,12 +47,8 @@ export const GARDEN_ITEMS = [
     pictures: [
       robot('valley', [1182, 665], 'The valley', 'Final concept art.'),
       robot('shop', [1024, 768], 'The abandoned shop', 'Final concept art.'),
-      robot('falls', [459, 289], 'Waterfall', 'Early idea for the valley.'),
-      robot('arch', [460, 288], 'Ruins', 'Early idea for the valley.'),
-      robot('jungle', [460, 288], 'Jungle', 'Early idea.'),
-      robot('cliffs', [472, 331], 'Floating rocks', 'Early idea.'),
-      robot('canyon', [473, 331], 'Canyon', 'Early idea.'),
-      robot('wreck', [473, 333], 'Wreckage', 'Early idea.'),
+      robot('ideas-planet', [1024, 768], 'Early ideas', 'Gray sketches: floating rocks, a canyon, and a wreck.'),
+      robot('ideas-forest', [1024, 768], 'More early ideas', 'Gray sketches: a jungle, ruins, and a waterfall.'),
     ],
   },
   {
@@ -59,19 +57,19 @@ export const GARDEN_ITEMS = [
     tag: 'app',
     href: '/garden/gnoceipt',
     pic: '/garden/doors/gnoceipt.webp',
-    picSize: [652, 1020], // the window shows its own crop, not the first picture
+    picSize: [696, 1490], // the window shows the whole screen, without the phone around it
     about:
       'Upload a grocery receipt, and a gnome scores how sustainable it was. Your points grow a plant. I did all the UI and UX and coded the frontend by hand, without AI. Another designer made the graphics, and my teammates built the backend.',
     pictures: [
       gnome('garden', [386, 784], 'Try the app', 'Tap the orange button, then the box, to add a sample receipt.', {
+        ...CUT,
         app: { src: '/garden/gnoceipt/app/index.html', page: [1440, 820], show: [527, 18, 386, 784] },
       }),
-      gnome('plant', [386, 784], 'Your plant', 'It grows as you earn points.'),
-      gnome('history', [386, 784], 'History', 'Every receipt and its score.'),
-      gnome('chat', [386, 784], 'Chat', 'Ask the gnome for greener swaps.'),
-      gnome('weekly', [386, 784], 'Weekly check-in', 'How you did this week.'),
+      gnome('plant', [386, 784], 'Your plant', 'It grows as you earn points.', CUT),
+      gnome('history', [386, 784], 'History', 'Every receipt and its score.', CUT),
+      gnome('chat', [386, 784], 'Chat', 'Ask the gnome for greener swaps.', CUT),
+      gnome('weekly', [386, 784], 'Weekly check-in', 'How you did this week.', CUT),
       gnome('splash', [722, 1500], 'Splash screen', 'The gnome with a fully grown plant.', SCREEN),
-      gnome('sketch', [550, 630], 'First sketch', 'The gnome before color.'),
     ],
   },
   {
@@ -111,13 +109,12 @@ export const GARDEN_ITEMS = [
     note: 'A website redesign for a youth club.',
     tag: 'web',
     href: '/garden/water-polo',
-    about:
-      'A website redesign for West Valley Water Polo, a nonprofit club in the Bay Area. The homepage opens with registration, and the session schedule comes right after.',
+    about: 'A website redesign for West Valley Water Polo, a nonprofit club in the Bay Area.',
     pictures: [
-      polo('home', [1445, 903], 'Homepage', 'Registration first, then the schedule.'),
-      polo('program', [1438, 899], 'Water polo', 'The main program page.'),
-      polo('groups', [1438, 899], 'Age groups', 'What each age group does.'),
-      polo('donate', [1445, 903], 'Tournaments and donations', 'Further down the homepage.'),
+      // one long picture you scroll through: the homepage, then the water polo page
+      polo('home', [1440, 900], 'Homepage', 'The whole homepage, then the water polo page.', {
+        page: { src: `/garden/water-polo/${PHONE ? 'page-phone' : 'page'}.webp`, size: [1440, 7839] },
+      }),
     ],
   },
   {
@@ -131,8 +128,8 @@ export const GARDEN_ITEMS = [
       tea('home', [690, 1500], 'Home', 'The first screen.', SCREEN),
       tea('menu', [690, 1500], 'Menu', 'Sets first, then single teas.', SCREEN),
       tea('item', [690, 1500], 'Tea details', 'Where it comes from and how it tastes.', SCREEN),
-      tea('cart', [690, 1500], 'Cart', 'Add two more teas and save $10.', SCREEN),
       tea('wireframes', [1500, 592], 'Wireframes', 'The first layouts.'),
+      tea('cart', [690, 1500], 'Cart', 'Add two more teas and save $10.', SCREEN),
     ],
   },
   {
@@ -145,13 +142,14 @@ export const GARDEN_ITEMS = [
     pictures: [frag('fragmentation', [768, 1024], 'Fragmentation', 'Drawing.')],
   },
   {
-    name: 'Fire It Up',
-    note: 'An illustration of a pizza taking over a city.',
+    name: 'Blaze Pizza',
+    note: 'My version of a mural for Blaze Pizza.',
     tag: 'illustration',
-    href: '/garden/fire-it-up',
-    about: 'A pizza takes over a city while tiny people parachute in for a slice.',
+    href: '/garden/blaze-pizza',
+    about:
+      "A group of us at USC's Iovine and Young Academy designed a mural for Blaze Pizza. This is my version of the illustration. It wasn't the final design.",
     pictures: [
-      pizza('full', [1500, 500], 'Fire It Up', 'The full illustration.'),
+      pizza('full', [1500, 500], 'My version', 'The full illustration.'),
       pizza('detail-1', [1500, 1500], 'The parachutes', 'Detail from the left side.'),
       pizza('detail-2', [1500, 1500], 'The cheese pull', 'Detail from the middle.'),
       pizza('detail-3', [1500, 1500], 'The lettering', 'Detail from the right side.'),
@@ -164,9 +162,9 @@ export const GARDEN_ITEMS = [
     href: '/garden/paintings',
     about: 'Paintings and drawings I made by hand over the years.',
     pictures: [
+      paint('sunflowers', [1144, 1500], 'Sunflowers', 'Painting.'),
       paint('river', [1500, 1105], 'River in the snow', 'Painting.'),
       paint('squirrel', [1064, 1500], 'Squirrel and bird', 'Watercolor.'),
-      paint('sunflowers', [1144, 1500], 'Sunflowers', 'Painting.'),
       paint('lightbulb', [1500, 1125], 'Lightbulb', 'Drawing.'),
       paint('portrait', [1080, 1440], 'Portrait', 'Watercolor.'),
       paint('dancer', [1125, 1500], 'Dancer', 'Drawing.'),
@@ -177,7 +175,7 @@ export const GARDEN_ITEMS = [
     note: 'Moving type and a looping animation.',
     tag: 'motion',
     href: '/garden/motion',
-    about: 'Two motion pieces: type that moves with a song, and an animation that loops forever.',
+    about: 'Two pieces I made in After Effects: type that moves with a song, and an animation that loops forever.',
     pictures: [
       motion('loop', [1080, 1080], 'Looping animation', 'It ends where it starts.', {
         clip: '/garden/motion/loop.mp4',
@@ -194,9 +192,9 @@ export const GARDEN_ITEMS = [
     href: '/garden/character-art',
     about: 'Characters I painted digitally.',
     pictures: [
+      chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
       chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
       chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
-      chars('smoke', [541, 721], 'Purple smoke', 'Digital painting.'),
     ],
   },
-].map((it) => ({ pic: it.pictures?.[0].small, ...it }))
+].map((it) => ({ pic: it.pictures?.[0].small, clip: it.pictures?.[0].clip, ...it }))

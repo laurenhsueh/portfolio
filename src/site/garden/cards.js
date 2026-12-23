@@ -47,6 +47,14 @@ export function fit([pw, ph], room) {
 /** One or two pictures: where each sits. Two share a height, or stack on phones. */
 export function rest(pictures, room) {
   const { w, edge, cx, top, high, narrow } = room
+  if (pictures[0].page) {
+    // a whole page: its first screenful here, and it scrolls. Phones give it all the height there is
+    const { width, height } = fit(pictures[0].size, {
+      wide: narrow ? w - edge * 2 : w * 0.66,
+      high: narrow ? 1e4 : high,
+    })
+    return [{ left: cx - width / 2, top, width, height, tall: narrow ? high : height }]
+  }
   if (pictures.length === 1) {
     const { width, height } = fit(pictures[0].size, { ...room, wide: narrow ? w - edge * 2 : room.wide })
     return [{ left: cx - width / 2, top: top + (high - height) / 2, width, height }]

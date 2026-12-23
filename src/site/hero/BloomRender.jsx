@@ -32,7 +32,7 @@ const flowFrag = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D tPrev;
   uniform vec2 uTexel, uPos, uVel, uAspect;
-  uniform float uRadius, uDecay, uDt, uOn;
+  uniform float uRadius, uDecay, uDt, uOn, uTap;
   void main() {
     vec4 c = texture2D(tPrev, vUv);
     vec4 p = texture2D(tPrev, vUv - c.xy * uDt * 0.9);
@@ -43,6 +43,11 @@ const flowFrag = /* glsl */ `
     float g = exp(-dot(d, d) / (uRadius * uRadius)) * uOn;
     p.xy += uVel * g;
     p.z = min(p.z + length(uVel) * g * 0.5, 1.5);
+    // a tap: a drop landing, pushing everything outward
+    float r = length(d);
+    float drop = exp(-r * r / 0.012) * uTap;
+    p.xy += (r > 1e-4 ? d / r : vec2(0.0)) * smoothstep(0.0, 0.05, r) * drop;
+    p.z = min(p.z + drop * 0.6, 1.5);
     gl_FragColor = p;
   }`
 
@@ -579,6 +584,7 @@ export default function BloomRender({ theme, reduced, skip, pointer, clock, tune
         uDecay: { value: 0.97 },
         uDt: { value: 0.016 },
         uOn: { value: 0 },
+        uTap: { value: 0 },
       },
     })
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)
@@ -783,7 +789,11 @@ export default function BloomRender({ theme, reduced, skip, pointer, clock, tune
     flow.last = here
     const live = !reduced && here && u.uReveal.value >= SWEEP
     fu.uOn.value = live ? 1 : 0
+    // fingers tap instead: the push lasts a fifth of a second, then settles like a stroke does
+    const since = p.tap ? s.t - (p.tap.at ??= s.t) : 9
+    fu.uTap.value = !reduced && since < 0.2 && u.uReveal.value >= SWEEP ? 14 * dt * (1 - since / 0.2) : 0
     if (here) fu.uPos.value.set(here.x, here.y)
+    else if (since < 0.2) fu.uPos.value.set(p.x / W, 1 - p.y / H)
     fu.uVel.value.copy(flow.vel).multiplyScalar(0.35)
     fu.uRadius.value = (0.018 + Math.min(0.025, flow.vel.length() * 0.01)) * (k.brushSize ?? 1.8) // faster strokes paint a little wider
     fu.uDecay.value = Math.exp(-dt / Math.max(0.1, k.hoverLife ?? 0.9))

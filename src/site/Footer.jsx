@@ -1,14 +1,14 @@
 import { CONTACT } from './content/contact'
+import CopyEmail from './CopyEmail'
 
 /** Plain, readable contact info: no hover-only content, nothing tiny. */
 export default function Footer() {
   const rows = [
-    CONTACT.email && { label: 'Email', text: CONTACT.email, href: `mailto:${CONTACT.email}` },
+    CONTACT.email && { label: 'Email', text: CONTACT.email, copy: true },
     CONTACT.linkedin && {
       label: 'LinkedIn',
       text: CONTACT.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
       href: CONTACT.linkedin,
-      external: true,
     },
   ].filter(Boolean)
 
@@ -21,10 +21,14 @@ export default function Footer() {
             <div key={r.label} className="footer-row">
               <dt>{r.label}</dt>
               <dd>
-                <a href={r.href} {...(r.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                  {r.text}
-                  {r.external && <span className="sr-only"> (opens in a new tab)</span>}
-                </a>
+                {r.copy ? (
+                  <CopyEmail title="Copy email">{(copied) => (copied ? 'Copied' : r.text)}</CopyEmail>
+                ) : (
+                  <a href={r.href} target="_blank" rel="noopener noreferrer">
+                    {r.text}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
               </dd>
             </div>
           ))}

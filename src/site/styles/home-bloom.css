@@ -74,13 +74,18 @@ html.is-home-snap {
   scroll-snap-align: end;
 }
 
-/* contact is the dirt under the garden: the grass stops at a clean edge, and the dirt has a fine grain */
+/* contact is the ground under the garden: the grass melts into it upside down (.sky-flip) */
 .home-below .site-footer {
   border: 0;
-  background: url(/garden/grain.webp), var(--soil);
-  padding-block: 88px 72px;
+  background: var(--soil);
+  padding-block: 128px 72px;
 }
-:root[data-theme='light'] .home-below .footer-row :is(dt, a) {
+/* over the flipped grass */
+.home-below .footer-inner {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme='light'] .home-below .footer-row :is(dt, a, button) {
   color: var(--ink);
 }
 

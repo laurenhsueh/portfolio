@@ -718,7 +718,7 @@
 .qw-steps li {
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.12s ease; /* the old words are gone before the next ones come in, so they never overlap */
 }
 .qw-stage[data-step='0'] li:nth-child(1),
 .qw-stage[data-step='1'] li:nth-child(2),
@@ -728,6 +728,7 @@
 .qw-stage[data-step='5'] li:nth-child(6),
 .qw-stage[data-step='6'] li:nth-child(7) {
   opacity: 1;
+  transition: opacity 0.25s ease 0.14s;
 }
 /* what the toy says out loud: a bubble with its tail toward the toy */
 .k .qw-says {

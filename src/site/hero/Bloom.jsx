@@ -166,7 +166,18 @@ export default function Bloom({ theme, onToggleTheme, skipIntro = false }) {
 
   useEffect(() => {
     const el = stage.current
+    // a finger scrolls the page, so there the water answers a tap, not a drag
+    let down = null
+    const press = (e) => (down = e.pointerType === 'touch' ? [e.clientX, e.clientY] : null)
+    const lift = (e) => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return
+      const r = el.getBoundingClientRect()
+      const at = { x: e.clientX - r.left, y: e.clientY - r.top, inside: false }
+      raw.current = at
+      Object.assign(pointer.current, at, { tap: {} })
+    }
     const move = (e) => {
+      if (e.pointerType === 'touch') return
       const r = el.getBoundingClientRect()
       const first = !raw.current.inside
       raw.current = { x: e.clientX - r.left, y: e.clientY - r.top, inside: true }
@@ -174,6 +185,8 @@ export default function Bloom({ theme, onToggleTheme, skipIntro = false }) {
       if (first) Object.assign(pointer.current, { x: raw.current.x, y: raw.current.y })
     }
     const leave = () => (raw.current = { ...raw.current, inside: false })
+    el.addEventListener('pointerdown', press)
+    el.addEventListener('pointerup', lift)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerleave', leave)
 
@@ -221,6 +234,8 @@ export default function Bloom({ theme, onToggleTheme, skipIntro = false }) {
     id = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(id)
+      el.removeEventListener('pointerdown', press)
+      el.removeEventListener('pointerup', lift)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerleave', leave)
     }

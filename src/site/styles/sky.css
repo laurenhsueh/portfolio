@@ -17,7 +17,7 @@
   overflow: hidden;
   background: var(--home-bg);
   color: var(--sky-ink);
-  touch-action: pan-y; /* swiping up and down still scrolls the page */
+  touch-action: none; /* a finger looks around, and never drags the page itself */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -210,18 +210,65 @@
   object-fit: fill; /* it stretches with the frame while one picture melts into the other */
 }
 
-/* the preview: tall, so scrolling through it plays the clouds in */
+@media (hover: none) {
+  html:has(.sky-garden) {
+    overscroll-behavior: none;
+  }
+}
+@media (max-height: 560px) {
+  .sky-garden {
+    touch-action: pan-y; /* taller than the screen, so it has to scroll */
+  }
+}
+/* on phones the name changes with the picture */
+.sky-peek .sky-name {
+  animation: sky-name 0.6s ease 0.3s both;
+}
+@keyframes sky-name {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the preview: tall, so scrolling through it plays the clouds in. lvh, so it doesn't change size or
+   leave a gap under the grass when a phone's address bar slides away */
 .sky-peek {
   position: relative;
-  height: 130svh;
+  height: 130lvh;
   background: var(--home-bg);
   color: var(--sky-ink);
 }
 .sky-peek-in {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
+}
+/* the grass again, upside down, fading to nothing over the top of the contact area */
+.sky-flip {
+  --fade: linear-gradient(
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 0.966) 8%,
+    rgb(0 0 0 / 0.908) 17%,
+    rgb(0 0 0 / 0.818) 25%,
+    rgb(0 0 0 / 0.698) 33%,
+    rgb(0 0 0 / 0.558) 42%,
+    rgb(0 0 0 / 0.412) 50%,
+    rgb(0 0 0 / 0.276) 58%,
+    rgb(0 0 0 / 0.161) 67%,
+    rgb(0 0 0 / 0.076) 75%,
+    rgb(0 0 0 / 0.025) 83%,
+    rgb(0 0 0 / 0.003) 92%,
+    rgb(0 0 0 / 0) 100%
+  );
+  position: absolute;
+  left: 0;
+  top: calc(100% - 1px);
+  width: 100%;
+  height: 128px; /* shorter than the grass, so no window shows up in it */
+  pointer-events: none;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 /* a soft edge that climbs the screen, so the sky seeps up into the page */
 .sky-peek-art {
@@ -266,6 +313,9 @@
   border-color: var(--sky-ink);
 }
 @media (max-width: 1000px) {
+  .sky-head::before {
+    display: none; /* nothing passes under the words here */
+  }
   .sky-head {
     max-width: none;
     right: var(--page-x);
@@ -273,6 +323,6 @@
 }
 @media (max-aspect-ratio: 115/100) {
   .sky-peek-say {
-    top: 19%;
+    top: 20%;
   }
 }

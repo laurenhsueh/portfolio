@@ -25,3 +25,11 @@ document.addEventListener(
   },
   true,
 )
+// the site draws its own cursor, so tell it where the pointer is and whether it's on something to click
+if (window.parent !== window && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.documentElement.classList.add('in-site')
+  const CLICKS = '.navIcon, #dropArea, #sendButton, #returntoMain'
+  addEventListener('mousemove', (e) => {
+    window.parent.postMessage({ pointer: [e.clientX, e.clientY], link: !!e.target.closest?.(CLICKS) }, '*')
+  })
+}

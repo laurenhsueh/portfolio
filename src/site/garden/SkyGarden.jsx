@@ -131,8 +131,10 @@ export default function SkyGarden({ theme, onFail }) {
       box.current.setPointerCapture(e.pointerId)
       box.current.classList.add('is-dragging')
     }
-    const unit = 8.83 / r.height // one screen height is 8.83 units at the main layer
-    pan(-dx * unit, dy * unit)
+    // one screen height is 8.83 units at the main layer; it moves further than your hand, a finger most of all
+    const mouse = e.pointerType === 'mouse'
+    const unit = (8.83 / r.height) * (mouse ? 1.5 : 2.4)
+    pan(-dx * unit, mouse ? dy * unit : 0) // a finger only goes sideways: everything hangs in one row there
     drag.current = [e.clientX, e.clientY, drag.current[2], drag.current[3]]
   }
   const drop = () => {

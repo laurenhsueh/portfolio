@@ -38,6 +38,12 @@ export default function SiteCursor() {
       root.classList.add('has-site-cursor')
       if (first) Object.assign(p, { x: raw.x, y: raw.y })
     }
+    // over the live app in a garden project, which has the pointer to itself (garden/Inside.jsx)
+    const inApp = ({ detail }) => {
+      root.classList.add('has-site-cursor')
+      Object.assign(raw, detail, { inside: true, own: false, word: '' })
+    }
+    window.addEventListener('site-cursor', inApp)
     const leave = () => (raw.inside = false)
     window.addEventListener('pointermove', move, { passive: true })
     document.addEventListener('pointerleave', leave)
@@ -66,6 +72,7 @@ export default function SiteCursor() {
     return () => {
       cancelAnimationFrame(id)
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('site-cursor', inApp)
       document.removeEventListener('pointerleave', leave)
       root.classList.remove('has-site-cursor')
     }

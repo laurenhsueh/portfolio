@@ -1,4 +1,5 @@
 import LogoMark from './LogoMark'
+import PhoneMenu from './PhoneMenu'
 import { useScrollMenu } from './hooks/useScrollMenu'
 
 /**
@@ -57,6 +58,7 @@ export default function SiteNav({ route = '', theme, onToggleTheme }) {
             </svg>
           )}
         </button>
+        <PhoneMenu here={here} theme={theme} />
       </nav>
     </header>
   )

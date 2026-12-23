@@ -33,7 +33,7 @@ export function zoomInto(item, at, hole) {
   const dark = document.createElement('i')
   const img = new Image()
   img.src = pic.src
-  img.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;background-image:url(${pic.small})`
+  img.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px${pic.cut ? '' : `;background-image:url(${pic.small})`}`
   layer.append(dark, img)
   document.body.append(layer)
   arriving = { href: item.href, layer }
@@ -99,7 +99,9 @@ export function zoomOut({ href, now, rect }) {
   const show = (p) => {
     const img = new Image()
     img.src = p.src
-    img.style.backgroundImage = `url(${p.small})`
+    img.style.backgroundImage = p.cut ? '' : `url(${p.small})`
+    // a page scrolled part way down: only the part that was showing
+    if (p.view) img.style.cssText = `inset:auto;top:${-p.view[0] * 100}%;height:${p.view[1] * 100}%`
     cut.append(img)
     return img
   }

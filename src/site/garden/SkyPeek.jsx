@@ -18,25 +18,37 @@ export default function SkyPeek({ theme }) {
   const box = useRef(null)
   const inner = useRef(null)
   const spots = useRef([])
+  const flipped = useRef(null)
   const view = useRef({ x: 0, y: 0, mx: 0, my: 0, show: 0 })
   const active = useOnScreen(box)
   const reduced = useReducedMotion()
   const [labels, onFrame] = useLabels()
   // re-placed only when the screen's shape changes enough to matter
-  const shape = () => Math.round((innerWidth / innerHeight) * 10) / 10
-  const [aspect, setAspect] = useState(shape)
+  const [aspect, setAspect] = useState(() => Math.round((innerWidth / innerHeight) * 10) / 10)
   const windows = useMemo(() => peekWindows(aspect), [aspect])
   useEffect(() => {
-    const on = () => setAspect(shape())
+    // measured off the preview itself, which keeps its height while a phone's address bar slides away
+    const on = () => setAspect(Math.round((inner.current.clientWidth / inner.current.clientHeight) * 10) / 10)
+    on()
     addEventListener('resize', on)
     return () => removeEventListener('resize', on)
   }, [])
+  // on phones there's one opening, and it changes into the next project every few seconds
+  const { cycle } = windows[0]
+  const [turn, setTurn] = useState(0)
+  useEffect(() => {
+    if (!cycle || !active || reduced) return
+    const id = setInterval(() => setTurn((n) => n + 1), 3600)
+    return () => clearInterval(id)
+  }, [cycle, active, reduced])
+  view.current.turn = turn
+  const items = cycle ? [cycle[turn % cycle.length]] : windows
 
   useEffect(() => {
     const read = () => {
       if (!box.current) return // already leaving the page
       const r = box.current.getBoundingClientRect()
-      const vh = innerHeight
+      const vh = inner.current.clientHeight
       const p = Math.min(1, Math.max(0, (vh - r.top) / r.height)) // 0 as it arrives, 1 at its end
       view.current.show = reduced ? 1 : Math.min(1, Math.max(0, p / 0.6))
       // the sky's soft top edge starts right under the work, and climbs off the top once the
@@ -73,12 +85,12 @@ export default function SkyPeek({ theme }) {
       <div className="sky-peek-in" ref={inner}>
         <div className="sky-peek-art">
           <SafeBoundary>
-            <SkyScene {...{ theme, windows, view, spots, reduced, active, onFrame }} />
+            <SkyScene {...{ theme, windows, view, spots, reduced, active, onFrame, flipped }} />
           </SafeBoundary>
         </div>
         <ul className="sky-windows is-quiet" aria-hidden="true">
-          {windows.map((w, i) => (
-            <li key={w.name} ref={(el) => (labels.current[i] = el)}>
+          {items.map((w, i) => (
+            <li key={i} ref={(el) => (labels.current[i] = el)}>
               <a
                 className="sky-window"
                 href={w.href}
@@ -89,7 +101,9 @@ export default function SkyPeek({ theme }) {
                   zoomInto(w, ...onPage(spots.current[i], inner.current))
                 }}
               >
-                <span className="sky-name">{w.name}</span>
+                <span className="sky-name" key={w.name}>
+                  {w.name}
+                </span>
               </a>
             </li>
           ))}
@@ -99,6 +113,7 @@ export default function SkyPeek({ theme }) {
           <a href="/garden">Explore my garden</a>
         </div>
       </div>
+      <canvas className="sky-flip" ref={flipped} aria-hidden="true" />
     </section>
   )
 }

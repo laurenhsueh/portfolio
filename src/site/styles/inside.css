@@ -82,6 +82,42 @@
   -webkit-mask-image: linear-gradient(var(--out, to right), transparent 35%, #000 95%);
   mask-image: linear-gradient(var(--out, to right), transparent 35%, #000 95%);
 }
+/* a whole page: it scrolls inside its frame, with the line underneath in place of a scrollbar */
+.card.is-page {
+  position: absolute;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  outline: 0;
+}
+.card.is-page::-webkit-scrollbar {
+  display: none;
+}
+.card.is-page img {
+  height: auto;
+  object-fit: fill;
+}
+.card.is-page img:first-child {
+  position: absolute;
+  inset: 0;
+}
+.card.is-page img:last-child {
+  position: relative;
+}
+.card.is-page:focus-visible {
+  outline: 2px solid var(--ink-in);
+  outline-offset: 4px;
+}
+/* a phone cut out of its background has nothing around it: no glow in the shape of a box, and no still
+   picture showing past the edges of the live one */
+.card.is-cut {
+  box-shadow: none !important;
+}
+.card.is-cut img {
+  background: none;
+}
+.card.is-cut.is-live > img {
+  opacity: 0;
+}
 /* the one in front has the faintest glow */
 .card {
   box-shadow: 0 0 72px rgb(255 214 236 / calc((1 - var(--away, 0)) * 0.13));
@@ -114,7 +150,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--plum);
 }
 .cube-live iframe {
   display: block;
@@ -255,6 +290,10 @@
   .inside-now {
     order: -1;
     margin-bottom: 16px;
+  }
+  /* on a phone the line sits right under the page it measures */
+  .inside-now:not(:has(.inside-caption)) {
+    margin: -8px 0 8px;
   }
   .inside-about {
     max-width: none;

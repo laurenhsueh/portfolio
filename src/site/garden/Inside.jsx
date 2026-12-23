@@ -5,6 +5,7 @@ import { Controls } from '../case/Film'
 import { fit, measure, mod, place, rest, stage } from './cards'
 import { isArriving, land, zoomOut } from './zoom'
 import { canDraw3D } from './canDraw3D'
+import { clamp } from './windows'
 import '../styles/inside.css'
 
 /**
@@ -21,9 +22,30 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 function Live({ app, name, width }) {
   const k = width / app.show[2]
   const [x, y] = app.show
+  const frame = useRef(null)
+  // the pointer is the app's while it's over it, so the app says where it is (demo.js) and the site's
+  // cursor keeps following, with its ring over anything you can click
+  useEffect(() => {
+    const on = ({ source, data }) => {
+      if (source !== frame.current?.contentWindow || !data?.pointer) return
+      const r = frame.current.getBoundingClientRect()
+      const [px, py] = data.pointer
+      const detail = {
+        x: r.left + (px * r.width) / app.page[0],
+        y: r.top + (py * r.height) / app.page[1],
+        link: !!data.link,
+      }
+      dispatchEvent(new CustomEvent('site-cursor', { detail }))
+    }
+    addEventListener('message', on)
+    return () => removeEventListener('message', on)
+  }, [app])
   return (
     <div className="cube-live">
       <iframe
+        ref={frame}
+        // the still picture behind it can go once it's here
+        onLoad={(e) => e.currentTarget.closest('.card').classList.add('is-live')}
         src={app.src}
         sandbox="allow-scripts"
         title={`${name}, interactive`}
@@ -73,7 +95,11 @@ function Clip({ picture, reduced }) {
 function Face({ picture: p, width, shown, live, reduced, soft, near = true }) {
   return (
     <>
-      <img src={near ? p.src : p.small} alt={shown ? describe(p) : ''} style={{ backgroundImage: `url(${p.small})` }} />
+      <img
+        src={near ? p.src : p.small}
+        alt={shown ? describe(p) : ''}
+        style={p.cut ? undefined : { backgroundImage: `url(${p.small})` }}
+      />
       {/* out of focus toward the far edge: blurred copies fading in across it */}
       {soft && [1, 2].map((n) => <img key={n} className={`soft is-${n}`} src={p.small} alt="" />)}
       {live && p.app && <Live app={p.app} name={p.name} width={width} />}
@@ -81,7 +107,37 @@ function Face({ picture: p, width, shown, live, reduced, soft, near = true }) {
     </>
   )
 }
-const shape = (p, more = '') => `card${more}${p.round ? ' is-round' : ''}`
+const shape = (p, more = '') => `card${more}${p.round ? ' is-round' : ''}${p.cut ? ' is-cut' : ''}`
+
+/** A whole web page: it stays in the middle, you scroll down through it, and the line says how far you are. */
+function Page({ picture: p, room, mark, pageRef }) {
+  const [{ left, top, width, height, tall }] = rest([p], room)
+  const [pw, ph] = p.page.size
+  const shown = tall / ((width * ph) / pw) // how much of it you can see at once
+  useEffect(() => {
+    const el = pageRef.current
+    const read = () => {
+      const k = clamp(el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight), [0, 1])
+      mark.current?.style.setProperty('stroke-dashoffset', -k * (1 - shown))
+    }
+    read()
+    el.addEventListener('scroll', read, { passive: true })
+    return () => el.removeEventListener('scroll', read)
+  }, [pageRef, mark, shown])
+  return (
+    <div
+      ref={pageRef}
+      className="card is-front is-page"
+      style={{ left, top, width, height: tall }}
+      tabIndex={0}
+      role="region"
+      aria-label={`${describe(p)} Scroll to see all of it.`}
+    >
+      <img src={p.src} alt="" style={{ height, backgroundImage: `url(${p.small})` }} />
+      <img src={p.page.src} alt={describe(p)} style={{ height: (width * ph) / pw }} />
+    </div>
+  )
+}
 
 /** One or two pictures, all in full view. */
 function Still({ pictures, room, reduced }) {
@@ -178,11 +234,13 @@ function Carousel({ pictures, room, reduced, at, go, onDone, mark }) {
 export default function Inside({ title, about, pictures }) {
   const total = pictures.length
   const few = total < 3
+  const page = pictures[0].page
   const [at, setAt] = useState(0) // counts up and down without wrapping, so it always goes the short way
   const [room, setRoom] = useState(() => measure(total))
   const [arrived] = useState(() => isArriving(location.pathname))
   const reduced = useReducedMotion()
   const root = useRef(null)
+  const pageRef = useRef(null)
   const mark = useRef(null)
   const swipe = useRef(null)
   const swiped = useRef(false)
@@ -191,7 +249,13 @@ export default function Inside({ title, about, pictures }) {
   const now = pictures[mod(at, total)]
 
   useEffect(() => {
-    const on = () => setRoom(measure(total))
+    let wide = innerWidth
+    const on = () => {
+      // a phone's address bar sliding away isn't a new shape: don't move everything
+      if (innerWidth === wide && matchMedia('(pointer: coarse)').matches) return
+      wide = innerWidth
+      setRoom(measure(total))
+    }
     addEventListener('resize', on)
     return () => removeEventListener('resize', on)
   }, [total])
@@ -228,20 +292,29 @@ export default function Inside({ title, about, pictures }) {
   // out again: the picture shrinks back into its window in the garden
   const close = useCallback(() => {
     if (reduced || !canDraw3D()) return navigate('/garden')
-    const rect = root.current.querySelector('.is-front').getBoundingClientRect()
-    zoomOut({ href: location.pathname, now, rect })
-  }, [reduced, now])
+    let rect = root.current.querySelector('.is-front').getBoundingClientRect()
+    let from = now
+    if (page) {
+      const { scrollTop, clientHeight, scrollHeight } = pageRef.current
+      if (scrollTop > 2) from = { ...now, src: page.src, view: [scrollTop / clientHeight, scrollHeight / clientHeight] }
+      else rect = new DOMRect(rect.x, rect.y, rect.width, (rect.width * now.size[1]) / now.size[0])
+    }
+    zoomOut({ href: location.pathname, now: from, rect })
+  }, [reduced, now, page])
 
   useEffect(() => {
     const on = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'ArrowRight') go(1)
+      const down = { ArrowDown: 0.15, ArrowUp: -0.15, PageDown: 0.9, PageUp: -0.9 }[e.key]
+      if (page && down && !room.narrow && document.activeElement !== pageRef.current)
+        pageRef.current.scrollBy({ top: down * room.high, behavior: 'smooth' })
+      else if (e.key === 'ArrowRight') go(1)
       else if (e.key === 'ArrowLeft') go(-1)
       else if (e.key === 'Escape') close()
     }
     addEventListener('keydown', on)
     return () => removeEventListener('keydown', on)
-  }, [go, close])
+  }, [go, close, page, room])
 
   return (
     <section
@@ -250,6 +323,10 @@ export default function Inside({ title, about, pictures }) {
       aria-labelledby="inside-title"
       style={{ '--stage': `${stage(pictures, room)}px` }}
       onDragStart={(e) => e.preventDefault()}
+      // the wheel scrolls a page from anywhere, not just on top of it (on small screens this page scrolls itself)
+      onWheel={(e) => {
+        if (page && !room.narrow && !pageRef.current.contains(e.target)) pageRef.current.scrollTop += e.deltaY
+      }}
     >
       <div
         className="cards"
@@ -271,7 +348,9 @@ export default function Inside({ title, about, pictures }) {
           swiped.current = false
         }}
       >
-        {few ? (
+        {page ? (
+          <Page {...{ picture: now, room, mark, pageRef }} />
+        ) : few ? (
           <Still {...{ pictures, room, reduced }} />
         ) : (
           <Carousel {...{ pictures, room, reduced, at, go, mark }} onDone={done} />
@@ -280,7 +359,7 @@ export default function Inside({ title, about, pictures }) {
 
       <div className="inside-foot">
         <h1 id="inside-title">{title}</h1>
-        {!few && (
+        {(!few || page) && (
           <div className="inside-now">
             {/* how far round you are: a ring seen from inside it, like the pictures, so the ends come toward you.
                 Past the last picture the mark runs off one end and back in at the other */}
@@ -290,24 +369,30 @@ export default function Inside({ title, about, pictures }) {
                 ref={mark}
                 d="M2 18Q128 -14 254 18"
                 pathLength="1"
-                strokeDasharray={`${1 / total - 0.024} ${1.024 - 1 / total}`}
+                strokeDasharray={
+                  page
+                    ? `${(page.size[0] / now.size[0]) * (now.size[1] / page.size[1])} 2`
+                    : `${1 / total - 0.024} ${1.024 - 1 / total}`
+                }
               />
             </svg>
-            <div className="inside-caption">
-              <button type="button" onClick={() => go(-1)} aria-label="Previous picture">
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                  <path d="M14.5 5.5 8 12l6.5 6.5" />
-                </svg>
-              </button>
-              <p key={now.id} aria-live="polite">
-                {now.name}
-              </p>
-              <button type="button" onClick={() => go(1)} aria-label="Next picture">
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                  <path d="M9.5 5.5 16 12l-6.5 6.5" />
-                </svg>
-              </button>
-            </div>
+            {!page && (
+              <div className="inside-caption">
+                <button type="button" onClick={() => go(-1)} aria-label="Previous picture">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M14.5 5.5 8 12l6.5 6.5" />
+                  </svg>
+                </button>
+                <p key={now.id} aria-live="polite">
+                  {now.name}
+                </p>
+                <button type="button" onClick={() => go(1)} aria-label="Next picture">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M9.5 5.5 16 12l-6.5 6.5" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </div>
         )}
         <p className="inside-about">{about}</p>

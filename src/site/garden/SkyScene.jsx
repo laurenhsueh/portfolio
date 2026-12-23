@@ -1,7 +1,7 @@
 import { PHONE } from '../hooks/connection'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { addAfterEffect, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import Butterflies from './Butterflies'
 import Fireflies from './Fireflies'
 import { CAM_Z, FOV, HALF, deepOf } from './windows'
@@ -231,7 +231,8 @@ const holeFrag = /* glsl */ `
   precision highp float;
   varying vec2 vPos;
   varying vec3 vRay;
-  uniform sampler2D map;
+  uniform sampler2D map, map2;
+  uniform float uMix; // one picture turning into the next
   uniform vec3 uFill, uCloud, uShade, uHaze;
   uniform vec2 uHalf;
   uniform float uHas, uDeep, uFar, uLit, uDark;
@@ -239,6 +240,7 @@ const holeFrag = /* glsl */ `
   ${SKY}
   ${LIGHT}
   void main() {
+    if (any(greaterThan(abs(vPos), uHalf + 0.002))) discard; // it can be smaller than what it's drawn on
     vec2 s = gl_FragCoord.xy / uRes;
     vec3 d = vRay / -vRay.z; // one step per unit of depth
     vec2 dir = vec2(d.x < 0.0 ? -1.0 : 1.0, d.y < 0.0 ? -1.0 : 1.0);
@@ -250,7 +252,9 @@ const holeFrag = /* glsl */ `
     // the picture at the back, under a soft shadow from the opening's edge
     vec2 q = (vPos + d.xy * uDeep) / (uHalf * 2.0) + 0.5;
     vec3 back = uFill;
-    if (uHas > 0.5) back = texture2D(map, clamp(q + liquid(s) * 0.35, 0.002, 0.998)).rgb;
+    vec2 at = clamp(q + liquid(s) * 0.35, 0.002, 0.998);
+    if (uHas > 0.5) back = texture2D(map, at).rgb;
+    if (uMix > 0.0) back = mix(back, texture2D(map2, at).rgb, uMix);
     back *= uLit;
     float under = (1.0 - q.y) * uHalf.y * 2.0;
     float left = q.x * uHalf.x * 2.0;
@@ -341,8 +345,8 @@ function Flat({ frag, shared, uniforms, size, order, light, ...rest }) {
 }
 
 /** A rectangle cut into the sky. */
-function Opening({ win, tex, shared }) {
-  const { w, h, fill, at } = win
+function Opening({ win, tex, shared, reduced }) {
+  const { w, h, fill, at, clip, turning } = win
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -351,6 +355,8 @@ function Opening({ win, tex, shared }) {
         uniforms: {
           ...shared,
           map: { value: tex },
+          map2: { value: tex },
+          uMix: { value: 0 },
           uHas: { value: tex ? 1 : 0 },
           uFill: { value: raw(fill) },
           uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
@@ -367,25 +373,76 @@ function Opening({ win, tex, shared }) {
     [shared, tex, w, h, fill, at],
   )
   useEffect(() => () => mat.dispose(), [mat])
+
+  // motion pieces move in their opening too: they load when you get near, and rest when you're not
+  const film = useRef(null)
+  useEffect(
+    () => () => {
+      film.current?.video.pause()
+      film.current?.video.removeAttribute('src')
+      film.current?.map.dispose()
+      film.current = null
+    },
+    [],
+  )
+  useFrame(({ camera, viewport }) => {
+    if (turning) {
+      const { from, to, k } = turning
+      mat.uniforms.map.value = from.tex
+      mat.uniforms.map2.value = to.tex
+      mat.uniforms.uMix.value = k
+      mat.uniforms.uHalf.value.set(turning.w / 2, turning.h / 2)
+    }
+    if (!clip || reduced) return
+    const near = Math.abs(camera.position.x - at[0]) < (viewport.width * (CAM_Z - at[2])) / CAM_Z / 2 + w
+    if (near && !film.current) {
+      const video = Object.assign(document.createElement('video'), {
+        muted: true,
+        loop: true,
+        playsInline: true,
+        src: clip,
+      })
+      const map = new THREE.VideoTexture(video)
+      map.colorSpace = THREE.NoColorSpace
+      film.current = { video, map }
+      video.addEventListener('playing', () => (mat.uniforms.map.value = map), { once: true })
+    }
+    if (!film.current) return
+    film.current.seen = performance.now()
+    const { video } = film.current
+    if (near === video.paused) near ? video.play().catch(() => {}) : video.pause()
+  })
+  // nothing is being drawn (scrolled away, another tab): the film stops as well
+  useEffect(() => {
+    if (!clip) return
+    const id = setInterval(() => {
+      const f = film.current
+      if (f && !f.video.paused && performance.now() - f.seen > 800) f.video.pause()
+    }, 800)
+    return () => clearInterval(id)
+  }, [clip])
+
   const pad = Math.max(w, h) * 0.62
   // distant ones sit in front of the big clouds at the back, so they're never lost behind them
   const order = Math.max(at[2], -4.4) - (at[2] < -10 ? 0.4 : 0)
   return (
     <>
-      <Flat
-        key={`${w}x${h}`}
-        frag={glowFrag}
-        shared={shared}
-        uniforms={{
-          uFill: { value: raw(fill) },
-          uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
-          uPad: { value: pad },
-          uFade: { value: at[2] < -10 ? 0.75 : 1 },
-          uSeed: { value: at[0] },
-        }}
-        size={[w + pad * 2, h + pad * 2]}
-        order={order - 0.05}
-      />
+      {GLOW > 0 && (
+        <Flat
+          key={`${w}x${h}`}
+          frag={glowFrag}
+          shared={shared}
+          uniforms={{
+            uFill: { value: raw(fill) },
+            uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
+            uPad: { value: pad },
+            uFade: { value: at[2] < -10 ? 0.75 : 1 },
+            uSeed: { value: at[0] },
+          }}
+          size={[w + pad * 2, h + pad * 2]}
+          order={order - 0.05}
+        />
+      )}
       <mesh material={mat} renderOrder={order}>
         <planeGeometry args={[w, h]} />
       </mesh>
@@ -473,10 +530,18 @@ const MIST = [
   [3.5, 1.4, 0.2, 0.3],
 ]
 
+/** One step of an opening changing from one picture's shape to the next, while the pictures melt together. */
+function grow(c, dt) {
+  c.t = Math.min(1, (c.t ?? 1) + dt / 1.1)
+  c.k = THREE.MathUtils.smootherstep(c.t, 0, 1)
+  c.w = THREE.MathUtils.lerp(c.from.w, c.to.w, c.k)
+  c.h = THREE.MathUtils.lerp(c.from.h, c.to.h, c.k)
+}
+
 function World({ theme, windows: given, view, spots, reduced, onFrame, butterflies }) {
   const { size, gl } = useThree()
   const shared = useShared()
-  const pics = given.map((w) => w.pic)
+  const pics = [...given.map((w) => w.pic), ...(given[0].cycle ?? []).map((c) => c.pic)]
   const tex = useLoader(THREE.TextureLoader, [
     ...CLOUD_PICS,
     `${PICS}grass-near.webp`,
@@ -499,7 +564,20 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
     () =>
       given.map((w, i) => {
         const t = tex[GRASS_AT + 2 + i]
-        return { ...w, tex: t, h: (w.w * t.image.height) / t.image.width }
+        const h = (w.w * t.image.height) / t.image.width
+        if (!w.cycle) return { ...w, tex: t, h, size: { w: w.w, h } }
+        // one opening for several projects: drawn big enough for any of them, and it changes size (`turning`)
+        const frames = w.cycle.map((c, n) => ({ w: c.w, h: c.h, tex: tex[GRASS_AT + 2 + given.length + n] }))
+        const turning = { n: 0, from: frames[0], to: frames[0], k: 0, w: frames[0].w, h: frames[0].h }
+        return {
+          ...w,
+          tex: t,
+          frames,
+          turning,
+          size: turning,
+          w: Math.max(...frames.map((f) => f.w)),
+          h: Math.max(...frames.map((f) => f.h)),
+        }
       }),
     [given, tex],
   )
@@ -547,7 +625,7 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
     // it arrives with a slow glide sideways, which shows there's more to see
     if (n.x === null) Object.assign(n, { x: to.x + (reduced ? 0 : (to.glide ?? 0)), y: to.y, since: 0 })
     n.since += dt
-    const k = reduced ? 1 : 1 - Math.exp(-dt * (n.since < 3 && to.glide && !to.touched ? 1.5 : 6))
+    const k = reduced ? 1 : 1 - Math.exp(-dt * (n.since < 3 && to.glide && !to.touched ? 1.5 : 9))
     n.x += (to.x - n.x) * k
     n.y += (to.y - n.y) * k
     const kk = 1 - Math.exp(-dt * 2.6)
@@ -602,6 +680,13 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
     if (lawn.current) lawn.current.position.y = -(1 - THREE.MathUtils.smoothstep(show, 0.25, 1)) * 4
     if (fog.current) fog.current.position.y = -(1 - THREE.MathUtils.smoothstep(show, 0.1, 0.8)) * 5
     const scale = size.height / (2 * HALF)
+    windows.forEach(({ frames, turning: c }) => {
+      if (!c) return
+      const turn = to.turn ?? 0
+      if (c.n !== turn && c.k !== 0 && c.k !== 1) return grow(c, dt) // let the last one finish
+      if (c.n !== turn) Object.assign(c, { n: turn, from: c.to, to: frames[turn % frames.length], t: 0, k: 0 })
+      grow(c, dt)
+    })
     windows.forEach((w, i) => {
       const g = groups.current[i]
       if (!g) return
@@ -618,15 +703,15 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
       spots.current[i] = {
         x: ((v.x + 1) / 2) * size.width,
         y: ((1 - v.y) / 2) * size.height,
-        w: (w.w * scale) / d,
-        h: (w.h * scale) / d,
+        w: (w.size.w * scale) / d,
+        h: (w.size.h * scale) / d,
         on: s,
         z: w.at[2],
         pic: {
           x: ((back.x + 1) / 2) * size.width,
           y: ((1 - back.y) / 2) * size.height,
-          w: (w.w * scale) / (d + deep),
-          h: (w.h * scale) / (d + deep),
+          w: (w.size.w * scale) / (d + deep),
+          h: (w.size.h * scale) / (d + deep),
         },
       }
     })
@@ -699,7 +784,7 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
       </group>
       {windows.map((w, i) => (
         <group key={w.name} ref={(el) => (groups.current[i] = el)} position={w.at}>
-          <Opening win={w} tex={w.tex} shared={shared} />
+          <Opening win={w} tex={w.tex} shared={shared} reduced={reduced} />
         </group>
       ))}
       <Butterflies {...{ flowers: FLOWERS, openings: windows, lawn, view, theme, reduced }} count={butterflies} />
@@ -713,8 +798,9 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
  * two passes over the finished picture.
  */
 const GRAIN = { light: 0.5, dark: 0.35 }
-function Grain({ theme }) {
+function Grain({ theme, clearFoot }) {
   const dpr = useThree((s) => s.viewport.dpr)
+  const high = useThree((s) => s.size.height)
   const mats = useMemo(
     () =>
       [1, -1].map(
@@ -722,13 +808,14 @@ function Grain({ theme }) {
           new THREE.ShaderMaterial({
             vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
             fragmentShader: /* glsl */ `
-              uniform float uAmount, uDpr, uSign;
+              uniform float uAmount, uDpr, uSign, uFoot;
               float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
               void main() {
                 float n = (hash2(floor(gl_FragCoord.xy / max(uDpr, 1.0))) - 0.5) * uAmount * 0.16;
+                if (uFoot > 0.0) n *= smoothstep(0.0, uFoot, gl_FragCoord.y);
                 gl_FragColor = vec4(vec3(max(n * uSign, 0.0)), 1.0);
               }`,
-            uniforms: { uAmount: { value: 0 }, uDpr: { value: 1 }, uSign: { value: sign } },
+            uniforms: { uAmount: { value: 0 }, uDpr: { value: 1 }, uSign: { value: sign }, uFoot: { value: 0 } },
             transparent: true,
             depthTest: false,
             depthWrite: false,
@@ -750,6 +837,7 @@ function Grain({ theme }) {
   mats.forEach(({ uniforms: u }) => {
     u.uAmount.value = GRAIN[theme] ?? GRAIN.light
     u.uDpr.value = dpr
+    u.uFoot.value = clearFoot ? high * dpr * 0.4 : 0 // no grain on the grass, building up into the sky
   })
   return mats.map((m, i) => (
     <mesh key={i} material={m} renderOrder={1000 + i} frustumCulled={false}>
@@ -758,7 +846,37 @@ function Grain({ theme }) {
   ))
 }
 
-export default function SkyScene({ theme, windows, view, spots, reduced, active = true, butterflies = 3, onFrame }) {
+/** Copies the bottom of the scene, upside down, into the 2D canvas `into` after every frame, so the grass
+    carries on below its edge like a reflection (sky.css fades it out). */
+function Flipped({ into }) {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    const ctx = into.current.getContext('2d')
+    return addAfterEffect(() => {
+      const from = gl.domElement
+      const to = into.current
+      if (!to || !from.clientWidth) return
+      const w = from.width
+      const h = Math.round((to.clientHeight * w) / from.clientWidth)
+      if (to.width !== w || to.height !== h) Object.assign(to, { width: w, height: h })
+      ctx.setTransform(1, 0, 0, -1, 0, h)
+      ctx.drawImage(from, 0, from.height - h, w, h, 0, 0, w, h)
+    })
+  }, [gl, into])
+  return null
+}
+
+export default function SkyScene({
+  theme,
+  windows,
+  view,
+  spots,
+  reduced,
+  active = true,
+  butterflies = 3,
+  onFrame,
+  flipped,
+}) {
   const loop = active ? 'always' : 'never'
   return (
     <div className={`sky-stage is-${theme}`} aria-hidden="true">
@@ -773,7 +891,8 @@ export default function SkyScene({ theme, windows, view, spots, reduced, active 
       >
         <Suspense fallback={null}>
           <World {...{ theme, windows, view, spots, reduced, onFrame, butterflies }} />
-          <Grain theme={theme} />
+          <Grain theme={theme} clearFoot={!!flipped} />
+          {flipped && <Flipped into={flipped} />}
         </Suspense>
       </Canvas>
     </div>

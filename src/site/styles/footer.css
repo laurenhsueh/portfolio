@@ -35,18 +35,28 @@
   font-size: 18px;
   overflow-wrap: anywhere;
 }
-.footer-row a {
+.footer-row button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+}
+.footer-row :is(a, button) {
   color: var(--accent-ink);
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
-.footer-row a:hover {
+.footer-row :is(a, button):hover {
   text-decoration-thickness: 2px;
 }
-/* phones: everything stacks */
+/* phones: everything stacks, on the left edge */
 @media (max-width: 640px) {
   .footer-inner {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
+  }
+  .footer-row dd {
+    font-size: 16px; /* so the LinkedIn address fits on one line */
   }
 }

@@ -6,7 +6,8 @@ export const SITE = 'https://laurenhsueh.com'
 
 const DEFAULT = {
   title: 'Lauren Hsueh',
-  description: 'Lauren Hsueh: a multidisciplinary designer making magic with art and technology.',
+  description:
+    'Lauren Hsueh: a multidisciplinary designer and dreamer, using art and code to bring imagined worlds to life.',
 }
 
 export const PAGES = {
@@ -18,8 +19,7 @@ export const PAGES = {
   },
   '/about': {
     title: 'About · Lauren Hsueh',
-    description:
-      'I work across product management and design: leading a team of PMs, building UI/UX for clients, and making graphics for my hip-hop dance club.',
+    description: 'How I went from painting characters to coding, and why I want to build worlds people can step into.',
   },
   '/work/huddle': {
     title: 'Huddle · Lauren Hsueh',
@@ -79,9 +79,9 @@ export const PAGES = {
     title: 'Fragmentation · Lauren Hsueh',
     description: 'A drawing about how you see yourself.',
   },
-  '/garden/fire-it-up': {
-    title: 'Fire It Up · Lauren Hsueh',
-    description: 'An illustration of a pizza taking over a city.',
+  '/garden/blaze-pizza': {
+    title: 'Blaze Pizza · Lauren Hsueh',
+    description: 'My version of a mural for Blaze Pizza.',
   },
   '/garden/paintings': {
     title: 'Paintings and drawings · Lauren Hsueh',

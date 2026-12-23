@@ -2,3 +2,4 @@
 html, body { background: transparent; }
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+.in-site, .in-site * { cursor: none !important; }

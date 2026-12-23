@@ -1,0 +1,95 @@
+/* ── About (pages/About.jsx) ── */
+.ab {
+  padding: var(--nav-clear) var(--page-x) var(--sp-12);
+}
+.ab p {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.ab-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: center;
+  gap: var(--sp-10);
+  padding-block: var(--sp-3) var(--sp-12);
+}
+.ab-top h1 {
+  max-width: 12ch;
+  margin: 0 0 var(--sp-4);
+  font: 400 clamp(44px, 5.4vw, 80px) / 1.02 var(--font-display);
+  text-wrap: balance;
+}
+.ab-top p + p {
+  margin-top: var(--sp-2);
+}
+.ab-portrait {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  color: #fff;
+  background:
+    radial-gradient(90% 60% at 70% 20%, rgb(255 247 250 / 0.75), transparent),
+    linear-gradient(#cdb6e0, #e9c1d9 55%, #ebb4ca);
+}
+:root[data-theme='dark'] .ab-portrait {
+  color: #fdeff7;
+  background:
+    radial-gradient(90% 60% at 70% 20%, rgb(199 149 189 / 0.35), transparent), linear-gradient(#221623, #4d3145);
+}
+.ab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: start;
+  gap: var(--sp-8);
+  padding-block: var(--sp-6);
+}
+.ab-row h2 {
+  margin: 0 0 var(--sp-2);
+  font: 600 24px / 32px var(--font-body);
+  text-wrap: balance;
+}
+.ab-row ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-row li > * {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.ab-cat {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--bg-alt);
+}
+.ab-cat path:nth-child(2) {
+  fill: var(--bg-alt);
+}
+@media (max-width: 899px) {
+  .ab-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+}
+@media (max-width: 700px) {
+  .ab-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+    padding-block: 0 var(--sp-6);
+  }
+  .ab-row ul {
+    gap: 8px;
+  }
+}

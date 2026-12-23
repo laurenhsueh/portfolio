@@ -35,9 +35,9 @@ const MAP = [
 ]
 
 const WAYS = [
-  ['For You', 'sites near you or like yours, even ones you don’t follow'],
-  ['My Communities', 'only the sites you’ve joined or follow'],
-  ['Discover', 'everything else, nationwide'],
+  ['For You', 'Sites near you or like yours, even ones you don’t follow'],
+  ['My Communities', 'Only the sites you’ve joined or follow'],
+  ['Discover', 'Everything else, nationwide'],
 ]
 
 const CONTENTS = [
@@ -64,7 +64,7 @@ export default function Huddle() {
           ['Timeline', 'Summer 2026'],
           ['Role', ['Product designer', 'Product manager']],
           ['Team', ['Product designer and manager (me)', 'Project manager', 'Palantir engineer']],
-          ['Skills', ['User research', 'Product strategy', 'UI/UX in Figma']],
+          ['Skills', ['User research', 'Product management', 'Product strategy', 'UI/UX in Figma']],
         ]}
       />
 
@@ -73,9 +73,13 @@ export default function Huddle() {
         <h3 className="k-h2">A place to see what’s happening at every job site</h3>
         <p className="k-p">
           McCarthy Building Companies is a national construction company. Because it’s so large, it’s hard to build
-          community or find information outside your own region. Huddle closes that gap by giving every job site its own
-          space in the app, one that anyone at McCarthy can follow. The team is still building from my designs and
-          testing it.
+          community or find information outside your own region. I designed Huddle, an app where every job site gets its
+          own space that anyone at McCarthy can follow.
+        </p>
+        <p className="k-p qw-after">
+          Leadership had a lot of goals for this app, and fitting them together was the hard part. I used 30+ interviews
+          to decide what mattered most and what to build first. The team is building it from my designs and testing it
+          now.
         </p>
         <div className="k-fig k-pair">
           <img
@@ -98,8 +102,8 @@ export default function Huddle() {
         <h3 className="k-h2">Job sites across regions struggled to connect</h3>
         <p className="k-p">
           My project manager and I were asked to create an app that gets announcements and important information to
-          field crews, who don’t have easy access to a computer on site. It also had to be social, to replace Viva
-          Engage, another social app that barely anyone used.
+          field teams, who don’t have easy access to a computer when they’re working on site. We were also asked to make
+          it social, to replace Viva Engage, another social app that barely anyone used.
         </p>
         <p className="k-p hud-after">
           I wanted to find the real problem first. Was information missing? Was it scattered? Or were SharePoint, Teams,
@@ -110,17 +114,18 @@ export default function Huddle() {
       <section className="k-sub">
         <h3 className="k-h2">30+ interviews, from VPs to field crews</h3>
         <p className="k-p">
-          People mostly wanted to connect with the rest of the company, then to find the right people and resources. So
-          I turned Huddle from a resources hub into a social app, with the resources still inside.
+          We found out people mostly wanted to connect with the rest of the company, then get to the right people and
+          resources. So I turned Huddle from a resource hub into a social app, with some resources still inside.
         </p>
         <Findings />
         <p className="k-p hud-after">
-          My client also wanted two features in the app: a map of every job site, and a daily game to bring people back.
+          I was also asked to include a map of every job site and a daily game to bring people back.
         </p>
       </section>
 
       <HowMightWe>
-        help people at McCarthy connect with others, and find information, outside of their own region
+        help people at McCarthy connect and find information outside of their own region, so that a national company
+        feels like one community
       </HowMightWe>
 
       <section className="k-sec" id="product">
@@ -140,8 +145,8 @@ export default function Huddle() {
           <div>
             <h3 className="k-h2">Announcements come first</h3>
             <p className="k-p">
-              These were a priority for my client, so they’re the first thing on Home. Tap to acknowledge one, or sort
-              to see what still needs you.
+              These were a priority ask, so they’re the first thing on Home. Tap one to acknowledge it, or sort to see
+              what still needs you.
             </p>
           </div>
         </div>
@@ -154,8 +159,8 @@ export default function Huddle() {
           <div>
             <h3 className="k-h2">Your own communities, on Home</h3>
             <p className="k-p">
-              Home shows the sites you’ve joined or follow. Open one to read its posts, find and follow the people who
-              work there, or get project details without digging through SharePoint.
+              Home shows the sites you’ve joined or follow. Open one to read its posts, find all the people who work
+              there, and get project details from SharePoint.
             </p>
           </div>
         </div>
@@ -194,9 +199,9 @@ export default function Huddle() {
         <Label>Decisions</Label>
         <h3 className="k-h2">Connecting everything through location</h3>
         <p className="k-p">
-          The hardest part was fitting the features my client wanted into one app that made sense. A map on its own felt
-          out of place, so I made every community a real location. A site’s pin on the map, its posts in the feed, and
-          its card on Home are all the same community.
+          The hardest part was fitting the features I was asked for into one app that made sense. The map felt out of
+          place on its own, so I made every community a real location. A site’s pin on the map, its posts in the feed,
+          and its card on Home are all the same community.
         </p>
         <div className="k-fig hud-same">
           <figure>
@@ -233,7 +238,6 @@ export default function Huddle() {
       </section>
 
       <section className="k-sub">
-        <h3 className="k-h2">Follow any site, post in your own</h3>
         <p className="k-p">
           Followers can read and comment. Only people who’ve joined can post, so each community stays on topic.
         </p>
@@ -250,13 +254,17 @@ export default function Huddle() {
       </section>
 
       <section className="k-sub">
-        <h3 className="k-h2">Two minutes, then back to work</h3>
-        <p className="k-p">
-          Workers aren’t supposed to be on their phones on the job, so the game my client wanted had to fit in a break.
-          We tested three ideas with employees. Trivia couldn’t fit every trade, and a raffle needed real prizes. Wordle
-          won because it’s short, it’s daily, and you learn something about the company.
-        </p>
-        <MiniWordle />
+        <MiniWordle>
+          <h3 className="k-h2">Two minutes, then back to work</h3>
+          <p className="k-p">
+            Workers aren’t supposed to be on their phones on the job, so the game had to fit in a break. We tested three
+            ideas with employees. Trivia couldn’t fit every trade, and a raffle needed real prizes. Wordle won because
+            it’s short, it’s daily, and you learn something about the company.{' '}
+          </p>
+          <p className="k-p qw-after">
+            Here is an interactive demo. Today’s word is something you’d hear on a job site.
+          </p>
+        </MiniWordle>
       </section>
 
       <section className="k-sec" id="handoff">
@@ -281,17 +289,14 @@ export default function Huddle() {
         <Takeaways
           items={[
             [
-              'crowded',
               'It’s hard to fit this much into one app',
               'Leadership had a lot of goals, and I tried to incorporate all of them in a cohesive way. However, next time I’d push harder for the features that connect people across job sites, because too many features can make an app more confusing.',
             ],
             [
-              'foundation',
               'Build the foundation first',
               'As a product manager, I had to decide which features went out first. We started with the feed, because communities and the map don’t work without the posts and data behind it.',
             ],
             [
-              'handoff',
               'Make handoff easier for developers',
               'I made PDFs to explain my changes. Now I know design tokens and good documentation would keep the design and the code connected from the start.',
             ],

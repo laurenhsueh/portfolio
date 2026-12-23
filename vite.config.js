@@ -1,21 +1,51 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { PAGES, SITE, pageMeta } from './src/site/content/pages.js'
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /**
+ * What the finished site may load, sent with every page: its own files, the two font services, and nothing
+ * else, so an injected script has nowhere to run or send anything. Using a new outside service? Add its
+ * address here, or the browser blocks it.
+ */
+function securityPolicy(html) {
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    ([, code]) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`,
+  )
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'wasm-unsafe-eval' ${inline.join(' ')}`, // wasm: the 3D model loader
+    "style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://fonts.googleapis.com",
+    "font-src 'self' data: https://use.typekit.net https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https://p.typekit.net",
+    "media-src 'self' data: blob:",
+    "connect-src 'self' data: blob:",
+    "worker-src 'self' blob:",
+    "frame-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ')
+}
+
+/**
  * Link previews: crawlers don't run JavaScript, so every page in pages.js gets its own copy of
  * index.html (dist/work/huddle/index.html, …) with its title, description and preview image.
- * 404.html covers any other path so GitHub Pages still loads the app there.
+ * GitHub Pages serves 404.html for any other path: the app loads there too and says the page wasn't found.
  */
 function pagePreviews() {
   return {
     name: 'page-previews',
     apply: 'build',
     closeBundle() {
-      const base = fs.readFileSync('dist/index.html', 'utf8')
+      const html = fs.readFileSync('dist/index.html', 'utf8')
+      const base = html.replace(
+        '<meta charset="UTF-8" />',
+        `$&\n    <meta http-equiv="Content-Security-Policy" content="${securityPolicy(html)}" />`,
+      )
       const page = (route) => {
         const m = pageMeta(route)
         const [t, d, img, url] = [
@@ -49,7 +79,15 @@ function pagePreviews() {
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(`${dir}/index.html`, page(route))
       }
-      fs.writeFileSync('dist/404.html', page('/'))
+      const lost = page('/404')
+        .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />')
+        .replace(/<meta property="og:url"[^>]*>\s*/, '')
+      fs.writeFileSync('dist/404.html', lost)
+      const urls = Object.keys(PAGES).map((route) => `  <url><loc>${SITE}${route}</loc></url>`)
+      fs.writeFileSync(
+        'dist/sitemap.xml',
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+      )
     },
   }
 }

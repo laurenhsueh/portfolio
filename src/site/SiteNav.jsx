@@ -1,4 +1,4 @@
-import LogoMark from '../concepts/LogoMark'
+import LogoMark from './LogoMark'
 import { useScrollMenu } from './hooks/useScrollMenu'
 
 /**

@@ -1,22 +1,30 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import './site.css'
 import SiteNav from './SiteNav'
 import Footer from './Footer'
 import SiteCursor from './SiteCursor'
 import { useTheme } from './hooks/useTheme'
 import { useHashRoute } from './hooks/useHashRoute'
+import { Loading, NotFound, OfflineNote, PageBoundary } from './Notice'
 import Home from './pages/Home'
-import Garden from './pages/Garden'
+import GardenList from './pages/Garden'
+import { canDraw3D } from './garden/canDraw3D'
+import { GARDEN_ITEMS } from './content/garden'
 import About from './pages/About'
 import { CASE_STUDIES } from './content/caseStudies'
+import { useImageGuard } from './hooks/useImageGuard'
 import { useScrollReveal } from './motion/useScrollReveal'
 
-const ButterflyLab = lazy(() => import('../lab/ButterflyLab'))
-const ElephantApp = lazy(() => import('../elephant/ElephantApp'))
-const Concepts = lazy(() => import('../concepts/Concepts'))
-const VideoTool = lazy(() => import('../video-analysis-tool/VideoTool'))
+const SkyGarden = lazy(() => import('./garden/SkyGarden'))
+const Inside = lazy(() => import('./garden/Inside'))
 
-/** Figma's multiplayer-style arrow: pink fill, white outline, soft shadow. Tip at (4, 3). */
+// whole apps that fill the screen, without the site's header and footer
+const APPS = {
+  '/garden/butterfly-lab': lazy(() => import('../lab/ButterflyLab')),
+  '/garden/elephant': lazy(() => import('../elephant/ElephantApp')),
+}
+
+/** The real pointer's arrow, where the site's own cursor steps aside: Figma's multiplayer style: pink fill, white outline, soft shadow. Tip at (4, 3). */
 function arrowCursor(fill) {
   const svg =
     `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'>` +
@@ -29,7 +37,9 @@ function arrowCursor(fill) {
 export default function Site() {
   const route = useHashRoute()
   const [theme, toggleTheme] = useTheme()
+  const [skyFailed, setSkyFailed] = useState(false) // its pictures didn't load: show the list
   useScrollReveal()
+  useImageGuard()
 
   // Figma-style arrow cursor in the theme's accent pink (CSS vars can't reach cursor images)
   useEffect(() => {
@@ -37,55 +47,30 @@ export default function Site() {
     document.documentElement.style.setProperty('--cursor-arrow', `url("${arrowCursor(accent)}") 4 3`)
   }, [theme])
 
-  // homepage redesign prototypes (not linked anywhere; see src/concepts/)
-  if (route === '/concepts' || route.startsWith('/concepts/')) {
+  const App = APPS[route]
+  if (App) {
     return (
-      <Suspense fallback={null}>
-        <Concepts route={route} theme={theme} onToggleTheme={toggleTheme} />
-      </Suspense>
+      <PageBoundary key={route}>
+        <Suspense fallback={<Loading />}>
+          <App />
+        </Suspense>
+      </PageBoundary>
     )
   }
 
-  if (route === '/garden/butterfly-lab') {
-    return (
-      <Suspense fallback={null}>
-        <ButterflyLab />
-      </Suspense>
-    )
-  }
+  const Study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)$/)?.[1]]
+  const inside = GARDEN_ITEMS.find((it) => it.pictures && it.href === route)
+  const home = route === '/' || route === '/work'
+  const sky = route === '/garden' && !skyFailed && canDraw3D()
 
-  if (route === '/garden/elephant') {
-    return (
-      <Suspense fallback={null}>
-        <ElephantApp />
-      </Suspense>
-    )
-  }
-
-  if (route === '/garden/video-analysis-tool') {
-    return (
-      <Suspense fallback={null}>
-        <VideoTool />
-      </Suspense>
-    )
-  }
-
-  const Study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)\/?$/)?.[1]]
-
-  let page
-  let home = false
-  if (Study)
-    page = (
-      <Suspense fallback={<div className="k-wait" />}>
-        <Study />
-      </Suspense>
-    )
-  else if (route.startsWith('/garden')) page = <Garden />
-  else if (route.startsWith('/about')) page = <About />
-  else {
-    home = true
-    page = <Home route={route} theme={theme} onToggleTheme={toggleTheme} />
-  }
+  let page = <NotFound />
+  if (home) page = <Home route={route} theme={theme} onToggleTheme={toggleTheme} />
+  else if (Study) page = <Study />
+  else if (inside) page = <Inside title={inside.name} about={inside.about} pictures={inside.pictures} />
+  else if (sky) page = <SkyGarden theme={theme} onFail={() => setSkyFailed(true)} />
+  else if (route === '/garden')
+    page = <GardenList /> // the same projects as a plain list
+  else if (route === '/about') page = <About />
 
   return (
     <div className="site">
@@ -94,11 +79,17 @@ export default function Site() {
         Skip to content
       </button>
       {/* the same header everywhere; on the homepage the Bloom hero draws it (so it can take the poster's colours) */}
-      {!home && <SiteNav route={route} theme={theme} onToggleTheme={toggleTheme} />}
+      {/* inside a garden project there's only the project and a way out */}
+      {!home && !inside && <SiteNav route={route} theme={theme} onToggleTheme={toggleTheme} />}
       <main id="main" tabIndex={-1}>
-        {page}
+        {/* Work is part of the homepage, so going between them keeps it as it is */}
+        <PageBoundary key={home ? '/' : route}>
+          <Suspense fallback={<Loading />}>{page}</Suspense>
+        </PageBoundary>
       </main>
-      <Footer />
+      {/* the homepage draws its own, and the garden is one full screen with nothing below it */}
+      {!home && !sky && !inside && <Footer />}
+      <OfflineNote />
       <SiteCursor />
     </div>
   )

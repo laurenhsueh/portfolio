@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Controls, useOnScreen } from './Film'
+import { useOnScreen } from '../hooks/useOnScreen'
+import { prefersReducedMotion } from '../hooks/useReducedMotion'
+import { Controls } from './Film'
 
 const FIRST = 700 // the opening screen's time on the first run, so it moves as soon as it's seen
 const pct = (n, of) => `${(n / of) * 100}%`
@@ -10,6 +12,7 @@ const pct = (n, of) => `${(n / of) * 100}%`
  * `steps` run in order. Each has:
  *   screen  file in `base`
  *   ms      how long it stays
+ *   hold    how long the opening screen stays the first time, when it needs reading
  *   tap     [x, y] the finger presses at the end, in the pixels of `size`
  *   scroll  [distance, page height], for screens taller than the phone
  *   nav     bottom bar to lay over a tall screen
@@ -30,13 +33,13 @@ export default function PhoneClip({
   const [last, setLast] = useState(null)
   const [pressing, setPressing] = useState(false)
   const [take, setTake] = useState(0) // goes up on replay, which restarts the first step's timer
-  const [wanted, setWanted] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [wanted, setWanted] = useState(() => !prefersReducedMotion())
   const onScreen = useOnScreen(root, 0.15)
   const run = wanted && onScreen
 
   useEffect(() => {
     if (!run) return
-    const ms = last === null ? Math.min(FIRST, steps[i].ms) : steps[i].ms
+    const ms = last === null ? steps[i].hold || Math.min(FIRST, steps[i].ms) : steps[i].ms
     const press = steps[i].tap && setTimeout(() => setPressing(true), ms - 260)
     const next = setTimeout(() => {
       setPressing(false)

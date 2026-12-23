@@ -4,9 +4,9 @@ import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
-  { ignores: ['dist', 'node_modules', '**/.venv'] },
+  { ignores: ['dist', 'node_modules', 'portfolio', 'public/garden', 'public/tac259'] },
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -25,6 +25,6 @@ export default [
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  { files: ['src/site/music/beatWorker.js'], languageOptions: { globals: { ...globals.worker } } },
-  { files: ['vite.config.js', 'eslint.config.js'], languageOptions: { globals: { ...globals.node } } },
+  { files: ['public/sw.js'], languageOptions: { globals: { ...globals.serviceworker } } },
+  { files: ['vite.config.js', 'eslint.config.js', 'scripts/*.mjs'], languageOptions: { globals: { ...globals.node } } },
 ]

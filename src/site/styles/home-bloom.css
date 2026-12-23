@@ -3,9 +3,11 @@
 /* the colour the hero fades into, and the work section's ground */
 :root[data-theme='light'] {
   --home-bg: #f6eaf0;
+  --soil: #d2aeb4; /* the dirt under the garden preview */
 }
 :root[data-theme='dark'] {
   --home-bg: #1a141a; /* a soft charcoal-plum, lighter than the hero's near-black */
+  --soil: #1f1419;
 }
 
 /* while the intro plays it's a loading screen: no work grid, no footer, no fade into them, and no
@@ -14,13 +16,12 @@ html:has(.home-bloom):not(:has(.bloom.is-settled)) {
   overflow: hidden;
 }
 .home-bloom:not(:has(.bloom.is-settled)) .wk,
-html:has(.home-bloom):not(:has(.bloom.is-settled)) .site-footer,
+.home-bloom:not(:has(.bloom.is-settled)) .sky-peek,
 .bloom.is-home:not(.is-settled) .bl-fade {
   visibility: hidden;
   opacity: 0;
 }
 .home-bloom .wk,
-html:has(.home-bloom) .site-footer,
 .bloom.is-home .bl-fade {
   transition: opacity 0.8s ease;
 }
@@ -41,14 +42,6 @@ html.is-home-snap {
   scroll-snap-align: start;
   overflow: visible;
 }
-.home-hero-ph {
-  height: 100svh;
-  background: var(--home-bg);
-}
-html.is-home-snap .site-footer {
-  scroll-snap-align: end;
-  background: var(--home-bg);
-}
 
 .bloom.is-home :is(.bl-copy, .bl-foot) {
   z-index: 1;
@@ -67,17 +60,40 @@ html.is-home-snap .site-footer {
   );
 }
 
+/* the work and the garden preview are one long snap area, so you scroll freely through both */
+.home-below {
+  scroll-snap-align: start;
+}
+/* a resting point at the very bottom, so jumping there (the End key) doesn't bounce back up to Work.
+   It has to be this thin: snapping the whole preview makes scrolling stick just above it. */
+.home-below::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+  scroll-snap-align: end;
+}
+
+/* contact is the dirt under the garden: the grass stops at a clean edge, and the dirt has a fine grain */
+.home-below .site-footer {
+  border: 0;
+  background: url(/garden/grain.webp), var(--soil);
+  padding-block: 88px 72px;
+}
+:root[data-theme='light'] .home-below .footer-row :is(dt, a) {
+  color: var(--ink);
+}
+
 /* ── work ── */
 .wk {
   position: relative;
   z-index: 1;
-  scroll-snap-align: start;
   min-height: 100svh;
   box-sizing: border-box;
   background: var(--home-bg);
   color: var(--ink);
   /* clears the pinned nav, then the same side margins as the hero */
-  padding: var(--nav-clear) var(--page-x) var(--sp-12);
+  padding: var(--nav-clear) var(--page-x) 88px;
   outline: none;
 }
 .wk-label {

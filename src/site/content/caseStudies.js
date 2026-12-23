@@ -5,5 +5,8 @@ import { lazy } from 'react'
 export const CASE_STUDIES = {
   huddle: lazy(() => import('../case/Huddle')),
   qwesty: lazy(() => import('../case/Qwesty')),
+  annenberg: lazy(() => import('../case/Annenberg')),
+  beatmap: lazy(() => import('../case/BeatMap')),
+  'record-player-lamp': lazy(() => import('../case/RecordPlayerLamp')),
   elephant: lazy(() => import('../case/Elephant')),
 }

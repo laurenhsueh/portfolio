@@ -32,49 +32,27 @@
   /* the accent for text, outlines and indicators: 4.5:1+ on --bg / --bg-alt (#e85d9e is only
      2.6:1 on the light page, so light mode uses a deeper pink, 4.8:1+ on every light surface; dark mode keeps the accent) */
   --accent-ink: #9c3366;
-  --accent-tint: rgba(232, 93, 158, 0.1);
   --bg: #f0e3ea; /* pink-tinted, not white */
   --bg-alt: #e6d3dd; /* a deeper pink than --bg, so the Work section reads as its own band */
-  --taskbar: #e8d8e0;
   --ink: #292329;
   --ink-soft: #5f5159; /* 6.0:1 on --bg */
   --line: rgba(41, 35, 41, 0.24); /* dividers */
-  --line-strong: rgba(41, 35, 41, 0.55); /* container edges: 3.4:1+ on --bg and --window (WCAG 1.4.11) */
-  --window: #fffbfd; /* cards: white on the deeper --bg-alt */
-  --titlebar: #ecd6e2;
-  --shadow-pixel: rgba(232, 93, 158, 0.22);
-  /* retro pink OS windows, derived from the accent */
-  --win-bar: #f2a3c7; /* title bar */
-  --win-bar-ink: #7a2550;
-  --win-body: #f9dfeb; /* window frame */
-  --win-pane: #fff7fb; /* inset content area */
-  --win-edge: #d8679c; /* darker pink outline */
-  --win-hi: rgba(255, 255, 255, 0.85); /* bevel highlight */
-  --win-lo: rgba(184, 62, 120, 0.35); /* bevel shade */
-  --win-glow: rgba(232, 93, 158, 0.32);
+  --line-strong: rgba(
+    41,
+    35,
+    41,
+    0.55
+  ); /* container edges: 3.4:1+ on --bg and --window (WCAG 1.4.11) */ /* cards: white on the deeper --bg-alt */
   color-scheme: light;
 }
 :root[data-theme='dark'] {
   --accent-ink: #e85d9e; /* 5.4:1 on --bg */
-  --accent-tint: rgba(232, 93, 158, 0.14);
   --bg: #1d191d;
   --bg-alt: #221d22;
-  --taskbar: #151215;
   --ink: #f4eaf0;
   --ink-soft: #b5a6af;
   --line: rgba(244, 234, 240, 0.11);
   --line-strong: rgba(244, 234, 240, 0.24);
-  --window: #262026;
-  --titlebar: #2e272e;
-  --shadow-pixel: rgba(232, 93, 158, 0.3);
-  --win-bar: #c8508a;
-  --win-bar-ink: #fff2f8;
-  --win-body: #33232f;
-  --win-pane: #261a24;
-  --win-edge: #e85d9e;
-  --win-hi: rgba(255, 190, 222, 0.28);
-  --win-lo: rgba(0, 0, 0, 0.45);
-  --win-glow: rgba(232, 93, 158, 0.42);
   color-scheme: dark;
 }
 /* past 1440 the page content is 1440 × --u wide and centred, its edges in line with the hero's */
@@ -164,6 +142,13 @@ button {
   font: inherit;
   color: inherit;
 }
+/* pictures can't be dragged off or saved with a long press (useImageGuard.js has the rest) */
+img,
+video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
 
 /* Figma-style arrow cursor in the accent pink, set as --cursor-arrow by Site.jsx so it
    follows the theme (mouse/trackpad only; touch is untouched) */
@@ -181,9 +166,9 @@ button {
   }
 }
 
-/* the hero's circle cursor, site-wide (SiteCursor.jsx): the real pointer is hidden and a dot
-   trails it, opening into an accent ring over anything clickable. The class is only set for a
-   mouse, so touch and the Garden apps keep their normal cursors. Text fields keep the caret. */
+/* the site's one cursor (SiteCursor.jsx): a white dot that trails the pointer, a white ring over
+   anything you can click or grab, and in the garden's open sky a pink circle that says "Drag". A soft
+   shadow, never an outline, keeps the white visible on pale pages. */
 .site-cursor {
   position: fixed;
   top: 0;
@@ -192,40 +177,54 @@ button {
   pointer-events: none;
   display: none;
 }
-.site-cursor span {
-  display: block;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
+.site-cursor span,
+.site-cursor b {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
   border-radius: 50%;
-  background: var(--ink);
-  border: 1.5px solid transparent;
   opacity: 0;
-  transform: scale(0.6);
+}
+.site-cursor span {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  filter: drop-shadow(0 0 3px rgba(43, 13, 28, 0.55));
   transition:
-    opacity 0.3s ease,
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+    opacity 0.2s ease,
+    width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s ease;
+}
+.site-cursor b {
+  color: #2b0d1c; /* on the white circle */
+  font: 500 16px/1 var(--font-body);
+  transition: opacity 0.15s ease;
 }
 .site-cursor.is-on span {
-  opacity: 0.9;
-  transform: scale(1);
+  opacity: 1;
 }
 .site-cursor.is-on.is-link span {
+  width: 40px;
+  height: 40px;
   background: transparent;
-  border-color: var(--accent);
-  transform: scale(3.4);
-  border-width: 0.6px;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.site-cursor.is-on.is-word span {
+  width: 64px;
+  height: 64px;
+  background: #fff;
+}
+.site-cursor.is-on.is-word b {
+  opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .has-site-cursor .site-cursor {
     display: block;
   }
   .has-site-cursor,
-  .has-site-cursor body,
-  .has-site-cursor :is(a, button, [role='button'], label, summary, .work-card, .wk-link),
-  .has-site-cursor .orbit-desktop .orbit-window .win-bar {
+  .has-site-cursor *:not([class*='leva-c-'], [class*='leva-c-'] *) {
     cursor: none !important;
   }
   .has-site-cursor :is(input, textarea, select, [contenteditable='true']) {

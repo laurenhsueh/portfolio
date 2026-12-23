@@ -2,26 +2,25 @@ import { useEffect, useRef } from 'react'
 import { useReducedMotion } from './hooks/useReducedMotion'
 
 /**
- * The hero's "heavy" circle cursor, everywhere on the site: the real pointer is hidden and a small
- * ink dot trails it; over anything clickable it opens into a thin accent ring. Same look and lag
- * as BloomConcept's .bl-cursor (cursorLag 0.5). Mouse/trackpad only.
+ * The site's one cursor: the real pointer is hidden and a small white dot trails it. Over anything you
+ * can click (or grab, `data-grab`) it opens into a white ring. Only the garden's open sky has a word
+ * (`data-cursor="Drag"`): there it's a filled white circle. Mouse/trackpad only.
  *
- * It steps aside where a page draws its own: the Bloom hero (its own dot, in the poster's colours),
- * the Garden swirl (the pink DRAG disc), the tuning panel, and text fields (they keep the caret).
+ * The real pointer comes back in text fields (they keep the caret) and the tuning panel.
  */
-const LINK = 'a, button, [role="button"], label, summary, .work-card, .orbit-window .win-bar'
-const OWN = '.bloom, .swirl-stage, [class*="leva-c-"], input, textarea, select, [contenteditable="true"]'
+const LINK = 'a, button, [role="button"], label, summary, .work-card, [data-grab]'
+const OWN = '[class*="leva-c-"], input, textarea, select, [contenteditable="true"]'
 
 export default function SiteCursor() {
   const ref = useRef(null)
+  const label = useRef(null)
   const reduced = useReducedMotion()
 
   useEffect(() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const root = document.documentElement
-    root.classList.add('has-site-cursor')
 
-    const raw = { x: -1e4, y: -1e4, inside: false, link: false, own: false }
+    const raw = { x: -1e4, y: -1e4, inside: false, link: false, own: false, word: '' }
     const p = { x: -1e4, y: -1e4 }
     const move = (e) => {
       const t = e.target
@@ -32,16 +31,19 @@ export default function SiteCursor() {
         inside: true,
         link: !!t.closest?.(LINK),
         own: !!t.closest?.(OWN),
+        word: t.closest?.('[data-cursor]')?.dataset.cursor ?? '',
       })
       // entering: start where the real pointer is, so it doesn't sweep in from a corner
+      // the real pointer is only hidden once this one is there to replace it
+      root.classList.add('has-site-cursor')
       if (first) Object.assign(p, { x: raw.x, y: raw.y })
     }
     const leave = () => (raw.inside = false)
     window.addEventListener('pointermove', move, { passive: true })
     document.addEventListener('pointerleave', leave)
-    window.addEventListener('blur', leave)
 
-    let id, last = performance.now()
+    let id,
+      last = performance.now()
     const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
@@ -52,7 +54,11 @@ export default function SiteCursor() {
       if (c) {
         c.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`
         c.classList.toggle('is-on', raw.inside && !raw.own)
-        c.classList.toggle('is-link', raw.link)
+        const dragging = raw.word && document.querySelector('.is-dragging')
+        const word = raw.link && !dragging ? '' : raw.word
+        c.classList.toggle('is-link', raw.link && !word)
+        c.classList.toggle('is-word', !!word)
+        if (word && label.current.textContent !== word) label.current.textContent = word
       }
       id = requestAnimationFrame(tick)
     }
@@ -61,7 +67,6 @@ export default function SiteCursor() {
       cancelAnimationFrame(id)
       window.removeEventListener('pointermove', move)
       document.removeEventListener('pointerleave', leave)
-      window.removeEventListener('blur', leave)
       root.classList.remove('has-site-cursor')
     }
   }, [reduced])
@@ -69,6 +74,7 @@ export default function SiteCursor() {
   return (
     <div className="site-cursor" ref={ref} aria-hidden="true">
       <span />
+      <b ref={label} />
     </div>
   )
 }

@@ -1,0 +1,4 @@
+/* Only for the portfolio: Lauren's own styles are in style.css, unchanged. */
+html, body { background: transparent; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

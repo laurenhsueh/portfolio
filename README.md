@@ -1,7 +1,8 @@
 # laurenhsueh.com
 
-Lauren Hsueh's portfolio: a little personal operating system with ghost butterflies.
-React + Vite, with three.js / react-three-fiber for the butterflies.
+Lauren Hsueh's portfolio. React + Vite, with three.js / react-three-fiber for the 3D parts.
+
+All rights reserved: see [LICENSE](LICENSE).
 
 ```
 npm install
@@ -10,22 +11,25 @@ npm run build    # production build in dist/
 ```
 
 ## Deploying
+
 Every push to `main` builds the site and publishes it to GitHub Pages
 (`.github/workflows/deploy.yml`). The custom domain is set in `public/CNAME`.
 
 ## Where things are
-- `src/site/` – the app shell: `Site.jsx` (routes, theme, cursor), `Taskbar.jsx` (menu bar + phone menu), `Footer.jsx`, `site.css`
-  - `desktop/` – the landing "desktop": README window, desktop icons (Dance, Thought), contact dock, light overlay
-  - `butterflies/` – the two ghost butterflies: `GhostButterflies.jsx` renders them, `motion.js` moves them (fly-ins, perch, dance choreography, swaps), `layout.js` tracks where the README/name/icons are, `perch.js` is the land/fly-off registry, `PixelButterflies.jsx` is the no-WebGL fallback
-  - `music/` – `dance.js` (shared dance state + beat clock) and the beat detection (`beat.js` → `beatMath.js` in `beatWorker.js`)
-  - `content/` – words and links: contact, projects, thoughts, the song
-  - `hooks/`, `pages/` – theme / routing / reduced-motion hooks; Work, Garden, About
-- `src/three/` – shared 3D: the Geometry Nodes wing flap (`wingMath.js`), materials, smoke
-- `src/lab/` – the butterfly shader lab (Garden → Butterfly lab), loaded only on that page
-- `public/art/` – the light overlay images; `public/music/` – the Dance song
 
-## Dance music
-The Dance button plays `public/music/jazz.mp3` (set in `src/site/content/music.js`) and the
-butterflies dance to its beat, which `src/site/music/beat.js` detects from the audio in the
-browser. Only use music you have the rights to put on a website, and keep its license next to
-the file in `public/music/`.
+- `src/site/`: the site. `Site.jsx` has the routes; `SiteNav.jsx`, `Footer.jsx` and `SiteCursor.jsx` are on every page
+  - `Notice.jsx`: the not found, offline, loading and "didn't load" screens
+  - `hero/`: the homepage's opening poster. Its colors and light are in `look.js`; `/?tune` opens a panel to try others
+  - `garden/`: the sky garden and the view inside a project
+  - `case/`: one file per case study, plus the parts they share (`Shell.jsx`, `Film.jsx`, `PhoneClip.jsx`)
+  - `content/`: words, links and lists of projects. `pages.js` holds every page's title and link preview
+  - `hooks/`: theme, routes, reduced motion, connection
+- `src/three/`: the butterfly's wings, materials and smoke
+- `src/elephant/`, `src/lab/`: the live Elephant app and the butterfly lab
+- `public/sw.js`, `public/offline.html`: what shows with no connection
+
+## Adding a page
+
+Add it to `content/pages.js`, then run `npm run og` with the dev server up. Any path not in that list is "Page not found".
+Loading something from another website? Allow it in `securityPolicy` in `vite.config.js` first.
+Case study videos need a smaller copy for phones next to them, named `hover-phone.mp4`.

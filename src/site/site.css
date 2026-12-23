@@ -1,18 +1,13 @@
-/* Site styles, one file per area in ./styles. They're imported in this order on purpose: later
-   files override earlier ones (responsive.css after the sections it adjusts; home.css last, as
-   the glass home look overrides the base windows). Keep the order when adding files. */
+/* Site styles, one file per area in ./styles. The order matters: later files override earlier ones
+   (responsive.css after the sections it adjusts). Keep it when adding files. */
 @import './styles/tokens.css'; /* Design tokens, base elements, cursor */
 @import './styles/nav.css'; /* Layout + type tokens, and the one header (SiteNav.jsx) */
-@import './styles/taskbar.css'; /* Taskbar (menu bar) */
-@import './styles/windows.css'; /* Windows (README) and their open/close transition */
-@import './styles/work.css'; /* Work: glass card tokens, the card stack and the dots rail */
+@import './styles/work.css'; /* Project cards */
 @import './styles/art.css'; /* Work card art (art/) */
-@import './styles/garden.css'; /* Home Garden orbit (pages/GardenSwirl.jsx) and the scroll butterfly canvas */
 @import './styles/pages.css'; /* Inner pages (Garden, About) */
-@import './styles/case-study.css'; /* Case study pages (pages/CaseStudy.jsx) */
+@import './styles/case-study.css'; /* Case study pages (case/) */
 @import './styles/interactives.css'; /* Case study interactives (interactives/) */
 @import './styles/home-bloom.css'; /* Homepage: Bloom hero + compact work grid (pages/Home.jsx) */
 @import './styles/footer.css'; /* Footer */
-@import './styles/responsive.css'; /* Tablet / mobile overrides and reduced motion for the sections above */
-@import './styles/home.css'; /* Home: the orbit desktop (desktop/OrbitDesktop.jsx) and its butterflies */
+@import './styles/responsive.css'; /* Reduced motion */
 @import './styles/motion.css'; /* Load-in and scroll reveals (all timings live here) */

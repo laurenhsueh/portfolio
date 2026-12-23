@@ -22,7 +22,11 @@ export function useScrollReveal() {
       (entries) => {
         const entering = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top ||
+              a.boundingClientRect.left - b.boundingClientRect.left,
+          )
         entering.forEach((e, i) => {
           e.target.style.setProperty('--reveal-delay', `${i * STAGGER_MS}ms`)
           e.target.classList.add('is-visible')

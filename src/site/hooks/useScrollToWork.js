@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { prefersReducedMotion } from './useReducedMotion'
 
 /** When the route is `workRoute` (e.g. '/work', '/v1/work'), glide down to the Work section. */
 export function useScrollToWork(route, workRoute) {
@@ -6,7 +7,7 @@ export function useScrollToWork(route, workRoute) {
     if (route !== workRoute) return
     const el = document.getElementById('work')
     if (!el) return
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const smooth = !prefersReducedMotion()
     const go = () =>
       requestAnimationFrame(() => {
         el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })

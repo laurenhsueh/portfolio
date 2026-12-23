@@ -50,8 +50,9 @@ function score(guess, word) {
 
 const RANK = { absent: 1, present: 2, correct: 3 }
 
-/** A playable McCarthy Wordle: six guesses, then the word's meaning and a sample leaderboard. */
-export default function MiniWordle() {
+/** A playable McCarthy Wordle: six guesses, then the word's meaning and a sample leaderboard.
+    `children` is the text that sits beside it. */
+export default function MiniWordle({ children }) {
   const [round, setRound] = useState(0)
   const [guesses, setGuesses] = useState([])
   const [current, setCurrent] = useState('')
@@ -178,7 +179,8 @@ export default function MiniWordle() {
       </div>
 
       <div className="wordle-side">
-        {done ? (
+        {children}
+        {done && (
           <>
             <p className="wordle-reveal-kicker">{won ? 'Congratulations!' : 'Nice try'}</p>
             <h3 className="wordle-reveal-word">
@@ -199,24 +201,6 @@ export default function MiniWordle() {
             <button type="button" className="tour-btn" onClick={next}>
               Play another word
             </button>
-          </>
-        ) : (
-          <>
-            <h3 className="wordle-reveal-word">Interactive demo</h3>
-            <p className="wordle-about">
-              Today’s word is something you’d hear on a job site. Type, or tap the keys.
-            </p>
-            <ul className="wordle-key-list">
-              <li>
-                <span className="wordle-cell is-correct">A</span> Right letter, right spot
-              </li>
-              <li>
-                <span className="wordle-cell is-present">B</span> In the word, wrong spot
-              </li>
-              <li>
-                <span className="wordle-cell is-absent">C</span> Not in the word
-              </li>
-            </ul>
           </>
         )}
       </div>

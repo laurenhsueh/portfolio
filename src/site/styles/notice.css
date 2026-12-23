@@ -1,0 +1,57 @@
+/* Not found, offline, loading and broken pages (Notice.jsx): the inner pages' own type and edges */
+.notice {
+  min-height: 72svh;
+}
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.notice-actions :is(a, button),
+.notice-wait :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: 500 var(--text-body) / 1.5 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.notice-wait {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-soft);
+}
+.notice-wait p {
+  margin: 0;
+  animation: notice-in 0.6s ease;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+  }
+}
+.offline-note {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-3);
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--page-x));
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-body);
+  text-align: center;
+  translate: -50% 0;
+  visibility: hidden;
+}
+.offline-note.is-on {
+  visibility: visible;
+}

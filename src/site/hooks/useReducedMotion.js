@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 
+const QUERY = '(prefers-reduced-motion: reduce)'
+
+/** The visitor asked for less motion, read once. In a component that should follow it live, use the hook. */
+export const prefersReducedMotion = () => window.matchMedia?.(QUERY).matches ?? false
+
 export function useReducedMotion() {
-  const q = '(prefers-reduced-motion: reduce)'
-  const [reduced, setReduced] = useState(() => window.matchMedia?.(q).matches ?? false)
+  const [reduced, setReduced] = useState(prefersReducedMotion)
   useEffect(() => {
-    const m = window.matchMedia?.(q)
+    const m = window.matchMedia?.(QUERY)
     if (!m) return
     const on = () => setReduced(m.matches)
     m.addEventListener('change', on)

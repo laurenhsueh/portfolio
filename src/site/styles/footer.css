@@ -5,11 +5,12 @@
   background: var(--bg);
   transition: background-color 0.4s ease;
 }
+/* the name against the left margin, the two stacked links against the right */
 .footer-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--sp-5);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 32px 64px;
 }
 .footer-name {
   margin: 0;
@@ -18,13 +19,11 @@
 .footer-contacts {
   margin: 0;
   display: grid;
-  gap: var(--sp-2);
+  gap: 24px;
 }
 .footer-row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: var(--sp-2);
-  align-items: baseline;
+  gap: 8px;
 }
 .footer-row dt {
   font: var(--text-label) var(--font-body);
@@ -43,4 +42,11 @@
 }
 .footer-row a:hover {
   text-decoration-thickness: 2px;
+}
+/* phones: everything stacks */
+@media (max-width: 640px) {
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
+  }
 }

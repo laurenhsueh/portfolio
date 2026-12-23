@@ -1,0 +1,272 @@
+/* ── Inside a garden project (garden/Inside.jsx): a carousel of pictures on flat dark plum ── */
+.inside {
+  --plum: #291726; /* the inside of the openings in the garden */
+}
+:root[data-theme='dark'] .inside {
+  --plum: #1f1320;
+}
+.site:has(.inside) {
+  background: #291726;
+}
+.inside {
+  --ink-in: #fbeef6;
+  --soft-in: #d3bccb;
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--plum);
+  color: var(--ink-in);
+}
+.inside:not(.is-arrived) {
+  animation: inside-in 0.5s ease both;
+}
+@keyframes inside-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* once it lands, the other cards and the words come in around it */
+.is-arrived :is(.card:not(.is-front) img, .still:not(:first-child), figcaption, .inside-foot, .inside-close) {
+  animation: inside-in 0.6s ease 0.1s both;
+}
+
+/* the pictures: Inside.jsx puts each one in its place */
+.cards {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ring {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.ring .card {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ring .card:not(.is-front) {
+  cursor: pointer;
+}
+.card {
+  position: relative;
+}
+.card :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: center / cover no-repeat;
+}
+/* beside the front one they're dim, and go out of focus from the near edge to the far one */
+.ring .card img {
+  filter: brightness(var(--light, 1));
+}
+.ring .card img.soft {
+  position: absolute;
+  inset: 0;
+  opacity: var(--away, 0);
+}
+.ring .card img.is-1 {
+  filter: blur(2px) brightness(var(--light, 1));
+  -webkit-mask-image: linear-gradient(var(--out, to right), transparent 8%, #000 50%);
+  mask-image: linear-gradient(var(--out, to right), transparent 8%, #000 50%);
+}
+.ring .card img.is-2 {
+  filter: blur(5px) brightness(var(--light, 1));
+  -webkit-mask-image: linear-gradient(var(--out, to right), transparent 35%, #000 95%);
+  mask-image: linear-gradient(var(--out, to right), transparent 35%, #000 95%);
+}
+/* the one in front has the faintest glow */
+.card {
+  box-shadow: 0 0 72px rgb(255 214 236 / calc((1 - var(--away, 0)) * 0.13));
+}
+.card.is-round {
+  border-radius: 7.5% / 3.6%;
+}
+.ring .card:not(.is-front):hover {
+  --light: 0.75 !important;
+}
+.card video {
+  position: absolute;
+  inset: 0;
+}
+.card.is-round :is(img, video) {
+  border-radius: 7.5% / 3.6%;
+}
+.still {
+  position: absolute;
+  margin: 0;
+}
+.still figcaption {
+  margin-top: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+.cube-live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--plum);
+}
+.cube-live iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  color-scheme: light;
+}
+@media (hover: hover) {
+  .card:not(:hover, :focus-within) .k-controls {
+    opacity: 0;
+  }
+}
+
+/* along the bottom: the project's name, which picture you're on, and the story */
+.inside-foot {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--page-x) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 344px) minmax(0, 1fr);
+  align-items: end;
+  gap: 48px;
+  pointer-events: none; /* the cards beside it stay clickable */
+}
+.inside-foot button {
+  pointer-events: auto;
+}
+.inside-foot h1 {
+  margin: 0;
+  font: 400 clamp(40px, 4.4vw, 72px) / 1 var(--font-display);
+  text-wrap: balance;
+}
+.inside-now {
+  grid-column: 2;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.inside .inside-arc {
+  stroke-width: 3;
+}
+.inside-arc path:first-child {
+  opacity: 0.25;
+}
+.inside-about {
+  grid-column: 3;
+  justify-self: end;
+  width: 100%;
+  max-width: 376px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--soft-in);
+  text-wrap: pretty;
+}
+.inside-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.inside-caption p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  text-wrap: balance;
+  animation: inside-in 0.4s ease 0.2s both;
+}
+.inside :is(.inside-caption button, .inside-close) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.inside :is(.inside-caption button, .inside-close):hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.inside svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inside .inside-close {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  right: calc(var(--page-x) - 12px); /* the X itself lines up with the page's edge */
+}
+
+.inside :is(a, button):focus-visible {
+  outline: 2px solid var(--ink-in);
+  outline-offset: 3px;
+}
+
+/* small laptops: more room for the story */
+@media (max-width: 1199px) {
+  .inside-foot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 264px) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* tablets and phones: the words go under the cards (the same breakpoints as cards.js) */
+@media (max-width: 899px), (max-aspect-ratio: 95/100) {
+  .inside {
+    height: auto;
+    min-height: 100svh;
+    padding: 0 var(--page-x) 40px;
+  }
+  .cards {
+    position: relative;
+    inset: auto;
+    height: var(--stage);
+    margin: 0 calc(-1 * var(--page-x));
+  }
+  .inside-foot {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    max-width: 560px;
+    margin: 24px auto 0;
+  }
+  .inside-now {
+    order: -1;
+    margin-bottom: 16px;
+  }
+  .inside-about {
+    max-width: none;
+  }
+  .inside .inside-close {
+    top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inside,
+  .inside * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

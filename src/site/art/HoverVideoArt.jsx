@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { isSlow } from '../hooks/connection'
+import { prefersReducedMotion } from '../hooks/useReducedMotion'
 
 /**
  * Work card art made of a Blender still with a hover video: hovering the card plays the video over
@@ -11,7 +13,7 @@ import { useEffect, useRef, useState } from 'react'
  * [[seconds, x%], ...] with x as in object-position (0 = left edge in view, 100 = right edge). It eases
  * between the points and holds the last one.
  *
- * The video only loads once the card is near the screen, and never for touch or reduced motion.
+ * The video only loads once the card is near the screen, and never for touch, reduced motion or a slow connection.
  */
 export default function HoverVideoArt({ still, video, quick = false, pan = null }) {
   const rootRef = useRef(null)
@@ -23,7 +25,7 @@ export default function HoverVideoArt({ still, video, quick = false, pan = null 
   useEffect(() => {
     const el = rootRef.current
     if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (prefersReducedMotion() || isSlow()) return
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {

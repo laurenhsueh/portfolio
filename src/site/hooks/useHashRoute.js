@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { pageMeta } from '../content/pages'
+import { PAGES, pageMeta } from '../content/pages'
 
 // the old landing experiments (/v1–/v4, and their '/work') now live at home
 const LEGACY = /^\/v[1-4](\/work)?\/?$/
@@ -10,6 +10,9 @@ const read = () => {
   if (window.location.hash.startsWith('#/')) route = window.location.hash.slice(1)
   const old = route.match(LEGACY)
   if (old) route = old[1] ? '/work' : '/'
+  if (route === '/garden/sky') route = '/garden' // where the sky garden was tried out
+  if (route === '/index.html') route = '/'
+  if (!PAGES[route] && PAGES[route.toLowerCase()]) route = route.toLowerCase() // '/About'
   if (route !== window.location.pathname || window.location.hash) window.history.replaceState(null, '', route)
   return route
 }
@@ -19,9 +22,12 @@ export function navigate(to) {
   window.dispatchEvent(new Event('routechange'))
 }
 
+/** A plain left click, not one that opens a new tab or window. */
+export const isPlainClick = (e) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+
 /** Same-site page links ('/work', '/garden/elephant') switch pages without a reload. */
 function onLinkClick(e) {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  if (e.defaultPrevented || !isPlainClick(e)) return
   const a = e.target.closest?.('a')
   const href = a?.getAttribute('href')
   if (!href || a.target || a.hasAttribute('download')) return

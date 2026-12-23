@@ -107,18 +107,41 @@ export default function Qwesty() {
 
       <section className="k-sec" id="overview">
         <Label>Overview</Label>
-        <h3 className="k-h2">A magnifying glass that turns tasks into adventures</h3>
+        <h3 className="k-h2">An interactive toy that turns tasks into adventures</h3>
         <p className="k-p">
-          Qwesty is a handheld augmented reality toy in the shape of a magnifying glass. Parents send in quests, like
-          cleaning up toys and other chores, and it turns them into an interactive story kids can act out in the real
-          world. We wanted to get kids off the screen and give them room to be creative, learn right from wrong, and
-          build healthier habits with technology.
+          Kids are growing up on apps made to be addictive. Qwesty is an augmented reality toy that gets them off the
+          screen. Parents send in tasks, like cleaning up toys, and it turns them into a story kids act out in the real
+          world.
         </p>
         <p className="k-p qw-after">
-          Our launch test turned 8% of clicks into leads, against a goal of 4%.{' '}
+          I started it with Mina Sun and worked on the research, branding, website, and renders. Our first idea could
+          teach anything, which was too much, so the hard part was narrowing it down to stories. Our launch test turned
+          8% of clicks into leads, against a goal of 4%.
+        </p>
+        <p className="k-p qw-after">
+          You can visit the{' '}
           <a className="k-link" href="https://qwesty.framer.website" target="_blank" rel="noreferrer">
-            Visit the website ↗
+            website
           </a>
+          , or see our{' '}
+          <a
+            className="k-link"
+            href="https://drive.google.com/file/d/11XJV552tR43FnZQNczYVKGWbKU8RYszh/view"
+            target="_blank"
+            rel="noreferrer"
+          >
+            pitch deck
+          </a>{' '}
+          and{' '}
+          <a
+            className="k-link"
+            href="https://docs.google.com/spreadsheets/d/19XVIWhvsnDdS_w3fvB1W5_ybBt-Stz0or4d9HTxJ0Zs/preview"
+            target="_blank"
+            rel="noreferrer"
+          >
+            pro forma
+          </a>
+          .
         </p>
         <img
           className="k-wide"
@@ -178,7 +201,10 @@ export default function Qwesty() {
         </ul>
       </section>
 
-      <HowMightWe>help parents promote healthy screen time with their children through meaningful play</HowMightWe>
+      <HowMightWe>
+        turn everyday tasks into play for young kids, so that they spend less time on screens and more time in the real
+        world
+      </HowMightWe>
 
       <section className="k-sec" id="ideation">
         <Label>Ideation</Label>
@@ -319,7 +345,15 @@ export default function Qwesty() {
         <h3 className="k-h2 qw-under">The website is playful and imaginative</h3>
         <p className="k-p">
           We experimented with a lot of colors, and wanted every part of the page to feel like play. I drew the clouds,
-          the buildings, the plants, and the path in Figma with the pen tool.
+          the buildings, the plants, and the path in Figma with the pen tool.{' '}
+          <a
+            className="k-link"
+            href="https://www.figma.com/design/6Zuq9WQb1NlWprnSvk9hgQ/Snapquest-Qwesty-Website?node-id=0-1"
+            target="_blank"
+            rel="noreferrer"
+          >
+            See the Figma file
+          </a>
         </p>
         <h3 className="k-h2 qw-under">The website makes you feel like you’re stepping outside</h3>
         <p className="k-p">
@@ -334,17 +368,14 @@ export default function Qwesty() {
         <Takeaways
           items={[
             [
-              'focus',
               'Be specific about the product',
               'We started with a toy that could recognize and teach anything, which was too much. It made sense once we picked one thing, turning tasks into stories.',
             ],
             [
-              'measure',
               'Consider feasibility early',
               'It wasn’t realistic with the resources we had. Two students couldn’t cover the hardware, and we struggled to find engineers. Next time I’d find that out before designing all of it.',
             ],
             [
-              'people',
               'Know and test with your users',
               'We had more than one, including parents, kids, and teachers, and they each wanted something different. Testing with all of them keeps you from building something nobody wants.',
             ],
@@ -352,7 +383,7 @@ export default function Qwesty() {
         />
       </section>
 
-      <Next id="elephant" />
+      <Next id="annenberg" />
     </article>
   )
 }

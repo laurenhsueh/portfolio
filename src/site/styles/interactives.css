@@ -16,11 +16,6 @@
   padding: var(--sp-1) var(--sp-2);
   cursor: pointer;
 }
-.tour-btn-quiet {
-  color: inherit;
-  background: transparent;
-  border-color: currentColor;
-}
 
 /* ── Wordle ── */
 .wordle {
@@ -153,19 +148,6 @@
 .wordle-reveal-word {
   font: 600 16px/1.5 var(--font-body);
   margin: 0 0 4px;
-}
-.wordle-key-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--sp-1);
-  color: var(--ink-soft);
-}
-.wordle-key-list li {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
 }
 .wordle-reveal-word span {
   color: var(--mark, var(--accent-ink));

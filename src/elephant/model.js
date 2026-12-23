@@ -79,6 +79,48 @@ export function newElephant({
   }
 }
 
+/** The tasks already on the home page when the app opens inside the case study */
+export function sampleTasks() {
+  const due = (days, hour) => {
+    const d = new Date(Date.now() + days * DAY)
+    d.setHours(hour, 0, 0, 0)
+    return { at: d.toISOString(), allDay: false }
+  }
+  const steps = (done, ...left) => [...done.map((t) => bite(t, true)), ...left.map((t) => bite(t))]
+  return [
+    newElephant({
+      name: 'English essay',
+      due: due(1, 15),
+      color: 'mustard',
+      pinned: true,
+      bites: steps(
+        ['Find quotes', 'Write the thesis'],
+        'Draft body paragraph 1',
+        'Draft body paragraph 2',
+        'Conclusion',
+      ),
+    }),
+    newElephant({
+      name: 'Python project',
+      due: due(4, 14),
+      color: 'periwinkle',
+      bites: steps(['Pick a dataset'], 'Clean the data', 'Make two charts', 'Write the summary'),
+    }),
+    newElephant({
+      name: 'Biology poster',
+      due: due(7, 10),
+      color: 'mint',
+      bites: steps([], 'Choose a topic', 'Find 3 sources', 'Sketch the layout'),
+    }),
+    newElephant({
+      name: 'Spanish presentation',
+      due: due(9, 12),
+      color: 'pink',
+      bites: steps([], 'Write the script', 'Make the slides', 'Practice out loud'),
+    }),
+  ]
+}
+
 export const isFinished = (e) => e.bites.length > 0 && e.bites.every((b) => b.done)
 
 /** Plate order: pinned first, then by due date (no date last), then newest */

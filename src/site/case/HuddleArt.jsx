@@ -12,14 +12,19 @@ const Person = ({ x, y = 0, s = 1, ...rest }) => (
 
 const GAPS = [
   [
-    'No way to see what other sites are up to',
+    'You can’t really see what anyone’s up to',
     'find-news',
     'Every site has a feed',
     'A post from the St. Louis Office',
   ],
-  ['No easy way to know who to contact', 'find-people', 'Every site lists its people', 'The People tab of a job site'],
   [
-    'Project info in SharePoint, in a different template every time',
+    'It’s hard to know who to contact without digging through documentation',
+    'find-people',
+    'Every site lists its people',
+    'The People tab of a job site',
+  ],
+  [
+    'Project info was in SharePoint, in a different template every time, so it was hard to find',
     'find-info',
     'Every site has the same overview',
     'The Overview tab of a job site',
@@ -31,10 +36,10 @@ export function Findings() {
   return (
     <div className="k-fig fnd">
       <div className="fnd-ok">
-        <h4>Inside your own region</h4>
-        <p>Teams and Outlook already worked</p>
+        <h4>Teams and Outlook already work</h4>
+        <p>There isn’t a lack of communication within your own region.</p>
       </div>
-      <h4>Across regions</h4>
+      <h4>Across job sites, it’s harder to connect</h4>
       <Answers base={IMG} items={GAPS} />
     </div>
   )
@@ -79,7 +84,7 @@ const Face = ({ x, y, r = 17 }) => (
 const GROUPS = [
   [
     'Profiles only',
-    'People, but no places. The map would have nothing to open.',
+    'People, but no places. The map would feel disconnected from everyone.',
     <g key="p">
       {[
         [44, 42],
@@ -121,7 +126,7 @@ const GROUPS = [
   ],
   [
     'Job sites only',
-    'Every community is a real place, so it stays about work.',
+    'Each community is a real place, so things stay about work.',
     <g key="j">
       <clipPath id="grp-photo">
         <path d="M0 56V8a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v48z" />

@@ -1,0 +1,278 @@
+/* ── The sky garden (garden/SkyGarden.jsx) and its preview on the homepage (garden/SkyPeek.jsx) ── */
+.sky-garden,
+.sky-peek {
+  --sky-ink: #3f2338;
+  --sky-soft: #5c3f54;
+  --sky-lift: rgba(255, 246, 250, 0.85);
+}
+:root[data-theme='dark'] :is(.sky-garden, .sky-peek) {
+  --sky-ink: #fdeff7;
+  --sky-soft: #e6cfdd;
+  --sky-lift: rgba(24, 14, 26, 0.75);
+}
+.sky-garden {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--home-bg);
+  color: var(--sky-ink);
+  touch-action: pan-y; /* swiping up and down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sky-stage,
+.sky-stage > div {
+  position: absolute !important;
+  inset: 0;
+}
+.sky-head {
+  position: absolute;
+  left: var(--page-x);
+  top: var(--nav-clear);
+  max-width: 264px;
+  isolation: isolate;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+/* while you're moving, the words step back so you can see; they come back when you stop */
+.sky-garden.is-moving .sky-head {
+  opacity: 0.25;
+}
+/* a patch of soft, blurred sky behind the words, for when an opening passes under them */
+.sky-head::before {
+  content: '';
+  position: absolute;
+  inset: -40px -72px;
+  z-index: -1;
+  background: var(--sky-lift);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent);
+  mask-image: radial-gradient(closest-side, #000 50%, transparent);
+}
+/* the one instruction, on the way in: the sky dims, says it, and clears */
+.sky-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  background: rgba(31, 19, 32, 0.72);
+  color: #fdeff7;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  pointer-events: none; /* you can start dragging right through it */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.sky-hint.is-on {
+  opacity: 1;
+}
+.sky-hint svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: sky-sway 1.6s ease-in-out infinite;
+}
+@keyframes sky-sway {
+  50% {
+    transform: translateX(12px);
+  }
+  0%,
+  100% {
+    transform: translateX(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-hint svg {
+    animation: none;
+  }
+}
+.sky-head h1 {
+  margin: 0 0 var(--sp-2);
+  font: 400 var(--type-h1) / 1 var(--font-display);
+}
+.sky-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--sky-ink);
+  text-shadow:
+    0 0 16px var(--sky-lift),
+    0 0 4px var(--sky-lift);
+}
+.sky-windows {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-windows li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  opacity: 0; /* until the scene says where it goes */
+}
+/* the link covers the opening; its words sit under it */
+.sky-window {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  color: var(--sky-ink);
+  text-decoration: none;
+}
+.sky-window:focus-visible {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 8px;
+}
+.sky-window > span {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px);
+  width: max-content;
+  max-width: 340px;
+  translate: -50% 0;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.4;
+  text-shadow:
+    0 0 14px var(--sky-lift),
+    0 0 6px var(--sky-lift),
+    0 0 2px var(--sky-lift);
+}
+/* a name only shows while you're on its picture. Touch screens can't hover, so there they stay. */
+@media (hover: hover) {
+  .sky-window > span {
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .sky-window:is(:hover, :focus-visible) > span {
+    opacity: 1;
+  }
+}
+.sky-window .sky-name {
+  font-weight: 600;
+}
+.sky-window .sky-note {
+  top: calc(100% + 36px);
+  color: var(--sky-soft);
+}
+
+/* the zoom in from the garden (garden/zoom.js): the clicked picture, over the garden going dark */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 5000; /* over the garden's own labels, under the cursor */
+  --plum: #291726; /* the project page's background (inside.css) */
+  overflow: hidden;
+}
+:root[data-theme='dark'] .zoom {
+  --plum: #1f1320;
+}
+.zoom i {
+  position: absolute;
+  inset: 0;
+  background: var(--plum);
+}
+.zoom img {
+  position: absolute;
+  object-fit: cover;
+  transform-origin: 0 0;
+  background: center / cover no-repeat;
+}
+
+.zoom-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.zoom-frame > div {
+  position: absolute;
+  inset: 0;
+}
+.zoom-frame img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; /* it stretches with the frame while one picture melts into the other */
+}
+
+/* the preview: tall, so scrolling through it plays the clouds in */
+.sky-peek {
+  position: relative;
+  height: 130svh;
+  background: var(--home-bg);
+  color: var(--sky-ink);
+}
+.sky-peek-in {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* a soft edge that climbs the screen, so the sky seeps up into the page */
+.sky-peek-art {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 calc(var(--edge, 0%) - 18%),
+    transparent calc(var(--edge, 0%) + 18%)
+  );
+  mask-image: linear-gradient(to top, #000 calc(var(--edge, 0%) - 18%), transparent calc(var(--edge, 0%) + 18%));
+}
+.sky-peek-say {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: min(90%, 420px);
+  translate: -50% -50%;
+  text-align: center;
+  opacity: var(--say, 0);
+  transform: translateY(calc((1 - var(--say, 0)) * 24px));
+}
+.sky-peek-say h2 {
+  margin: 0 0 var(--sp-3);
+  font: 400 var(--type-h1) / 1.05 var(--font-display);
+  text-wrap: balance;
+}
+.sky-peek-say a {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--sky-ink);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--sky-lift) 70%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--sky-ink) 22%, transparent);
+}
+.sky-peek-say a:hover {
+  border-color: var(--sky-ink);
+}
+@media (max-width: 1000px) {
+  .sky-head {
+    max-width: none;
+    right: var(--page-x);
+  }
+}
+@media (max-aspect-ratio: 115/100) {
+  .sky-peek-say {
+    top: 19%;
+  }
+}

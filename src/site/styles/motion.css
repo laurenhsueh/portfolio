@@ -11,10 +11,6 @@
   --mt-out-dur: 500ms; /* letters dropping back when a title scrolls away */
 
   /* hero pieces that just fade in on load (nav, README, icons, orbit lines) */
-  --hero-fade-dur: 1400ms;
-  --hero-fade-start: 1400ms;
-  --hero-fade-stagger: 220ms;
-  --hero-fade-shift: 10px;
 
   /* scroll fades */
   --reveal-dur: 1000ms;
@@ -58,46 +54,6 @@
   transform: none;
   transition: transform var(--mt-dur) var(--motion-ease) calc(var(--i, 0) * var(--mt-stagger));
 }
-/* See Garden's hover underline: inline-blocks don't inherit the link's underline, so draw it per letter */
-.swirl-head-text .mt-inner {
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.14em;
-  transition-property: transform, text-decoration-color;
-}
-.swirl-head-link:hover .swirl-head-text .mt-inner,
-.swirl-head-link:focus-visible .swirl-head-text .mt-inner {
-  /* the longhand, not the text-decoration shorthand, which would reset the thickness to the
-     font's default (thick at this size) */
-  text-decoration-line: underline;
-  text-decoration-color: currentColor;
-}
-.swirl-head-link:hover .swirl-head-text,
-.swirl-head-link:focus-visible .swirl-head-text {
-  text-decoration-color: transparent;
-}
-
-/* ── Hero fade-in on load ── */
-.hero-fade {
-  animation: hero-fade var(--hero-fade-dur) var(--motion-ease) backwards;
-  animation-delay: calc(var(--hero-fade-start) + var(--n, 0) * var(--hero-fade-stagger));
-}
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-    transform: translateY(var(--hero-fade-shift));
-  }
-}
-/* opacity only: the nav is sticky, and the orbit lines are laid over measured positions */
-.hero-fade.is-fade-only {
-  animation-name: hero-fade-only;
-}
-@keyframes hero-fade-only {
-  from {
-    opacity: 0;
-  }
-}
 
 /* ── Scroll reveals (motion/useScrollReveal.js toggles .is-visible) ── */
 [data-reveal]:not(.mt) {
@@ -139,8 +95,7 @@
 
 /* ── Reduced motion: no movement, everything simply there (a quick fade at most) ── */
 @media (prefers-reduced-motion: reduce) {
-  .mt-inner,
-  .hero-fade {
+  .mt-inner {
     animation: none !important;
     transform: none !important;
   }

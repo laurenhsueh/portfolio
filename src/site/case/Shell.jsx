@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PROJECTS } from '../content/projects'
+import { prefersReducedMotion } from '../hooks/useReducedMotion'
 import { Film } from './Film'
-import LessonIcon from './LessonIcon'
 
 // The parts every case study shares: the opening, the section list, and the link to the next one.
 // Everything in between is laid out by hand in each study's own file, so no two pages look alike.
@@ -17,15 +17,15 @@ export function useWorld(name) {
   }, [name])
 }
 
-/** Title first, then the video (plays on its own), then the facts in one row. `facts` is [label, lines] pairs. */
-export function Opening({ title, video, poster, alt, facts }) {
+/** Title first, then the video (plays on its own), then the facts in one row. `facts` is [label, lines] pairs; */
+export function Opening({ title, video, poster, alt, facts, sound }) {
   return (
     <header className="k-open">
       <a className="k-back" href="/work">
         ← All work
       </a>
       <h1 className="k-h1">{title}</h1>
-      <Film src={video} poster={poster} label={alt} />
+      <Film sound={sound} src={video} phone={video.replace('.mp4', '-phone.mp4')} poster={poster} label={alt} />
       <dl className="k-facts">
         {facts.map(([label, lines]) => (
           <div key={label}>
@@ -54,17 +54,14 @@ export function HowMightWe({ children }) {
   )
 }
 
-/** What the project taught me: a card each, as [icon, lesson, why]. */
+/** What the project taught me: the lesson on the left, why on the right, as [lesson, why]. */
 export function Takeaways({ items }) {
   return (
     <ul className="k-learned">
-      {items.map(([icon, lesson, why]) => (
+      {items.map(([lesson, why]) => (
         <li key={lesson}>
-          <LessonIcon name={icon} />
-          <div>
-            <h3 className="k-h2">{lesson}</h3>
-            <p className="k-p">{why}</p>
-          </div>
+          <h3 className="k-h2">{lesson}</h3>
+          <p className="k-p">{why}</p>
         </li>
       ))}
     </ul>
@@ -106,7 +103,7 @@ export function Contents({ items }) {
             onClick={(e) => {
               e.preventDefault()
               document.getElementById(id)?.scrollIntoView({
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                behavior: prefersReducedMotion() ? 'instant' : 'smooth',
               })
             }}
           >
@@ -121,6 +118,9 @@ export function Contents({ items }) {
 const NEXT_ART = {
   huddle: '/case-studies/huddle/art/hero-wide.webp',
   qwesty: '/case-studies/qwesty/art/hero-wide.webp',
+  annenberg: '/case-studies/annenberg-media/art/hero-wide.webp',
+  beatmap: '/case-studies/beatmap/art/hero-wide.webp',
+  'record-player-lamp': '/case-studies/record-player-lamp/art/hero-wide.webp',
   elephant: '/case-studies/elephant/art/hero-wide.webp',
 }
 
@@ -132,9 +132,6 @@ export function Next({ id }) {
       <span className="k-next-text">
         <strong>{p.title}</strong>
         <span>{p.short}</span>
-        <span className="k-next-arrow" aria-hidden="true">
-          →
-        </span>
       </span>
       <img src={NEXT_ART[id]} alt="" loading="lazy" width="1920" height="1080" />
     </a>

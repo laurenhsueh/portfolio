@@ -23,15 +23,77 @@ export const PAGES = {
   },
   '/work/huddle': {
     title: 'Huddle · Lauren Hsueh',
-    description: 'An internal social app that gets a construction company’s job sites to meet each other. Product Manager & Designer.',
+    description:
+      'An internal social app that gets a construction company’s job sites to meet each other. Product Manager & Designer.',
   },
   '/work/qwesty': {
     title: 'Qwesty · Lauren Hsueh',
-    description: 'A tech toy that turns quests from parents into stories kids act out in the real world. Co-Founder & Product Designer.',
+    description:
+      'A tech toy that turns quests from parents into stories kids act out in the real world. Co-Founder & Product Designer.',
+  },
+  '/work/annenberg': {
+    title: 'Annenberg Media · Lauren Hsueh',
+    description: 'A new homepage for USC’s student newsroom that’s easier to read and explore. Web Lead & UX Lead.',
+  },
+  '/work/beatmap': {
+    title: 'BeatMap · Lauren Hsueh',
+    description: 'Walking directions that move to your music, in mixed reality on Meta Quest 3.',
+  },
+  '/work/record-player-lamp': {
+    title: 'Record Player Lamp · Lauren Hsueh',
+    description: 'A lamp that changes color when you switch the record. Designed and built by Lauren Hsueh.',
   },
   '/work/elephant': {
     title: 'Elephant · Lauren Hsueh',
     description: 'A to-do app that breaks one big task into small steps. Designed and built by Lauren Hsueh.',
+  },
+  '/garden/soul-cal': {
+    title: 'Soul Cal · Lauren Hsueh',
+    description: 'Posters and videos for my hip-hop dance club at USC.',
+  },
+  '/garden/robot-game': {
+    title: 'Robot Game · Lauren Hsueh',
+    description: 'World building and concept art for a game about the last robot left behind.',
+  },
+  '/garden/gnoceipt': {
+    title: 'Gnoceipt · Lauren Hsueh',
+    description: 'A gnome scores how sustainable your groceries are. Try the app.',
+  },
+  '/garden/original-characters': {
+    title: 'Original characters · Lauren Hsueh',
+    description: 'Characters I made up and painted.',
+  },
+  '/garden/kendrick-lamar': {
+    title: 'Kendrick Lamar album cover · Lauren Hsueh',
+    description: 'My own cover for good kid, m.A.A.d city.',
+  },
+  '/garden/water-polo': {
+    title: 'West Valley Water Polo · Lauren Hsueh',
+    description: 'A website redesign for a youth water polo club.',
+  },
+  '/garden/teadrops': {
+    title: 'Teadrops · Lauren Hsueh',
+    description: 'A mobile app for ordering tea, made for a design challenge.',
+  },
+  '/garden/fragmentation': {
+    title: 'Fragmentation · Lauren Hsueh',
+    description: 'A drawing about how you see yourself.',
+  },
+  '/garden/fire-it-up': {
+    title: 'Fire It Up · Lauren Hsueh',
+    description: 'An illustration of a pizza taking over a city.',
+  },
+  '/garden/paintings': {
+    title: 'Paintings and drawings · Lauren Hsueh',
+    description: 'Paintings and drawings made by hand.',
+  },
+  '/garden/motion': {
+    title: 'Motion graphics · Lauren Hsueh',
+    description: 'Moving type and a looping animation.',
+  },
+  '/garden/character-art': {
+    title: 'Character art · Lauren Hsueh',
+    description: 'Characters painted digitally.',
   },
   '/garden/elephant': {
     title: 'Elephant app · Lauren Hsueh',
@@ -41,10 +103,6 @@ export const PAGES = {
     title: 'Butterfly lab · Lauren Hsueh',
     description: 'Shader experiments for my 3D butterfly.',
   },
-  '/garden/video-analysis-tool': {
-    title: 'Motif · Lauren Hsueh',
-    description: 'Start with a reference video. See what makes it work, then get scripts for your own brand.',
-  },
 }
 
 /** '/work/huddle' → 'work-huddle'; '/' → 'home'. Names the preview image in /public/og. */
@@ -52,5 +110,6 @@ export const slug = (route) => route.slice(1).replace(/\//g, '-') || 'home'
 
 export function pageMeta(route) {
   const known = PAGES[route] ? route : '/'
-  return { ...DEFAULT, ...PAGES[known], image: `/og/${slug(known === '/work' ? '/' : known)}.png` }
+  const page = PAGES[route] ?? { title: 'Page not found · Lauren Hsueh' }
+  return { ...DEFAULT, ...page, image: `/og/${slug(known === '/work' ? '/' : known)}.png` }
 }

@@ -12,6 +12,7 @@ import Create from './screens/Create'
 import Archive from './screens/Archive'
 import Groups, { Group } from './screens/Groups'
 import { simulate } from './groups'
+import { sampleTasks } from './model'
 import Profile from './screens/Profile'
 
 const FONTS =
@@ -105,10 +106,11 @@ export default function ElephantApp() {
   const snapshot = useCallback(() => stateRef.current, [])
 
   const afterSplash = useCallback(() => {
-    // embedded in the case study (/garden/elephant?try): skip sign-up, start on the first task
+    // embedded in the case study (/garden/elephant?try): skip sign-up, start on a home page in use
     if (location.search === '?try' && !stateRef.current.user) {
+      dispatch({ type: 'replace', state: { ...stateRef.current, elephants: sampleTasks() } })
       dispatch({ type: 'signUp', name: 'You' })
-      return nav.reset('create', { first: true })
+      return nav.reset('home')
     }
     nav.reset(stateRef.current.user ? 'home' : 'intro')
   }, [nav, dispatch])

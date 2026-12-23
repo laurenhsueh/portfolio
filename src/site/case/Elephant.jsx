@@ -1,16 +1,7 @@
-import { useNearViewport } from '../hooks/useNearViewport'
-import Answers from './Answers'
 import PhoneClip from './PhoneClip'
-import { Contents, HowMightWe, Label, Next, Opening, useWorld } from './Shell'
+import { Contents, HowMightWe, Label, Next, Opening, Takeaways, useWorld } from './Shell'
 
 const IMG = '/case-studies/elephant/'
-
-// the same line of the app before and after testing (all from the V2 and V3 screens)
-const WORDS = [
-  ['Your plate', 'Your tasks'],
-  ['Take a bite', 'Mark as done'],
-  ['Every big task starts with a bite.', 'Big task? Start small.'],
-]
 
 const WALK = `${IMG}walk/`
 const SIZE = [390, 850]
@@ -39,25 +30,86 @@ const GROUP = [
   { screen: 'group-after', ms: 2200 },
 ]
 
-// what friends got stuck on in the working app, and what it does now
-const STUCK = [
+const SHEET = [
+  { screen: 'home', ms: 1600, tap: [195, 230] },
+  { screen: 'sheet-essay', ms: 2200, tap: [195, 60] },
+  { screen: 'home', ms: 1300, tap: [195, 493] },
+  { screen: 'sheet-python', ms: 2600 },
+]
+
+// finishing a task without opening it
+const PIN = [
+  { screen: 'home', ms: 1800, tap: [107, 338] },
+  { screen: 'pin-one', ms: 1700, tap: [107, 338] },
+  { screen: 'pin-two', ms: 1700, tap: [107, 318] },
+  { screen: 'pin-done', ms: 2400 },
+]
+const HISTORY = [
+  { screen: 'past-start', ms: 1800, tap: [195, 276] },
+  { screen: 'past-hold', ms: 1300, tap: [330, 424] },
+  { screen: 'past-gone', ms: 1800, tap: [342, 80] },
+  { screen: 'past-list', ms: 2600, tap: [283, 380], push: true },
+  { screen: 'past-back', ms: 2200 },
+]
+
+const DIRECTIONS = [
+  ['Grotesque Japandi', 'japandi', 'By me'],
+  ['Cute, handwritten, cozy', 'cozy', 'By a teammate'],
+  ['Dark astral', 'astral', 'By me'],
+]
+
+const MIDFI = [
+  ['class-home', 'The class version’s home screen, titled Bew Bew’s Elephants'],
+  ['class-ai', 'Creating an elephant and breaking it into bites'],
+  ['class-eat', 'An English essay with its list of bites taken'],
+  ['class-group', 'A study group ranked by elephants eaten'],
+]
+
+// the colors in the app's own Figma variables, with what each one is for
+const BRAND = [
+  ['Maroon', '#852727'],
+  ['Mustard', '#b48954'],
+  ['Forest', '#6c7b58'],
+  ['Brown', '#5b4d45'],
+]
+const APP = [
+  ['Mustard', '#e8cd9c'],
+  ['Periwinkle', '#b4bec7'],
+  ['Mint', '#a4b38e'],
+  ['Pink', '#c8a5a5'],
+  ['Tan', '#d4c7b4'],
+]
+const ONBOARDING = [
   [
-    'They had to work out what “bites” and “plates” meant',
-    'find-words',
-    'It says tasks and steps',
-    'The home screen, titled Your tasks',
+    'Class version',
+    [
+      ['class-tour-1', 'Big tasks can feel overwhelming. We call them elephants.'],
+      ['class-tour-2', 'Break them into smaller bites'],
+      ['class-tour-3', 'Join study groups and compete with friends'],
+    ],
   ],
   [
-    'The tour used a sample task, then they had to start over with their own',
-    'find-tour',
-    'The tour is your first task',
-    'The first task, with a tip pointing at its name',
+    'Redesign',
+    [
+      ['walk/onb-intro', 'Big task? Start small, with three short steps'],
+      ['walk/onb-account', 'Setting up an account while the elephant comes apart'],
+      ['walk/onb-first', 'Adding your first big task, with a tip pointing at its name'],
+    ],
+  ],
+]
+
+const LEARNED = [
+  [
+    'A metaphor has to explain itself',
+    'People should know what the app does and what each part means without learning our words first. If I have to explain the metaphor, it isn’t helping.',
   ],
   [
-    'A weekly race between friends didn’t make sense to them',
-    'find-group',
-    'Friends share one task',
-    'A group task, with everyone’s steps filling one bar',
+    'Small tasks still need a place',
+    'Elephant is built for big tasks, so you’d still need another app for the small ones. Next, I’d find a way to hold both, so it can be the one place for everything you have to do.',
+  ],
+  [
+    'A design system keeps a build consistent',
+    'Setting up tokens in Figma first gave Claude Code rules to follow, like a 4-point grid and named colors. I’ll start future projects this way.',
   ],
 ]
 
@@ -65,84 +117,190 @@ const CONTENTS = [
   ['overview', 'Overview'],
   ['problem', 'Problem'],
   ['ideation', 'Ideation'],
-  ['product', 'Product'],
   ['testing', 'Testing'],
+  ['product', 'Product'],
+  ['decisions', 'Decisions'],
   ['reflection', 'Reflection'],
 ]
 
+function Swatches({ label, items }) {
+  return (
+    <div>
+      <h4>{label}</h4>
+      <ul>
+        {items.map(([name, hex]) => (
+          <li key={name}>
+            <span style={{ background: hex }} />
+            {name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function Elephant() {
   useWorld('elephant')
-  const near = useNearViewport('demo', '60%')
   return (
     <article className="k">
-      {/* the app's own typeface, for the words lifted from it */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" />
       <Contents items={CONTENTS} />
       <Opening
-        title="Elephant: everyone loved the metaphor until they had to use it"
+        title="Elephant: a productivity app that breaks big tasks into small steps"
         video={`${IMG}art/hover.mp4`}
         poster={`${IMG}art/hero-render.webp`}
         alt="Elephant on a phone balanced on a wooden block elephant, adding a task and its steps"
         facts={[
-          ['Timeline', 'Fall 2025 to fall 2026'],
-          ['Role', 'Visual design with a teammate, then design and build on my own'],
+          ['Timeline', ['Fall 2025', 'Fall 2026 (edited)']],
+          ['Role', ['Product designer', 'Brand designer']],
           ['Team', ['Designer (me)', 'Four classmates, for the class version']],
-          ['Skills', ['Branding', 'UI/UX in Figma', 'Building in React with Claude Code']],
+          ['Skills', ['Branding', 'UI/UX', 'Figma design system', 'Claude Code']],
         ]}
       />
 
       <section className="k-sec" id="overview">
         <Label>Overview</Label>
-        <h3 className="k-h2">A to-do app that breaks one big task into small steps</h3>
+        <h3 className="k-h2">Big tasks are hard to tackle, so Elephant breaks them into small steps</h3>
         <p className="k-p">
-          It started as a class project with four teammates. Afterward I redesigned it on my own, built it, and watched
-          friends and classmates use it.
+          Looking at a big task all at once is overwhelming, so people put off starting it. Elephant began as a class
+          project with four teammates. Afterward, I redesigned it on my own and built it in React with Claude Code.{' '}
+          <a className="k-link" href="/garden/elephant">
+            Live app
+          </a>
+        </p>
+        <p className="k-p qw-after">
+          The hardest part was using the elephant idea without confusing people, so I took out the words they had to
+          learn. It went from a class prototype to a working app that anyone can try.
         </p>
         <div className="k-fig k-pair">
-          <img src={`${WALK}add-three.webp`} alt="Adding a history paper and its first three steps" loading="lazy" />
-          <img src={`${WALK}group-after.webp`} alt="A group task with a name on every step" loading="lazy" />
+          <img
+            src={`${WALK}home.webp`}
+            alt="The home page, with an essay pinned above three other tasks"
+            loading="lazy"
+          />
+          <img src={`${WALK}add-three.webp`} alt="A history paper broken into its first three steps" loading="lazy" />
         </div>
       </section>
 
       <section className="k-sec" id="problem">
         <Label>Problem</Label>
         <h3 className="k-h2">Starting is the hard part</h3>
-        <p className="k-p">We interviewed students about how they start and finish their work.</p>
-        <div className="qw-quotes">
-          <blockquote>
-            <p>“I find it hard to start, but once I do, I don’t get distracted as much.”</p>
-            <footer>Masa, college sophomore</footer>
-          </blockquote>
-          <blockquote>
-            <p>“I feel intimidated when a task has no clear goal. That makes me want to procrastinate more.”</p>
-            <footer>Milton, high school senior</footer>
-          </blockquote>
-        </div>
+        <p className="k-p">
+          Looking at a large task as a whole is overwhelming, and that often leads to procrastination. Once people get
+          started, it gets easier. We heard this when we interviewed students about how they work.
+        </p>
+        <ul className="qw-found el-found">
+          <li>
+            <blockquote>
+              <p>“I find it hard to start, but once I do, I don’t get distracted as much.”</p>
+              <footer>Masa, college sophomore</footer>
+            </blockquote>
+            <h4>The first step matters most</h4>
+          </li>
+          <li>
+            <blockquote>
+              <p>“I feel intimidated when a task has no clear goal. That makes me want to procrastinate more.”</p>
+              <footer>Milton, high school senior</footer>
+            </blockquote>
+            <h4>People need to see what to do next</h4>
+          </li>
+        </ul>
       </section>
 
-      <HowMightWe>make a big task feel small enough to start</HowMightWe>
+      <HowMightWe>
+        break big tasks into small steps for high school and college students, so that they know where to start
+      </HowMightWe>
 
       <section className="k-sec" id="ideation">
         <Label>Ideation</Label>
-        <h3 className="k-h2">How do you eat an elephant? One bite at a time.</h3>
+        <h3 className="k-h2">We started with “what if” questions</h3>
         <p className="k-p">
-          Our team brainstormed and voted. Three ideas won: a task you eat like an elephant, keeping friends
-          accountable, and a wearable that tracks focus. We combined the first two. A teammate and I designed the look,
-          and every piece of the logo became a piece of your task.
+          Each one led to product ideas, and everyone on the team voted for their top three. The yellow note is mine.
         </p>
-        <div className="k-fig el-brand">
-          <img
-            src={`${IMG}brand-board.webp`}
-            alt="Elephant’s brand board: earthy colors, a logo built from simple shapes, Space Grotesk and Roboto"
-            loading="lazy"
-            width="1391"
-            height="1220"
-          />
+        <img
+          className="k-fig el-wide"
+          src={`${IMG}ideas/what-if.webp`}
+          alt="Nine product ideas on sticky notes, with stars, hearts and thumbs up for votes"
+          loading="lazy"
+          width="1143"
+          height="515"
+        />
+      </section>
+
+      <section className="k-sub">
+        <h3 className="k-h2">We wanted something catchy that made sense</h3>
+        <p className="k-p">
+          We chose the elephant metaphor: “How do you eat an elephant? One bite at a time.” A huge task gets done the
+          same way, in small pieces. We also wanted to connect it to friends keeping each other accountable.
+        </p>
+        <img
+          className="k-fig el-wide"
+          src={`${IMG}ideas/winners.webp`}
+          alt="The ideas we chose, with a drawing of an elephant split into pieces that says one bite at a time"
+          loading="lazy"
+          width="1343"
+          height="502"
+        />
+      </section>
+
+      <section className="k-sub">
+        <h3 className="k-h2">We explored three directions and settled on Grotesque Japandi</h3>
+        <p className="k-p">It was the calmest of the three, which is how we wanted a big task to feel.</p>
+        <ul className="el-dirs">
+          {DIRECTIONS.map(([name, id, by]) => (
+            <li key={id}>
+              <h4>{name}</h4>
+              <img
+                src={`${IMG}brand/${id}-mood.webp`}
+                alt={`${name} mood board`}
+                loading="lazy"
+                width="900"
+                height="900"
+              />
+              <img
+                src={`${IMG}brand/${id}-board.webp`}
+                alt={`${name} brand board`}
+                loading="lazy"
+                width="900"
+                height="1256"
+              />
+              <p>{by}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="k-sec" id="testing">
+        <Label>Testing</Label>
+        <h3 className="k-h2">We tested a mid-fidelity version with more than ten people</h3>
+        <p className="k-p">
+          It was simpler and less polished than the final app. People liked the elephant, but two things got in the way.
+        </p>
+        <div className="k-fig el-shots el-four">
+          {MIDFI.map(([img, alt]) => (
+            <img key={img} src={`${IMG}${img}.webp`} alt={alt} loading="lazy" width="390" height="850" />
+          ))}
+        </div>
+        <div className="el-findings">
+          <div>
+            <h3 className="k-h2">The metaphor was hard to use</h3>
+            <p className="k-p">
+              People had to work out what “bites” and “plates” meant, and how the elephant fit their own work. The app
+              now says “steps” and “tasks.”
+            </p>
+          </div>
+          <div>
+            <h3 className="k-h2">Competing with friends wasn’t fair</h3>
+            <p className="k-p">
+              Some tasks are much harder than others, so anyone could win by adding easy ones. A shared group task made
+              more sense.
+            </p>
+          </div>
         </div>
       </section>
 
       <section className="k-sec" id="product">
         <Label>Product</Label>
+        <h3 className="k-h2">I brought the final product to high fidelity</h3>
         <div className="k-walk">
           <PhoneClip
             steps={ADD}
@@ -151,87 +309,168 @@ export default function Elephant() {
             label="Naming a task, picking from suggested steps, and choosing its color"
           />
           <div>
-            <h3 className="k-h2">You name the task, and it suggests the steps</h3>
+            <h3 className="k-h2">Define your task and the app suggests the steps</h3>
             <p className="k-p">
-              Type it, record yourself talking about it, or add the assignment. Take the steps you want or write your
-              own.
+              Type it or record yourself talking about it. Then write your own steps or use the ones AI suggests.
             </p>
           </div>
         </div>
         <div className="k-walk">
           <PhoneClip steps={DO} base={WALK} size={SIZE} label="Finishing three steps while the elephant fills in" />
           <div>
-            <h3 className="k-h2">Every step fills in more of the elephant</h3>
-            <p className="k-p">The next step is always at the top, so you don’t have to decide where to start.</p>
+            <h3 className="k-h2">Every step completed fills in more of the elephant</h3>
+            <p className="k-p">The next step is always at the top, so you always know where to start.</p>
           </div>
         </div>
         <div className="k-walk">
           <PhoneClip steps={GROUP} base={WALK} size={SIZE} label="Joining a group task and taking a step" />
           <div>
-            <h3 className="k-h2">Groups work on one task together</h3>
+            <h3 className="k-h2">Groups share one big task</h3>
             <p className="k-p">
-              Tap “I’ll take it” to claim a step. Everyone can see who has what, and all the finished steps fill the
-              same bar.
+              This replaced the leaderboard. Everyone claims a step from the same task, and each finished step fills one
+              shared bar.
             </p>
           </div>
         </div>
-      </section>
-
-      <section className="k-sub" id="demo">
-        <div className="k-walk el-demo">
-          <div className="el-device">
-            {near && <iframe src="/garden/elephant?try" title="Elephant, the working app" allow="microphone" />}
-          </div>
+        <div className="k-walk">
+          <PhoneClip
+            steps={HISTORY}
+            base={WALK}
+            size={SIZE}
+            label="Clearing a finished task, finding it in the archive, and bringing another task back"
+          />
           <div>
-            <h3 className="k-h2">Interactive demo</h3>
+            <h3 className="k-h2">Your history keeps everything you’ve finished</h3>
             <p className="k-p">
-              This is the real app. Add something you’ve been putting off. It forgets everything when you leave.{' '}
-              <a className="k-link" href="/garden/elephant">
-                Open it full size
-              </a>
+              Clearing a task moves it to the archive. You can look back at what you’ve done, or bring a task back if
+              you still need it.
             </p>
           </div>
         </div>
+        <p className="k-p el-try">
+          There’s also an interactive demo, with a few tasks already in it.{' '}
+          <a className="k-link" href="/garden/elephant?try">
+            Try the demo
+          </a>
+        </p>
       </section>
 
-      <section className="k-sec" id="testing">
-        <Label>Testing</Label>
-        <h3 className="k-h2">People loved the prototype, then got stuck in the real app</h3>
+      <section className="k-sec" id="decisions">
+        <Label>Decisions</Label>
+        <h3 className="k-h2">The logo is an elephant made of balanced blocks</h3>
         <p className="k-p">
-          More than ten people tried our class prototype and called the elephant easy to understand. Once I built it and
-          they were typing in their own homework, three things got in the way.
+          I was inspired by balancing stones, abstract shapes and Japandi design. Each block is also a piece of your
+          task, so finishing a step puts one back.
         </p>
-        <div className="k-fig fnd">
-          <Answers base={WALK} items={STUCK} />
+        <div className="k-fig el-logo">
+          <figure>
+            <img src={`${IMG}brand/stones.webp`} alt="Smooth stones balanced in a stack" loading="lazy" />
+            <figcaption>Balanced stones, from my mood board</figcaption>
+          </figure>
+          <figure>
+            <img src={`${IMG}brand/autumnal.webp`} alt="Abstract shapes in warm browns and greens" loading="lazy" />
+            <figcaption>Palette by @rubythedesignergal and @squarebase.co</figcaption>
+          </figure>
+          <figure>
+            <img src={`${IMG}brand/logo.webp`} alt="The Elephant logo, built from four simple shapes" loading="lazy" />
+            <figcaption>The Elephant logo</figcaption>
+          </figure>
         </div>
       </section>
 
       <section className="k-sub">
-        <h3 className="k-h2">I took the joke out of the buttons</h3>
-        <p className="k-p">The elephant is still the logo and the picture on every task. The words are plain now.</p>
-        <dl className="k-fig el-swap">
-          {WORDS.map(([was, now]) => (
-            <div key={was}>
-              <dt>
-                <span className="sr-only">Before: </span>
-                <s>{was}</s>
-              </dt>
-              <dd>
-                <span className="sr-only">After: </span>
-                {now}
-              </dd>
+        <h3 className="k-h2">The branding is earthy, and the app is softer</h3>
+        <p className="k-p">
+          Earthy colors feel calming and grounding, so people can stay calm while they work through their tasks. Inside
+          the app, I made them more pastel. Each task also gets its own color, so you can tell which is which.
+        </p>
+        <div className="k-fig el-colors">
+          <Swatches label="Branding" items={BRAND} />
+          <Swatches label="In the app" items={APP} />
+        </div>
+        <p className="k-p el-try">
+          I turned all of this into a design system in Figma, and Claude Code built the app from its tokens.{' '}
+          <a
+            className="k-link"
+            href="https://www.figma.com/design/zjgO0MwitxlQO31FAobLZq/Lauren-s-Elephant?node-id=2035-2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            See the Figma file
+          </a>
+        </p>
+      </section>
+
+      <section className="k-sub">
+        <h3 className="k-h2">I redid onboarding so you start with a real task</h3>
+        <p className="k-p">
+          The original explained elephants and bites over three slides. Now one screen says what the app does, then
+          helps you add your first task.
+        </p>
+        <div className="k-fig el-onb">
+          {ONBOARDING.map(([label, shots]) => (
+            <div key={label}>
+              <h4>{label}</h4>
+              <div className="el-shots">
+                {shots.map(([img, alt]) => (
+                  <img key={img} src={`${IMG}${img}.webp`} alt={alt} loading="lazy" width="390" height="850" />
+                ))}
+              </div>
             </div>
           ))}
-        </dl>
+        </div>
+      </section>
+
+      <section className="k-sub">
+        <h3 className="k-h2">You can finish a step right from the pinned card</h3>
+        <p className="k-p">
+          The original cards didn’t show much. Pinning now does more than move a task up: the card shows your next step
+          and lets you mark it done.
+        </p>
+        <div className="k-fig el-shots el-two el-pin">
+          <figure>
+            <figcaption>Class version</figcaption>
+            <img
+              src={`${IMG}class-home.webp`}
+              alt="Small cards with only a name and a due date"
+              loading="lazy"
+              width="390"
+              height="850"
+            />
+          </figure>
+          <figure>
+            <figcaption>Redesign</figcaption>
+            <PhoneClip
+              steps={PIN}
+              base={WALK}
+              size={SIZE}
+              label="Marking each step done from the pinned card until the task is finished"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section className="k-sub">
+        <div className="k-walk">
+          <PhoneClip
+            steps={SHEET}
+            base={WALK}
+            size={SIZE}
+            label="Opening one task in a sheet, closing it, and opening another"
+          />
+          <div>
+            <h3 className="k-h2">Tasks open in a sheet, so it’s easy to switch</h3>
+            <p className="k-p">
+              Opening a task used to take you to another page. Now your list stays right behind it, and you can jump to
+              a different task.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className="k-sec" id="reflection">
         <Label>Reflection</Label>
-        <h3 className="k-h2">A prototype never shows you a broken date picker</h3>
-        <p className="k-p">
-          The confusing words and the date picker that failed on phones only showed up once people used the real thing.
-          The metaphor made Elephant easy to remember. Using it for every label made it harder to use.
-        </p>
+        <Takeaways items={LEARNED} />
       </section>
 
       <Next id="huddle" />

@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { prefersReducedMotion } from './useReducedMotion'
 
 const KEY = 'lh-theme'
 
@@ -65,7 +66,7 @@ export function useTheme() {
       apply()
       return nextFrame()
     }
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduced = prefersReducedMotion()
     if (!document.startViewTransition || reduced) {
       apply()
       return

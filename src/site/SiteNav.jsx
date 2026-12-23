@@ -1,14 +1,17 @@
 import LogoMark from '../concepts/LogoMark'
+import { useScrollMenu } from './hooks/useScrollMenu'
 
 /**
  * The one header, on every page: Lauren's butterfly mark on the left, the frosted-glass menu pill
- * on the right (Work, Garden, About, theme). Pinned to the top at the page's edges (--page-x /
+ * on the right (Work, Garden, About, theme). The logo stays at the top of the page; the menu
+ * leaves as you scroll down and comes back as you scroll up. Both sit at the page's edges (--page-x /
  * --page-y), so the logo sits in the same spot on the homepage and every subpage.
  * Colours follow --nav-ink / --nav-accent when a page sets them (the Bloom hero does), else the
  * site's --ink / --accent-ink.
  */
 export default function SiteNav({ route = '', theme, onToggleTheme }) {
   const dark = theme !== 'light'
+  const { hidden, floating } = useScrollMenu()
   const here = (path) => (route === path || route.startsWith(`${path}/`) ? 'page' : undefined)
 
   return (
@@ -16,7 +19,7 @@ export default function SiteNav({ route = '', theme, onToggleTheme }) {
       <a className="snav-logo" href="/" aria-label="Lauren Hsueh, home">
         <LogoMark size={46} />
       </a>
-      <nav className="snav-pill" aria-label="Main">
+      <nav className={`snav-pill${floating ? ' is-floating' : ''}${hidden ? ' is-hidden' : ''}`} aria-label="Main">
         <a href="/work" aria-current={here('/work')}>
           Work
         </a>

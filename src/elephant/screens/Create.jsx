@@ -215,7 +215,7 @@ function BitesStep({ d, set, setD, title, group, first, onBack, onNext }) {
               onChange={(e) => set({ name: e.target.value })}
               onBlur={nameDone}
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              autoFocus={!d.name}
+              autoFocus={!d.name && location.search !== '?try'}
               data-tip="name"
             />
             <textarea

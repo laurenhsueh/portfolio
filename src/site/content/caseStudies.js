@@ -1,10 +1,9 @@
-import { HUDDLE } from './huddle'
-import { QWESTY } from './qwesty'
-import { ELEPHANT } from './elephant'
+import { lazy } from 'react'
 
-// Case study pages by id. '#/work/<id>' opens one; add the matching `href` in projects.js.
+// Case study pages by id: '/work/<id>' opens one. Each is laid out by hand in ../case.
+// Adding one: write the page, add it here, add its `href` in projects.js and its preview in pages.js.
 export const CASE_STUDIES = {
-  [HUDDLE.id]: HUDDLE,
-  [QWESTY.id]: QWESTY,
-  [ELEPHANT.id]: ELEPHANT,
+  huddle: lazy(() => import('../case/Huddle')),
+  qwesty: lazy(() => import('../case/Qwesty')),
+  elephant: lazy(() => import('../case/Elephant')),
 }

@@ -9,7 +9,8 @@ const WORDS = [
   },
   {
     word: 'CRANE',
-    about: 'The tower and mobile cranes that lift steel, concrete, and equipment into place. On a big site, the crane schedule drives the whole day.',
+    about:
+      'The tower and mobile cranes that lift steel, concrete, and equipment into place. On a big site, the crane schedule drives the whole day.',
   },
   {
     word: 'TRUSS',
@@ -17,7 +18,8 @@ const WORDS = [
   },
   {
     word: 'GRADE',
-    about: 'The finished level of the ground. Getting the site to grade is one of the first jobs before a foundation goes in.',
+    about:
+      'The finished level of the ground. Getting the site to grade is one of the first jobs before a foundation goes in.',
   },
 ]
 const ROWS = 6
@@ -121,49 +123,57 @@ export default function MiniWordle() {
   const board = [...BOARD, ...(you ? [['You', you]] : [])].sort((a, b) => a[1] - b[1])
 
   return (
-    <figure className="wordle" data-reveal>
-      <div
-        className="wordle-game"
-        ref={boardRef}
-        tabIndex={0}
-        role="group"
-        aria-label="McCarthy Wordle. Type letters, Enter to guess, Backspace to delete."
-      >
-        <p className="wordle-head">McCarthy Wordle</p>
-        <div className="wordle-grid">
-          {rows.map((row, r) => (
-            <div key={r} className="wordle-row">
-              {row.states.map((st, i) => (
-                <span key={i} className={`wordle-cell is-${st}`}>
-                  {row.letters[i].trim()}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-        <p className="wordle-note" aria-live="polite">
-          {note || (won ? `Got it in ${guesses.length}!` : done ? `The word was ${word}.` : ' ')}
-        </p>
-        <div className="wordle-keys">
-          {KEYS.map((line, i) => (
-            <div key={line} className="wordle-keyrow">
-              {i === 2 && (
-                <button type="button" className="wordle-key is-wide is-del" onClick={() => press('DEL')}>
-                  Delete
-                </button>
-              )}
-              {[...line].map((k) => (
-                <button key={k} type="button" className={`wordle-key is-${keyState[k] || 'unused'}`} onClick={() => press(k)}>
-                  {k}
-                </button>
-              ))}
-              {i === 2 && (
-                <button type="button" className="wordle-key is-wide is-enter" onClick={() => press('ENTER')}>
-                  Enter
-                </button>
-              )}
-            </div>
-          ))}
+    <figure className="wordle">
+      <div className="wordle-stage">
+        <div
+          className="wordle-game"
+          ref={boardRef}
+          tabIndex={0}
+          role="group"
+          aria-label="McCarthy Wordle. Type letters, Enter to guess, Backspace to delete."
+        >
+          <p className="wordle-head">McCARTHY WORDLE</p>
+          <p className="wordle-sub">Get 6 chances to guess a 5-letter word.</p>
+          <div className="wordle-grid">
+            {rows.map((row, r) => (
+              <div key={r} className="wordle-row">
+                {row.states.map((st, i) => (
+                  <span key={i} className={`wordle-cell is-${st}`}>
+                    {row.letters[i].trim()}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="wordle-note" aria-live="polite">
+            {note || (won ? `Got it in ${guesses.length}!` : done ? `The word was ${word}.` : ' ')}
+          </p>
+          <div className="wordle-keys">
+            {KEYS.map((line, i) => (
+              <div key={line} className="wordle-keyrow">
+                {i === 2 && (
+                  <button type="button" className="wordle-key is-wide is-del" onClick={() => press('DEL')}>
+                    Delete
+                  </button>
+                )}
+                {[...line].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`wordle-key is-${keyState[k] || 'unused'}`}
+                    onClick={() => press(k)}
+                  >
+                    {k}
+                  </button>
+                ))}
+                {i === 2 && (
+                  <button type="button" className="wordle-key is-wide is-enter" onClick={() => press('ENTER')}>
+                    Enter
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -171,9 +181,9 @@ export default function MiniWordle() {
         {done ? (
           <>
             <p className="wordle-reveal-kicker">{won ? 'Congratulations!' : 'Nice try'}</p>
-            <h4 className="wordle-reveal-word">
+            <h3 className="wordle-reveal-word">
               The word was <span>{word}</span>
-            </h4>
+            </h3>
             <p className="wordle-about">{about}</p>
             <p className="wordle-board-title">Today&apos;s leaderboard</p>
             <ol className="wordle-board">
@@ -192,12 +202,21 @@ export default function MiniWordle() {
           </>
         ) : (
           <>
-            <p className="wordle-reveal-kicker">Try it</p>
-            <h4 className="wordle-reveal-word">Guess today&apos;s construction word</h4>
+            <h3 className="wordle-reveal-word">Interactive demo</h3>
             <p className="wordle-about">
-              Click the board and type, or use the keys. Filled red means right letter, right spot. A red ring means it&apos;s
-              in the word somewhere else.
+              Today’s word is something you’d hear on a job site. Type, or tap the keys.
             </p>
+            <ul className="wordle-key-list">
+              <li>
+                <span className="wordle-cell is-correct">A</span> Right letter, right spot
+              </li>
+              <li>
+                <span className="wordle-cell is-present">B</span> In the word, wrong spot
+              </li>
+              <li>
+                <span className="wordle-cell is-absent">C</span> Not in the word
+              </li>
+            </ul>
           </>
         )}
       </div>

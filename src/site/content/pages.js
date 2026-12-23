@@ -23,19 +23,19 @@ export const PAGES = {
   },
   '/work/huddle': {
     title: 'Huddle · Lauren Hsueh',
-    description: 'Keeping a construction company connected across job sites. Product Manager & Designer.',
+    description: 'An internal social app that gets a construction company’s job sites to meet each other. Product Manager & Designer.',
   },
   '/work/qwesty': {
     title: 'Qwesty · Lauren Hsueh',
-    description: "Redefining children's play through imagination. Co-Founder.",
+    description: 'A tech toy that turns quests from parents into stories kids act out in the real world. Co-Founder & Product Designer.',
   },
   '/work/elephant': {
     title: 'Elephant · Lauren Hsueh',
-    description: 'Making big tasks feel like one step at a time. Product Designer.',
+    description: 'A to-do app that breaks one big task into small steps. Designed and built by Lauren Hsueh.',
   },
   '/garden/elephant': {
     title: 'Elephant app · Lauren Hsueh',
-    description: 'A to-do app that breaks big tasks into bites.',
+    description: 'A to-do app that breaks big tasks into small steps.',
   },
   '/garden/butterfly-lab': {
     title: 'Butterfly lab · Lauren Hsueh',

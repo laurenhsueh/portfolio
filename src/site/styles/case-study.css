@@ -1,330 +1,1100 @@
-/* ── Case study pages (pages/CaseStudy.jsx) ───────────────────────────────── */
-/* captions and small labels on case studies (a step up from the site's 12px --text-label) */
+/* ── Case studies (src/site/case) ──────────────────────────────────────────────
+   Shell first (opening, short version, next), then one block per study: hud- (Huddle), qw- (Qwesty),
+   el- (Elephant). Each study brings its own colors, set on <html> by useWorld(). */
 :root {
   --text-caption: 14px;
-  --text-figcaption: 15px;
-}
-.cs {
-  max-width: calc(1040px + 2 * var(--page-x));
-  margin: 0; /* left edge = the logo's edge, like every page */
-  padding: var(--nav-clear) var(--page-x) var(--sp-15);
-}
-/* one column: every block (text, images, interactives, the details row) shares the same left
-   and right edge, centred on the page */
-.cs {
-  --cs-col: var(--col);
-}
-.cs-intro,
-.cs-section,
-.cs-media.cs-media-img {
-  overflow: visible;
-}
-.cs-media-img img {
-  border-radius: 16px;
-}
-.cs-media-caption {
-  margin-top: var(--sp-1);
-  font-size: var(--text-figcaption);
-  color: var(--ink-soft);
-  text-align: center;
-}
-.cs-end {
-  max-width: var(--cs-col);
-  margin-inline: 0;
-}
-.cs-back {
-  display: inline-block;
-  font: var(--text-caption) var(--font-body);
-  letter-spacing: 0.06em;
-  color: var(--accent-ink);
-  text-decoration: none;
-  margin-bottom: var(--sp-3);
-}
-/* the opening: back link, title, one-line summary, hero, then the details row */
-.cs-intro .cs-back {
-  margin-bottom: var(--sp-2);
-}
-/* the opening (summary, hero, details) is just there: no scroll fades in or out */
-.cs-intro [data-reveal]:not(.mt) {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-/* the title rises in once on open (no butterfly to wait for here, so it starts right away) */
-.cs .mt {
-  --mt-start: 100ms;
-}
-.cs-intro .page-title {
-  margin: 0 0 var(--sp-2);
-}
-.cs-link {
-  display: inline-block;
-  margin: calc(-1 * var(--sp-3)) 0 var(--sp-5);
-  font: 600 var(--text-caption) var(--font-body);
-  letter-spacing: 0.04em;
-  color: var(--accent-ink);
-  text-decoration: none;
-  border-bottom: 1.5px solid currentColor;
-}
-.cs-link:hover {
-  opacity: 0.75;
-}
-.cs-intro .cs-summary {
-  margin: 0 0 var(--sp-5);
-  max-width: 56ch;
-}
-/* hero phones: a fixed, comfortable size rather than filling the screen */
-.cs-intro .cs-phones {
-  margin: 0;
-  padding: var(--sp-5) var(--sp-4);
-}
-.cs-intro .cs-phone {
-  flex-basis: 220px;
-}
-.cs-intro .cs-meta {
-  margin: var(--sp-5) 0 var(--sp-10);
-}
-.cs-back:hover {
-  text-decoration: underline;
-}
-.cs-summary {
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 0 0 var(--sp-6);
 }
 
-/* project details: four columns (label over value lines) */
-.cs-meta {
+/* Huddle: concrete dust and McCarthy red */
+:root[data-world='huddle'] {
+  --bg: #faf9f6;
+  --ink: #211d19;
+  --ink-soft: #6b645c;
+  --mark: #c4182e;
+}
+:root[data-theme='dark'][data-world='huddle'] {
+  --bg: #1a1816;
+  --ink: #f2ede4;
+  --ink-soft: #b9b0a4;
+  --mark: #ff6b78;
+}
+/* Qwesty: the playroom, the shell's blue, the buttons' orange */
+:root[data-world='qwesty'] {
+  --bg: #fdfbf5;
+  --ink: #1f2a30;
+  --ink-soft: #5e686c;
+  --mark: #1f7a80;
+}
+:root[data-theme='dark'][data-world='qwesty'] {
+  --bg: #17201f;
+  --ink: #f8f1df;
+  --ink-soft: #b7bdb2;
+  --mark: #6fc9c4;
+}
+/* Elephant: window light on a warm wall, and the app's maroon */
+:root[data-world='elephant'] {
+  --bg: #fbf9f6;
+  --ink: #352b25;
+  --ink-soft: #6e625a;
+  --mark: #852727;
+  --wash: #b87a10; /* the app's yellow cards, so its panels aren't Huddle's pink */
+}
+:root[data-theme='dark'][data-world='elephant'] {
+  --bg: #1d1916;
+  --ink: #f5eee6;
+  --ink-soft: #bdaea3;
+  --mark: #e59a8b;
+  --wash: #e0b060;
+}
+
+/* one centered column: pictures and words both fill it */
+.k {
+  --page-x: max(28px, calc((100vw - 860px) / 2));
+  --tint: color-mix(in srgb, var(--wash, var(--mark)) 8%, var(--bg)); /* a light wash of the project's own color */
+}
+.k,
+.k-wait {
+  padding-top: calc(var(--page-y) + var(--nav-h) + var(--sp-4));
+}
+.k-wait {
+  min-height: 100svh;
+}
+.k img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.k figure,
+.k blockquote {
+  margin: 0;
+}
+.k figcaption {
+  margin-top: var(--sp-2);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+/* ── type ──
+   Three sizes only: title 24, section names 14, everything else 16. Weight and gray do the rest:
+   headers are semibold and dark, words under them regular and soft. */
+.k-h1,
+.k-h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: 0;
+}
+.k-h1 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+.k-h2 {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+/* a section's name: thin capitals, then a line to the edge */
+.k-label,
+.k-facts dt {
+  font: 400 14px/1.4 var(--font-body);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--mark);
+}
+.k-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+}
+.k-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.k-p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 4px 0 0;
+  text-wrap: pretty;
+}
+.k-back {
+  display: inline-block;
+  margin-bottom: var(--sp-2);
+  font-size: 16px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.k-back:hover {
+  color: var(--ink);
+}
+.k-link {
+  color: var(--ink);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* ── opening: the title, then the video, then the facts ── */
+.k-open {
+  padding: 0 var(--page-x);
+}
+.k-film {
+  position: relative;
+  margin-top: var(--sp-3);
+}
+.k-film video {
+  display: block;
+  width: 100%;
+  /* the videos are square: this keeps the middle, and leaves room for the facts on short screens */
+  aspect-ratio: 3 / 2;
+  max-height: max(340px, calc(100svh - 330px));
+  object-fit: cover;
+}
+/* replay and pause, for anything that moves on its own */
+.k-controls {
+  position: absolute;
+  right: var(--sp-2);
+  bottom: var(--sp-2);
+  z-index: 4;
+  display: flex;
+  gap: var(--sp-1);
+  transition: opacity 0.2s ease;
+}
+.k-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+}
+.k-controls svg {
+  fill: currentColor;
+}
+.k-controls .is-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.k-controls button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  :is(.k-film, .k-walk):not(:hover, :focus-within) .k-controls {
+    opacity: 0;
+  }
+}
+.k-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-3);
-  margin: var(--sp-6) 0 var(--sp-10);
-  max-width: none;
+  margin: var(--sp-3) 0 0;
+  font-size: 16px;
+  line-height: 1.55;
 }
-.cs-meta-row {
-  display: grid;
-  align-content: start;
-  gap: 4px;
+.k-facts dt {
+  margin-bottom: 4px;
 }
-.cs-meta dt {
-  font: 700 14px var(--font-body);
-  letter-spacing: 0.04em;
-  color: var(--ink);
-  margin-bottom: var(--sp-1);
-}
-.cs-meta dd {
+.k-facts dd {
   margin: 0;
-  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-/* sections */
-.cs-section {
-  margin-bottom: var(--sp-12);
+/* ── the section list ── */
+.k-contents {
+  display: none;
 }
-.cs-h2 {
-  /* section headings: Norman, like the homepage's "Selected work" */
-  font: 400 var(--type-h2) / 1.15 var(--font-display);
-  margin: 0 0 var(--sp-3);
+@media (min-width: 1240px) {
+  .k-contents {
+    position: fixed;
+    z-index: 2;
+    left: calc(var(--page-edge) + 3px); /* under the logo, whose drawing starts 3px into its box */
+    top: calc(var(--page-y) + var(--nav-h) + var(--sp-4));
+    display: block;
+    font-size: 16px;
+    transition: opacity 0.2s ease;
+  }
+  .k-contents nav {
+    display: grid;
+    gap: var(--sp-1);
+  }
+  .k-contents .k-back {
+    margin-bottom: var(--sp-3);
+  }
+  .k-open .k-back {
+    display: none; /* it's in the list */
+  }
+  .k-contents a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .k-contents a:hover,
+  .k-contents a[aria-current] {
+    color: var(--ink);
+  }
+  .k-contents a[aria-current] {
+    font-weight: 600;
+  }
 }
-.cs-h3 {
-  font-size: 17px;
-  font-weight: 700;
-  margin: var(--sp-6) 0 var(--sp-2);
+
+/* ── sections: header, a few words, then the thing itself ── */
+.k-sec {
+  padding: var(--sp-15) var(--page-x) 0;
+  scroll-margin-top: calc(-1 * var(--sp-10)); /* land near the section's header, past its top space */
 }
-.cs-p,
-.cs-list {
-  line-height: 1.75;
+.k-open + .k-sec {
+  padding-top: var(--sp-10);
+}
+.k-sub {
+  padding: var(--sp-10) var(--page-x) 0;
+}
+.k .k-learned {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* where work sits: a quiet panel for screens */
+.k-fig {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-8);
+}
+.k-fig {
+  background: var(--tint);
+}
+.k figure.k-fig {
+  margin-top: var(--sp-4);
+}
+/* outside containers are square; the mockups inside them keep their own rounded corners */
+.k-fig img {
+  border-radius: 12px;
+}
+.k-wide {
+  width: 100%;
+  margin-top: var(--sp-4);
+}
+.k blockquote {
+  margin-top: var(--sp-4);
+}
+.k blockquote p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--mark);
+  text-wrap: balance;
+}
+.k blockquote footer {
+  margin-top: var(--sp-1);
   color: var(--ink-soft);
-  margin: 0 0 var(--sp-3);
 }
-.cs-p strong,
-.cs-list strong,
-.cs-table strong {
+
+/* ── next project: built like the top of a page, so it reads as the start of the next one ── */
+.k-next {
+  display: block;
+  margin: var(--sp-15) var(--page-x) var(--sp-10);
+  text-decoration: none;
+}
+.k-next-text {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+.k-next-text strong {
+  font: 600 24px/1.3 var(--font-body);
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
-.cs-list {
-  padding-left: var(--sp-3);
+.k-next-arrow {
+  margin-left: auto;
+  font-size: 24px;
+  color: var(--ink);
+  transition: transform 0.2s ease;
 }
-.cs-list li + li {
-  margin-top: var(--sp-1);
+.k-next:hover .k-next-arrow {
+  transform: translateX(6px);
 }
-.cs-hmw {
-  font: 600 20px/1.4 var(--font-body);
-  color: var(--accent-ink);
-  margin: var(--sp-5) 0;
-  padding-left: var(--sp-3);
-  border-left: 3px solid var(--accent);
-}
-.cs-quote {
-  margin: var(--sp-4) 0;
-  padding: var(--sp-3);
-  background: var(--accent-tint);
-  border-left: 3px solid var(--accent);
-  font-style: italic;
-  line-height: 1.6;
-}
-.cs-quote.is-ph {
-  font-style: normal;
-  font-family: var(--font-body);
-  color: var(--ink-soft);
-  background: transparent;
-  border: 1px dashed var(--ph-edge);
-}
-
-/* tables */
-.cs-table-wrap {
-  overflow-x: auto;
-  margin: 0 0 var(--sp-3);
-}
-.cs-table {
+.k-next img {
   width: 100%;
-  border-collapse: collapse;
-  line-height: 1.5;
-}
-.cs-table th,
-.cs-table td {
-  text-align: left;
-  vertical-align: top;
-  padding: var(--sp-2);
-  border-bottom: 1px solid var(--line);
-}
-.cs-table th {
-  font: var(--text-caption) var(--font-body);
-  letter-spacing: 0.06em;
-  color: var(--accent-ink);
-  border-bottom: 1.5px solid var(--line-strong);
-}
-.cs-table td {
-  color: var(--ink-soft);
-}
-.cs-table td:first-child {
-  white-space: nowrap;
-}
-
-/* media and media slots */
-.cs-media {
-  margin: var(--sp-4) 0;
-  border-radius: 16px;
-  overflow: hidden;
-}
-.cs-media img,
-.cs-media video {
-  display: block;
-  width: 100%;
-  height: auto;
+  margin-top: var(--sp-2);
+  aspect-ratio: 21 / 9;
   object-fit: cover;
 }
-.cs-media-ph {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ph);
-  border: 1px dashed var(--ph-edge);
-  padding: var(--sp-4);
-  text-align: center;
+
+/* ── Huddle ─────────────────────────────────────────────────────────────────── */
+/* the two screens to see first, cut off at the bottom edge */
+.k-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: space-evenly;
+  padding-bottom: 0;
 }
-.cs-media-ph figcaption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-  max-width: 44ch;
-}
-.cs-media-kind {
-  font: var(--text-caption) var(--font-body);
-  letter-spacing: 0.06em;
-  color: var(--accent-ink);
-  border: 1px solid var(--accent-ink);
-  padding: 2px var(--sp-1);
-}
-.cs-media-label {
-  line-height: 1.5;
-}
-.cs-media-file {
-  font: var(--text-caption) var(--font-body);
-  color: var(--ink-soft);
-}
-/* rows of phone screens */
-.cs-phones {
-  margin: var(--sp-4) 0;
-  padding: var(--sp-5) var(--sp-4) var(--sp-3);
-  background: var(--ph);
-  border-radius: 16px;
-}
-.cs-phones-row {
-  display: flex;
-  justify-content: center;
-  gap: var(--sp-4);
-}
-.cs-phone {
-  flex: 0 1 260px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-}
-.cs-phone img {
-  display: block;
+.k .k-pair img {
   width: 100%;
-  height: auto;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  box-shadow: 0 12px 32px rgba(41, 35, 41, 0.18);
-  background: #fff;
-}
-.cs-phone-cap {
-  font: var(--text-caption) var(--font-body);
-  letter-spacing: 0.06em;
-  color: var(--accent-ink);
-  margin-top: var(--sp-1);
-}
-.cs-phones-label {
-  margin-top: var(--sp-2);
-  text-align: center;
-  font-size: var(--text-figcaption);
-  color: var(--ink-soft);
-}
-.cs-end {
-  padding-top: var(--sp-4);
-  border-top: 1.5px solid var(--line-strong);
+  aspect-ratio: 402 / 700;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 8px 32px rgba(33, 29, 25, 0.14);
 }
 
+/* what the interviews found: what worked, then each gap above the part of Huddle that answers it */
+.k h4 {
+  margin: 0;
+  font: 600 16px/1.5 var(--font-body);
+  color: var(--ink);
+}
+.fnd p,
+.acc p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.k-fig.fnd {
+  padding: var(--sp-5);
+}
+.fnd-ok {
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--mark) 30%, transparent);
+}
+.fnd ul,
+.acc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fnd ul {
+  margin-top: var(--sp-1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+/* gaps, screens and captions line up across the three columns */
+.fnd li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: var(--sp-2);
+}
+.fnd figcaption {
+  color: var(--ink);
+}
+.k .fnd img {
+  width: 100%;
+}
+.k-p.hud-after {
+  margin-top: var(--sp-2);
+}
+.fnd + .k-p.hud-after {
+  margin-top: var(--sp-4);
+}
+
+/* follow vs. join */
+.k-fig.acc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  margin-top: var(--sp-4);
+}
+.acc > li {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.acc p + p {
+  margin-top: var(--sp-1);
+}
+
+/* one feature at a time: the phone on the left, what it's doing on the right */
+.k-walk {
+  position: relative; /* its corner holds the replay and pause buttons */
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: center;
+  margin-top: var(--sp-4);
+  padding-right: var(--sp-6);
+  background: var(--tint);
+}
+.k-walk + .k-walk {
+  margin-top: var(--sp-3);
+}
+.clip {
+  padding: var(--sp-5) 0;
+}
+.clip-phone {
+  position: relative;
+  width: min(280px, 72%);
+  aspect-ratio: 402 / 874;
+  margin: 0 auto;
+  border-radius: 36px;
+  overflow: hidden;
+  background: #fff;
+  outline: 7px solid #1c1a18;
+  transform: translateZ(0); /* keeps the moving screens inside the rounded corners */
+}
+.clip-screen {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: #fff;
+}
+.clip-screen.is-last {
+  visibility: visible;
+  z-index: 1;
+}
+.clip-screen.is-on {
+  visibility: visible;
+  z-index: 2;
+}
+.k .clip-screen img {
+  width: 100%;
+  border-radius: 0;
+}
+.k .clip-screen .clip-nav {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.clip-screen.is-push {
+  animation: clip-push 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.clip-screen.is-fade {
+  animation: clip-fade 0.22s ease;
+}
+.clip-screen .is-scrolling {
+  animation: clip-scroll 1.5s cubic-bezier(0.45, 0, 0.25, 1);
+}
+@keyframes clip-push {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes clip-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes clip-scroll {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+.clip-finger {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 70%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(90, 86, 98, 0.42);
+  box-shadow: 0 4px 12px rgba(30, 20, 40, 0.28);
+  opacity: 0;
+  transition:
+    left 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.5s,
+    top 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.5s,
+    opacity 0.25s ease,
+    transform 0.16s ease;
+}
+.clip-finger.is-on {
+  opacity: 1;
+}
+.clip-finger.is-down {
+  transform: scale(0.78);
+}
+.hud-ways {
+  list-style: none;
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.hud-ways b {
+  display: block;
+  font-weight: 500;
+}
+/* the one on the phone right now */
+.hud-ways .is-now b {
+  color: var(--mark);
+}
+
+/* the same site in three places */
+.hud-same {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-5);
+}
+.k .hud-same img {
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(33, 29, 25, 0.12);
+}
+/* three ways to group people; the one I kept is in color */
+.grp {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.grp li {
+  display: grid;
+  align-content: start;
+}
+.grp svg {
+  width: 100%;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--tint);
+  fill: var(--mark);
+}
+.grp strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+/* the app's cards are white in both themes */
+.grp-card {
+  fill: #fff;
+  stroke: color-mix(in srgb, #dd1b33 35%, #fff);
+}
+.grp svg g {
+  fill: #dd1b33;
+}
+.grp svg text {
+  font: 500 14px var(--font-body);
+  fill: #3a3431;
+}
+.grp .is-chosen svg {
+  outline: 2px solid var(--mark);
+}
+.k .wordle {
+  margin: var(--sp-4) 0 0;
+}
+
+/* ── Qwesty ─────────────────────────────────────────────────────────────────── */
+.qw-quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+/* a room that stays put while the page scrolls through its track, and the toy acts out the story inside it */
+.qw-toy {
+  height: 520svh;
+  margin-top: var(--sp-4);
+}
+.qw-stage {
+  --come: 1;
+  --go: 0;
+  --back: 0;
+  position: sticky;
+  top: 96px;
+  height: min(calc(100svh - 136px), 760px);
+  overflow: hidden;
+}
+.k .qw-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+}
+.qw-canvas,
+.qw-still {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 64%;
+  height: 100%;
+  object-fit: contain;
+}
+/* the captions share one spot on the wall and take turns */
+.qw-steps {
+  position: absolute;
+  z-index: 1;
+  left: var(--sp-5);
+  top: var(--sp-5);
+  display: grid;
+  width: 36%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qw-steps li {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.qw-stage[data-step='0'] li:nth-child(1),
+.qw-stage[data-step='1'] li:nth-child(2),
+.qw-stage[data-step='2'] li:nth-child(3),
+.qw-stage[data-step='3'] li:nth-child(4),
+.qw-stage[data-step='4'] li:nth-child(5),
+.qw-stage[data-step='5'] li:nth-child(6) {
+  opacity: 1;
+}
+/* what the toy says out loud: a bubble with its tail toward the toy */
+.k .qw-says {
+  position: relative;
+  width: fit-content;
+  max-width: 272px;
+  margin: var(--sp-5) 0 0;
+  padding: var(--sp-2) 20px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+  box-shadow: 0 8px 32px rgba(33, 29, 25, 0.16);
+  transform: scale(0.7);
+  transform-origin: 100% 60%;
+  transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.qw-says::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - 4px);
+  top: calc(60% - 12px);
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  clip-path: path('M0 0 Q8 10 24 14 Q10 20 0 22Z');
+}
+.qw-stage[data-step='1'] li:nth-child(2) .qw-says,
+.qw-stage[data-step='2'] li:nth-child(3) .qw-says,
+.qw-stage[data-step='3'] li:nth-child(4) .qw-says {
+  transform: none;
+}
+/* stars fly out from behind the toy when the quests are done */
+.qw-stars {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 64%;
+  pointer-events: none;
+}
+.qw-stars svg {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  transition:
+    left 0.6s cubic-bezier(0.22, 1.2, 0.36, 1),
+    top 0.6s cubic-bezier(0.22, 1.2, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1.2, 0.36, 1),
+    opacity 0.2s ease;
+  transition-delay: calc(var(--i) * 30ms);
+}
+.qw-stage[data-step='4'] .qw-stars svg {
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+}
+/* the room is the same picture in dark mode, so the words on it stay dark too */
+.k .qw-steps :is(h3, p) {
+  color: #1c2826;
+}
+.k .qw-note {
+  position: absolute;
+  z-index: 1;
+  right: var(--sp-3);
+  top: 56%;
+  max-width: 212px;
+  margin: 0;
+  padding: var(--sp-2);
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2a30;
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 8px 32px rgba(33, 29, 25, 0.16);
+}
+.qw-note b {
+  display: block;
+  color: #1f7a80;
+}
+/* in from the side, then into the toy's screen */
+.qw-note.is-sent {
+  opacity: calc(var(--come) * (1 - var(--go)));
+  transform: translate(calc((1 - var(--come)) * 120% - var(--go) * 90px), calc(var(--go) * -160px))
+    scale(calc(1 - var(--go) * 0.8));
+}
+.qw-note.is-back {
+  opacity: var(--back);
+  transform: translate(calc((1 - var(--back)) * -90px), calc((1 - var(--back)) * -160px))
+    scale(calc(0.2 + var(--back) * 0.8));
+}
+/* opening the notification shows the summary in the same spot */
+.qw-note.is-sum {
+  min-width: 168px;
+  opacity: 0;
+}
+.qw-note:is(.is-back, .is-sum) {
+  transition: opacity 0.25s ease;
+}
+.qw-stage[data-step='5'] .is-back {
+  opacity: 0;
+}
+.qw-stage[data-step='5'] .is-sum {
+  opacity: 1;
+}
+
+.k-ask {
+  text-align: center;
+}
+.k-ask h3 {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.k .qw-after {
+  margin-top: var(--sp-2);
+}
+.k .qw-board {
+  margin-top: var(--sp-4);
+}
+.k .qw-board img {
+  width: 100%;
+}
+/* the two pictures stand on their own, with no panel around them */
+.qw-brand {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.k .qw-brand > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qw-brand > div {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.k .qw-brand > div img {
+  width: 76%;
+  margin: auto;
+}
+.qw-brand ul {
+  display: flex;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qw-brand li {
+  flex: 1;
+}
+.k .qw-under {
+  margin-top: var(--sp-3);
+}
+/* one measure, one color: the numbers sit inside the end of each bar */
+.qw-chart dl {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+.qw-chart dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--sp-3);
+  align-items: center;
+}
+.qw-chart dt,
+.qw-chart dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.qw-chart dd {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.qw-chart dd span {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--mark);
+  color: var(--bg);
+  font-weight: 600;
+  text-align: right;
+}
+/* each quote in its own box, with what we took from it underneath */
+.k .qw-found {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+}
+.qw-found li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: var(--sp-2);
+}
+.k .qw-found blockquote {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-3);
+  background: var(--tint);
+}
+/* a web page in a walkthrough fills the column, like the opening video */
+.qw-site .clip {
+  padding: 0;
+}
+.k .clip-page.clip-phone {
+  width: 100%;
+  border-radius: 0;
+  outline: none;
+}
+
+/* ── Elephant ───────────────────────────────────────────────────────────────── */
+.k .el-demo {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.k .el-demo > .el-device {
+  margin: var(--sp-5) auto;
+}
+.el-device {
+  margin: 0 auto;
+  width: 370px;
+  height: 740px;
+  border-radius: 44px;
+  overflow: hidden;
+  background: #faf8f7;
+  outline: 8px solid #2b2420;
+}
+.el-device iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* the app's own words, in the app's own typeface */
+.el-swap {
+  display: grid;
+  gap: var(--sp-4);
+  font-family: 'Space Grotesk', var(--font-body);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.el-swap > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+.el-swap dt {
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+.el-swap s {
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 2px;
+}
+.el-swap dd {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.k .el-brand img {
+  width: 100%;
+}
+
+/* ── tablets and phones ── */
 @media (max-width: 899px) {
-  .cs-meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-4) var(--sp-3);
+  .k-film video {
+    aspect-ratio: 1;
   }
-  .cs-media {
-    border-radius: 12px;
+  .k-facts {
+    grid-template-columns: 1fr 1fr;
   }
-  .cs-media-ph {
-    padding: var(--sp-2);
+  .k-fig {
+    padding: var(--sp-4) var(--sp-3);
   }
-  .cs-media-label {
-    font-size: 14px;
+  .k-pair {
+    gap: var(--sp-2);
+    padding-bottom: 0;
   }
-  .cs-table td:first-child {
-    white-space: normal;
+  .fnd ul,
+  .k-fig.acc,
+  .k-walk,
+  .hud-same,
+  .grp {
+    grid-template-columns: minmax(0, 1fr);
   }
-  /* phones scroll sideways inside their band instead of shrinking to stamps */
-  .cs-phones {
-    padding: var(--sp-4) 0 var(--sp-3);
+  .k-fig.fnd,
+  .k-fig.acc {
+    padding: var(--sp-3);
   }
-  .cs-phones-row {
-    justify-content: flex-start;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 0 var(--sp-3) var(--sp-3);
+  .acc > li {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+  .k-walk {
+    gap: 0;
+    padding: 0 var(--sp-3) var(--sp-8); /* room under the words for the buttons */
+  }
+  .hud-same {
+    justify-items: center;
+  }
+  .hud-same figure {
+    width: min(100%, 260px);
+  }
+  .grp svg {
+    max-width: 420px;
+  }
+  .qw-quotes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+  .k .k-pair img {
+    border-radius: 18px 18px 0 0;
+  }
+  .el-swap > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .k .k-learned,
+  .k .el-demo,
+  .k .qw-found,
+  .qw-brand {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k .qw-found {
+    row-gap: var(--sp-4);
+  }
+  .qw-brand {
+    gap: var(--sp-2);
+  }
+  .k .qw-brand > div img {
+    width: 180px;
+    margin: var(--sp-5) auto;
+  }
+  /* small screens get closer, so the sketches can be read */
+  .k .qw-board img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 78% 50%;
+  }
+  .k .qw-map img {
+    object-position: 100% 50%;
+  }
+  .qw-chart dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .qw-toy {
+    height: 460svh;
+  }
+  .qw-stage {
+    top: 80px;
+    height: min(calc(100svh - 104px), 720px);
+  }
+  /* the words go across the top of the wall, with the toy under them */
+  .k .qw-room {
+    object-position: 12% 50%;
+  }
+  .qw-steps {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    top: var(--sp-3);
+    width: auto;
+  }
+  .qw-canvas,
+  .qw-still,
+  .qw-stars {
+    inset: auto 0 0;
+    width: 100%;
+    height: 64%;
+  }
+  /* the toy is under the bubble here, so the tail points down */
+  .k .qw-says {
+    max-width: 300px;
+    margin: var(--sp-2) auto 0;
+    padding: 12px var(--sp-2);
+    transform-origin: 50% 100%;
+  }
+  .qw-says::after {
+    left: calc(50% - 12px);
+    top: calc(100% - 4px);
+    clip-path: path('M2 0 Q4 14 12 24 Q14 10 24 0Z');
+  }
+  .k .qw-note {
+    top: 68%;
+    right: var(--sp-2);
+    max-width: 156px;
+    padding: 12px;
+  }
+  .el-device {
+    width: min(100%, 390px);
+    height: min(740px, 86svh);
+    outline-width: 6px;
+  }
+}
+/* tablets have room for three small screens in a row */
+@media (min-width: 600px) and (max-width: 899px) {
+  .fnd ul,
+  .hud-same,
+  .grp {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--sp-3);
   }
-  .cs-phone {
-    flex: 0 0 64%;
-    scroll-snap-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-next-arrow,
+  .k-controls,
+  .k-contents,
+  .k .qw-says,
+  .qw-stars svg,
+  .clip-finger {
+    transition: none;
   }
-  .cs-phones-row:has(.cs-phone:only-child) {
-    justify-content: center;
+  .clip-screen,
+  .clip-screen img {
+    animation: none !important;
   }
 }

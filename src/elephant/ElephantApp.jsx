@@ -105,8 +105,13 @@ export default function ElephantApp() {
   const snapshot = useCallback(() => stateRef.current, [])
 
   const afterSplash = useCallback(() => {
+    // embedded in the case study (/garden/elephant?try): skip sign-up, start on the first task
+    if (location.search === '?try' && !stateRef.current.user) {
+      dispatch({ type: 'signUp', name: 'You' })
+      return nav.reset('create', { first: true })
+    }
     nav.reset(stateRef.current.user ? 'home' : 'intro')
-  }, [nav])
+  }, [nav, dispatch])
 
   // friends joining your groups while the app is open
   const seen = useRef(null)

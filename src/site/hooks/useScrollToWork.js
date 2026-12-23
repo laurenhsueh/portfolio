@@ -7,9 +7,14 @@ export function useScrollToWork(route, workRoute) {
     const el = document.getElementById('work')
     if (!el) return
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
-      el.focus({ preventScroll: true })
-    })
+    const go = () =>
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+        el.focus({ preventScroll: true })
+      })
+    go()
+    // clicking the link again while already on it (say, after scrolling back up to the poster)
+    addEventListener('routechange', go)
+    return () => removeEventListener('routechange', go)
   }, [route, workRoute])
 }

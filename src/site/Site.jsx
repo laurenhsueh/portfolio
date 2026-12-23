@@ -8,7 +8,6 @@ import { useHashRoute } from './hooks/useHashRoute'
 import Home from './pages/Home'
 import Garden from './pages/Garden'
 import About from './pages/About'
-import CaseStudy from './pages/CaseStudy'
 import { CASE_STUDIES } from './content/caseStudies'
 import { useScrollReveal } from './motion/useScrollReveal'
 
@@ -71,11 +70,16 @@ export default function Site() {
     )
   }
 
-  const study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)\/?$/)?.[1]]
+  const Study = CASE_STUDIES[route.match(/^\/work\/([\w-]+)\/?$/)?.[1]]
 
   let page
   let home = false
-  if (study) page = <CaseStudy key={study.id} study={study} />
+  if (Study)
+    page = (
+      <Suspense fallback={<div className="k-wait" />}>
+        <Study />
+      </Suspense>
+    )
   else if (route.startsWith('/garden')) page = <Garden />
   else if (route.startsWith('/about')) page = <About />
   else {

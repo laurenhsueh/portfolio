@@ -13,11 +13,15 @@ const STEPS = [
   ['Parents type in what needs to get done'],
   ['Qwesty turns the tasks into a story', 'Hello, Princess! Your Cinderella adventure is beginning.'],
   [
-    'Kids do their own chores to help Cinderella',
+    'Kids do their tasks to progress the story',
     'Oh no! Her stepmother won’t let her go to the ball until the house is clean. Can you help?',
   ],
   [
-    'Kids act out the ending with their hands',
+    'Qwesty takes a picture of the finished tasks',
+    'You made your bed and cleaned your room! Hold me up for a picture.',
+  ],
+  [
+    'Unique interactions make the experience fun',
     'Great job! Now let’s put our hands together and wish to go to the ball.',
   ],
   ['When they finish, their parent gets a notification'],
@@ -258,9 +262,18 @@ export default function Qwesty() {
               <b>Qwesty</b> All done! See how it went.
             </p>
             <p className="qw-note is-sum">
-              <b>How it went</b> Room cleaned
-              <br />
-              Bed made
+              <img
+                src={`${IMG}tidy-room.webp`}
+                alt="A made bed and toys put away"
+                width="720"
+                height="480"
+                loading="lazy"
+              />
+              <span>
+                <b>How it went</b> Room cleaned
+                <br />
+                Bed made
+              </span>
             </p>
           </div>
         </div>

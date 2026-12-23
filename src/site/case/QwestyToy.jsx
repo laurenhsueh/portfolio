@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
 const IMG = '/case-studies/qwesty/'
-const SCREENS = ['hello', 'story', 'tasks', 'wish', 'ball'].map((n) => `${IMG}screen-${n}.webp`)
+const SCREENS = ['hello', 'story', 'tasks', 'photo', 'wish', 'ball'].map((n) => `${IMG}screen-${n}.webp`)
 const UNIT = 20 // the model is 15 cm tall in meters; this makes it about 3 units
 
 // One pose per caption in Qwesty.jsx. `look` is the spot on the toy (model units) that sits in the
@@ -14,10 +14,12 @@ const POSES = [
   { look: [0, 0.008], rot: [0.05, -0.35, -0.14], zoom: 0.86, screen: 0 },
   { look: [0, 0.018], rot: [0, 0.14, 0.04], zoom: 1.12, screen: 1 },
   { look: [0, 0.02], rot: [-0.04, -0.12, -0.03], zoom: 1.16, screen: 2 },
-  { look: [0, 0.016], rot: [0.06, 0.38, 0.12], zoom: 1.1, screen: 3 },
-  { look: [0, 0.012], rot: [0, Math.PI * 2 - 0.15, -0.06], zoom: 1.05, screen: 4 },
+  { look: [0, 0.016], rot: [0.02, 0.1, 0.02], zoom: 1.16, screen: 3 },
+  { look: [0, 0.016], rot: [0.06, 0.38, 0.12], zoom: 1.1, screen: 4 },
+  { look: [0, 0.012], rot: [0, Math.PI * 2 - 0.15, -0.06], zoom: 1.05, screen: 5 },
   { look: [0, 0.008], rot: [0.05, Math.PI * 2 + 0.3, 0.12], zoom: 0.86, screen: 0 },
 ]
+const PHOTO = 3 // the pose where the toy takes a picture
 const ease = (t) => t * t * (3 - 2 * t)
 
 /** The front of the screen part: its centre and tilt, read off the model so the picture sits right on it. */
@@ -57,6 +59,8 @@ function Toy({ progress, still }) {
   const spin = useRef()
   const face = useRef()
   const now = useRef(null)
+  const flash = useRef(0)
+  const shotTaken = useRef(false)
 
   const { model, plane } = useMemo(() => {
     const m = scene.clone(true)
@@ -108,6 +112,12 @@ function Toy({ progress, still }) {
       face.current.map = shot
       face.current.needsUpdate = true
     }
+    // the camera goes off once as the pose settles: the picture blows out to white, then clears by itself
+    const inShot = raw > PHOTO - 0.15 && raw < PHOTO + 0.5
+    if (inShot && !shotTaken.current && !still) flash.current = 1
+    shotTaken.current = inShot
+    flash.current *= Math.exp(-dt * 6)
+    face.current.color.setScalar(1 + flash.current * 6)
   })
 
   return (

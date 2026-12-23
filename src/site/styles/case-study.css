@@ -625,7 +625,7 @@
 
 /* a room that stays put while the page scrolls through its track, and the toy acts out the story inside it */
 .qw-toy {
-  height: 520svh;
+  height: 600svh;
   margin-top: var(--sp-4);
 }
 .qw-stage {
@@ -675,7 +675,8 @@
 .qw-stage[data-step='2'] li:nth-child(3),
 .qw-stage[data-step='3'] li:nth-child(4),
 .qw-stage[data-step='4'] li:nth-child(5),
-.qw-stage[data-step='5'] li:nth-child(6) {
+.qw-stage[data-step='5'] li:nth-child(6),
+.qw-stage[data-step='6'] li:nth-child(7) {
   opacity: 1;
 }
 /* what the toy says out loud: a bubble with its tail toward the toy */
@@ -708,7 +709,8 @@
 }
 .qw-stage[data-step='1'] li:nth-child(2) .qw-says,
 .qw-stage[data-step='2'] li:nth-child(3) .qw-says,
-.qw-stage[data-step='3'] li:nth-child(4) .qw-says {
+.qw-stage[data-step='3'] li:nth-child(4) .qw-says,
+.qw-stage[data-step='4'] li:nth-child(5) .qw-says {
   transform: none;
 }
 /* stars fly out from behind the toy when the quests are done */
@@ -735,7 +737,7 @@
     opacity 0.2s ease;
   transition-delay: calc(var(--i) * 30ms);
 }
-.qw-stage[data-step='4'] .qw-stars svg {
+.qw-stage[data-step='5'] .qw-stars svg {
   left: calc(var(--x) * 1%);
   top: calc(var(--y) * 1%);
   opacity: 1;
@@ -775,18 +777,36 @@
   transform: translate(calc((1 - var(--back)) * -90px), calc((1 - var(--back)) * -160px))
     scale(calc(0.2 + var(--back) * 0.8));
 }
-/* opening the notification shows the summary in the same spot */
-.qw-note.is-sum {
-  min-width: 168px;
+/* the picture it took and what got done: left of the toy, just over the edge of its handle */
+.k .qw-note.is-sum {
+  top: 50%;
+  right: 31.8%;
+  width: 212px;
   opacity: 0;
+}
+/* the toy moves up at the end, so the card fits under its screen */
+.qw-canvas {
+  transition: transform 0.5s ease;
+}
+.qw-stage[data-step='6'] .qw-canvas {
+  transform: translateY(-10%);
+}
+.k .qw-note img {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+.qw-note span {
+  display: block;
 }
 .qw-note:is(.is-back, .is-sum) {
   transition: opacity 0.25s ease;
 }
-.qw-stage[data-step='5'] .is-back {
+.qw-stage[data-step='6'] .is-back {
   opacity: 0;
 }
-.qw-stage[data-step='5'] .is-sum {
+.k .qw-stage[data-step='6'] .is-sum {
   opacity: 1;
 }
 
@@ -1049,7 +1069,7 @@
     gap: 4px;
   }
   .qw-toy {
-    height: 460svh;
+    height: 530svh;
   }
   .qw-stage {
     top: 80px;
@@ -1090,6 +1110,18 @@
     max-width: 156px;
     padding: 12px;
   }
+  .qw-stage[data-step='6'] .qw-canvas {
+    transform: translateY(-22%);
+  }
+  .k .qw-note.is-sum {
+    top: 61%;
+    right: 48%;
+    width: min(164px, calc(52% - 12px));
+    max-width: none;
+  }
+  .k .qw-note.is-sum img {
+    margin-bottom: 8px;
+  }
   .el-device {
     width: min(100%, 390px);
     height: min(740px, 86svh);
@@ -1110,6 +1142,7 @@
   .k-controls,
   .k-contents,
   .k .qw-says,
+  .qw-canvas,
   .qw-stars svg,
   .clip-finger {
     transition: none;

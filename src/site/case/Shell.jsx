@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PROJECTS } from '../content/projects'
 import { Film } from './Film'
+import LessonIcon from './LessonIcon'
 
 // The parts every case study shares: the opening, the section list, and the link to the next one.
 // Everything in between is laid out by hand in each study's own file, so no two pages look alike.
@@ -53,14 +54,17 @@ export function HowMightWe({ children }) {
   )
 }
 
-/** What the project taught me: [lesson, why], side by side. */
+/** What the project taught me: a card each, as [icon, lesson, why]. */
 export function Takeaways({ items }) {
   return (
     <ul className="k-learned">
-      {items.map(([lesson, why]) => (
+      {items.map(([icon, lesson, why]) => (
         <li key={lesson}>
-          <h3 className="k-h2">{lesson}</h3>
-          <p className="k-p">{why}</p>
+          <LessonIcon name={icon} />
+          <div>
+            <h3 className="k-h2">{lesson}</h3>
+            <p className="k-p">{why}</p>
+          </div>
         </li>
       ))}
     </ul>

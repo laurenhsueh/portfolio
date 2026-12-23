@@ -331,14 +331,17 @@ export default function Qwesty() {
         <Takeaways
           items={[
             [
+              'focus',
               'Be specific about the product',
               'We started with a toy that could recognize and teach anything, which was too much. It made sense once we picked one thing, turning tasks into stories.',
             ],
             [
+              'measure',
               'Consider feasibility early',
               'It wasn’t realistic with the resources we had. Two students couldn’t cover the hardware, and we struggled to find engineers. Next time I’d find that out before designing all of it.',
             ],
             [
+              'people',
               'Know and test with your users',
               'We had more than one, including parents, kids, and teachers, and they each wanted something different. Testing with all of them keeps you from building something nobody wants.',
             ],

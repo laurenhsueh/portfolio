@@ -281,14 +281,17 @@ export default function Huddle() {
         <Takeaways
           items={[
             [
+              'crowded',
               'It’s hard to fit this much into one app',
               'Leadership had a lot of goals, and I tried to incorporate all of them in a cohesive way. However, next time I’d push harder for the features that connect people across job sites, because too many features can make an app more confusing.',
             ],
             [
+              'foundation',
               'Build the foundation first',
               'As a product manager, I had to decide which features went out first. We started with the feed, because communities and the map don’t work without the posts and data behind it.',
             ],
             [
+              'handoff',
               'Make handoff easier for developers',
               'I made PDFs to explain my changes. Now I know design tokens and good documentation would keep the design and the code connected from the start.',
             ],

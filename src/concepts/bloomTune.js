@@ -227,7 +227,10 @@ const load = (theme) => {
     const all = readAll()
     // dark holds the shared position when the two disagree (it's the one tuned last)
     const forced = (all[theme]?._rev ?? 0) < REV ? FORCE[theme] : {}
-    const { _rev, ...saved } = all[theme] ?? {}
+    const { _rev, ...kept } = all[theme] ?? {}
+    // a save holding the other theme's colours (an old bug wrote those) is no good
+    const other = DEFAULTS[theme === 'light' ? 'dark' : 'light']
+    const saved = kept.startBg === other.startBg ? {} : kept
     return { ...DEFAULTS[theme], ...saved, ...pick(all.dark, SHARED), ...forced }
   } catch {
     return { ...DEFAULTS[theme] }
@@ -356,11 +359,18 @@ const schema = (v, light) => ({
   Type: folder({ text: { value: v.text, label: 'text' } }),
 })
 
-/** The panel for `theme`. Returns its live values, and a ref (complete, with `points`) for the renderer. */
-export function useBloomTune(theme, { onReplay }) {
+// what every visitor sees: fixed, so nothing saved in a browser can change the homepage
+const FINAL = Object.fromEntries(['light', 'dark'].map((t) => [t, { ...DEFAULTS[t], ...FORCE[t], points: POINTS[t] }]))
+
+/**
+ * The panel for `theme`. Returns its live values, and a ref (complete, with `points`) for the renderer.
+ * Without `tuning` (the homepage) those are always the theme's final values, and nothing is saved.
+ */
+export function useBloomTune(theme, { onReplay, tuning }) {
   const light = theme === 'light'
   const ref = useRef(null)
-  const shown = useRef(theme) // whose values the panel holds right now
+  // whose values the panel holds right now: unknown at first, as it keeps the last ones from before a page change
+  const shown = useRef(null)
   const replay = useRef(onReplay)
   replay.current = onReplay
 
@@ -384,8 +394,8 @@ export function useBloomTune(theme, { onReplay }) {
 
   // keep what's tuned (before the switch below, so a theme change never saves the old values under the new theme)
   useEffect(() => {
-    if (shown.current === theme) save(theme, values)
-  }, [theme, values])
+    if (tuning && shown.current === theme) save(theme, values)
+  }, [theme, values, tuning])
   useEffect(() => {
     if (shown.current !== theme) {
       shown.current = theme
@@ -397,7 +407,7 @@ export function useBloomTune(theme, { onReplay }) {
   // those under the new theme is the flash. So until the panel has caught up (its colours match the
   // new theme's saved ones, or it has updated twice since), draw the new theme's saved values directly.
   const fresh = useMemo(() => load(theme), [theme])
-  const sync = useRef({ theme, ok: true, seen: values, changes: 0 })
+  const sync = useRef({ theme, ok: false, seen: values, changes: 0 })
   if (sync.current.theme !== theme) sync.current = { theme, ok: false, seen: values, changes: 0 }
   if (!sync.current.ok) {
     if (values !== sync.current.seen) {
@@ -408,7 +418,7 @@ export function useBloomTune(theme, { onReplay }) {
     const matches = ['startBg', 'c1', 'c3', 'text'].every((k) => !(k in fresh) || !(k in values) || same(values[k], fresh[k]))
     if (matches || sync.current.changes >= 2) sync.current.ok = true
   }
-  const v = sync.current.ok ? { ...DEFAULTS[theme], ...values, points: POINTS[theme] } : { ...fresh, points: POINTS[theme] }
+  const v = !tuning ? FINAL[theme] : sync.current.ok ? { ...DEFAULTS[theme], ...values, points: POINTS[theme] } : { ...fresh, points: POINTS[theme] }
   ref.current = v
   return [v, ref]
 }

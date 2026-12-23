@@ -165,9 +165,9 @@ export default function BloomConcept({ theme, replay, onReplay, onToggleTheme, h
     io.observe(el)
     return () => io.disconnect()
   }, [home])
-  const [v, tune] = useBloomTune(theme, { onReplay })
   // the tuning panel: always on the prototype page; on the homepage only with ?tune in the URL
   const tuning = typeof location !== 'undefined' && new URLSearchParams(location.search).has('tune')
+  const [v, tune] = useBloomTune(theme, { onReplay, tuning: !home || tuning })
 
   // a replay restarts the intro; a theme switch doesn't (the new theme radiates in over the settled page)
   useEffect(() => {

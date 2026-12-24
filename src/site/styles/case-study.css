@@ -861,6 +861,54 @@
   opacity: 1;
 }
 
+/* the scene fills the screen and stays put, so this says there is more; the line fills as the story plays */
+.k .qw-more {
+  position: absolute;
+  z-index: 1;
+  left: var(--sp-5);
+  bottom: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 20px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c2826;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  box-shadow: 0 8px 32px rgba(33, 29, 25, 0.16);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.qw-more::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #1f7a80;
+  transform: scaleX(var(--at, 0));
+  transform-origin: 0 50%;
+}
+.qw-more svg {
+  fill: none;
+  stroke: #1f7a80;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: qw-more 1.6s ease-in-out infinite;
+}
+@keyframes qw-more {
+  50% {
+    transform: translateY(4px);
+  }
+}
+.k .qw-stage[data-step='6'] .qw-more {
+  opacity: 0;
+}
+
 .k-ask {
   text-align: center;
 }
@@ -1295,6 +1343,12 @@
   .qw-stage[data-step='6'] .qw-canvas {
     transform: translateY(-22%);
   }
+  .k .qw-more {
+    left: var(--sp-2);
+    bottom: var(--sp-2);
+    padding: 8px 16px;
+    font-size: 14px;
+  }
   .k .qw-note.is-sum {
     top: 61%;
     right: 48%;
@@ -1715,7 +1769,8 @@
     transition: none;
   }
   .clip-screen,
-  .clip-screen img {
+  .clip-screen img,
+  .qw-more svg {
     animation: none !important;
   }
 }

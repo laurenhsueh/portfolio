@@ -301,6 +301,12 @@ export default function Qwesty() {
                 Bed made
               </span>
             </p>
+            <p className="qw-more" aria-hidden="true">
+              Keep scrolling
+              <svg viewBox="0 0 16 16" width="16" height="16">
+                <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" />
+              </svg>
+            </p>
           </div>
         </div>
       </section>

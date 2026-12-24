@@ -153,6 +153,7 @@ export default function QwestyToy({ trackRef }) {
       const p = done * (last + 1) - 0.6
       progress.current = p
       stage.dataset.step = Math.round(Math.min(Math.max(p, 0), last))
+      stage.style.setProperty('--at', ramp(p, -0.6, last)) // how far through the story, for the scroll cue
       // the parent's message slides in, then goes into the toy; a notification comes back out (case-study.css)
       stage.style.setProperty('--come', ramp(p, -0.5, -0.1))
       stage.style.setProperty('--go', ramp(p, 0.2, 0.55))

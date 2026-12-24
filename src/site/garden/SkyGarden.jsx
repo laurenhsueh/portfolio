@@ -43,7 +43,7 @@ export default function SkyGarden({ theme, onFail }) {
   // coming back from a project, it opens where you left it
   const [start] = useState(() => {
     const was = windows.find((w) => w.href === lastProject())
-    if (!was) return { x: phone ? 0 : -0.6, y: phone ? 1 : 0.5, glide: 2.4 }
+    if (!was) return { x: phone ? bounds.x[0] : 0.2, y: phone ? 1 : 0.5, glide: 2.4 }
     return backAt(was)
   })
   const view = useRef({ mx: 0, my: 0, show: 1, ...start })

@@ -6,6 +6,18 @@ import { CONTACT } from './content/contact'
 export default function PhoneMenu({ here, theme }) {
   const box = useRef(null)
   const close = () => box.current.close()
+  // the button's outline is for people using a keyboard, not a finger (nav.css)
+  useEffect(() => {
+    const root = document.documentElement
+    const key = () => root.classList.add('by-key')
+    const touch = () => root.classList.remove('by-key')
+    addEventListener('keydown', key)
+    addEventListener('pointerdown', touch)
+    return () => {
+      removeEventListener('keydown', key)
+      removeEventListener('pointerdown', touch)
+    }
+  }, [])
   // turned sideways into the wide layout, the menu is back in the header
   useEffect(() => {
     const wide = matchMedia('(min-width: 701px)')
@@ -23,7 +35,13 @@ export default function PhoneMenu({ here, theme }) {
         onClick={() => box.current.showModal()}
       >
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          <path
+            d="M4 6.5h16M4 12h16M4 17.5h16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
       <dialog ref={box} className={`pmenu is-${theme}`} aria-label="Menu">

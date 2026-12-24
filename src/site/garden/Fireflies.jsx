@@ -34,7 +34,8 @@ const frag = /* glsl */ `
     float r = length(gl_PointCoord - 0.5) * 2.0;
     float core = smoothstep(0.26, 0.08, r);
     float halo = exp(-r * r * 5.0) * smoothstep(1.0, 0.7, r);
-    vec3 c = mix(mix(vec3(1.0, 0.5, 0.36), vec3(1.0, 0.66, 0.55), uDark), vec3(1.0, 0.97, 0.86), core);
+    // light: pure white. Dark: warm, with a bright middle
+    vec3 c = mix(vec3(1.0), mix(vec3(1.0, 0.66, 0.55), vec3(1.0, 0.97, 0.86), core), uDark);
     float a = max(core, halo * mix(0.75, 0.6, uDark)) * vOn;
     gl_FragColor = vec4(c * a, a * mix(1.0, 0.25, uDark)); // solid enough to show on the pale sky, light on the dark one
   }`

@@ -1,23 +1,10 @@
-import LogoMark from '../LogoMark'
 import { useOnScreen } from '../hooks/useOnScreen'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useEffect, useRef } from 'react'
 import '../styles/about.css'
 
-const G = '/garden/'
-const C = '/case-studies/'
-
-// STAND-INS, until Lauren sends the real ones: the portrait (`Portrait`), dancing videos (the first two
-// under "When I'm not designing"), and a photo of the cat (`Cat`).
-
-const Portrait = () => (
-  <div className="ab-portrait" aria-hidden="true">
-    <LogoMark size={128} />
-  </div>
-)
-
-/** A small loop that plays while you can see it. */
-function Loop({ clip, src, alt }) {
+/** A small silent loop that plays while you can see it. The still next to it has the same name. */
+function Loop({ src, alt }) {
   const video = useRef(null)
   const seen = useOnScreen(video)
   const reduced = useReducedMotion()
@@ -25,61 +12,92 @@ function Loop({ clip, src, alt }) {
     if (seen && !reduced) video.current.play().catch(() => {})
     else video.current.pause()
   }, [seen, reduced])
-  return <video ref={video} src={clip} poster={src} muted loop playsInline preload="none" aria-label={alt} />
+  return (
+    <video
+      ref={video}
+      src={src.replace('.webp', '.mp4')}
+      poster={src}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-label={alt}
+    />
+  )
 }
 
-const Cat = () => (
-  <svg className="ab-cat" viewBox="0 0 300 400" role="img" aria-label="A drawing of a sleeping cat">
-    <path d="M62 262c-14-62 32-104 92-104 62 0 96 44 88 98-6 40-42 58-92 58-46 0-80-14-88-52Z" />
-    <path d="M70 236c-10-22-14-52-10-74l26 22c10-4 24-4 34 0l26-20c4 22 0 50-10 70-12 18-52 20-66 2Z" />
-    <path d="M84 216q7 7 14 0M112 216q7 7 14 0M101 228q4 4 8 0" />
-    <path d="M240 266c14 24 2 50-28 54-40 6-92 4-118-12" />
+const PokeBall = () => (
+  <svg className="ab-ball" viewBox="0 0 24 24" role="img" aria-label="Poké Ball">
+    <circle cx="12" cy="12" r="10.5" fill="#fff" />
+    <path d="M1.5 12a10.5 10.5 0 0 1 21 0Z" fill="#e3353f" />
+    <path d="M1.5 12h21" />
+    <circle cx="12" cy="12" r="10.5" fill="none" />
+    <circle cx="12" cy="12" r="3.4" fill="#fff" />
   </svg>
 )
 
+// The words are Lauren's own. Pictures go three across; `flat` ones are landscape.
+const pic = (id, name, alt, more) => ({ src: `/about/${id}.webp`, name, alt, ...more })
 const STORY = [
   {
-    title: 'It started with art',
-    text: 'I’ve made art my whole life. I did a lot of painting and a lot of character art, and that’s where my love for design comes from.',
+    title: 'It started with traditional art',
+    text: [
+      'My love for creating started with traditional art. Over the years, I’ve explored all kinds of mediums: painting, watercolor, charcoal, sketching, sculpture, Chinese painting, and character illustration. I loved experimenting with different materials and discovering all the ways I could bring something from my imagination onto paper (or anything else I could get my hands on).',
+    ],
     pics: [
-      { src: `${G}paintings/sunflowers.webp`, alt: 'My painting of sunflowers in a jug by a window' },
-      { src: `${G}original-characters/magical-girl.webp`, alt: 'My magical girl character, crouching in a city' },
-      { src: `${G}character-art/horns.webp`, alt: 'A character I painted, with horns and wings' },
+      pic('art-class', 'Me in art class', 'Me as a kid in art class, smiling and holding up a peace sign'),
+      pic('moon', 'From 2021', 'My painting of a girl asleep on a crescent moon'),
+      pic('tree', 'From 2021', 'My painting of a purple tree with glowing lights and stairs in its roots'),
     ],
   },
   {
-    title: 'Then I taught myself to code',
-    text: 'In eighth grade I taught myself Python and web development. By high school I was making my own websites and digital experiences, and I’ve loved it ever since.',
+    text: [
+      'Eventually, I wanted to explore beyond the physical canvas. In eighth grade, I taught myself Python and web development, and by high school, I was experimenting with building websites. It opened up an entirely new world of possibilities and problem solving.',
+    ],
     pics: [
-      { src: `${G}doors/gnoceipt.webp`, alt: 'Gnoceipt, an app I designed and coded' },
-      { src: `${G}elephant.webp`, alt: 'Elephant, a to-do app I designed and built' },
-      { src: `${G}butterfly-lab.webp`, alt: 'The glowing 3D butterfly from this website' },
+      pic('cat-website', 'My old personal website', 'A website I made: a cat watching the sun set over the sea', {
+        flat: true,
+      }),
+      pic(
+        'among-us',
+        'My first web design',
+        'A web page with a red Among Us character that asks: Is someone looking suspicious?',
+        { flat: true },
+      ),
+      pic('code', 'The code behind the cat', 'JavaScript I wrote to move the mountains as you scroll', { flat: true }),
     ],
   },
   {
-    title: 'I want to build worlds people can step into',
-    text: 'I’m drawn to emerging technology, especially extended reality. I love going to immersive museums, and I always leave wanting to bring my own imagined worlds to life. I want people to feel awe, and a little nostalgia.',
+    title: 'Making the things in my head real',
+    text: [
+      'I’m often struck by random bursts of inspiration. Sometimes it’s a product idea, sometimes an interaction I’ve never seen before, or just a feeling I want to translate into something tangible. When that happens, I have this urge to make it real. Even if it’s completely outside my skillset, I’ll find a way to learn.',
+      'These days, I’m especially drawn to emerging technology and the possibilities of digital experiences. I love exploring what’s possible at the intersection of creativity and technology, but more than anything, I want to create work that makes people feel something.',
+    ],
     pics: [
-      { src: `${G}robot-game/valley.webp`, alt: 'My concept art of an overgrown valley with waterfalls' },
-      { src: `${C}beatmap/now.webp`, alt: 'BeatMap, walking directions in mixed reality' },
-      { src: `${C}record-player-lamp/lit-butterflies.webp`, alt: 'My record player lamp, lit up' },
+      pic('headset', 'Mixed reality', 'Me wearing a mixed reality headset outside'),
+      pic('patronus', 'Patronus', 'A hand in front of a glowing miniature forest with a spirit on its screen', {
+        clip: true,
+      }),
+      pic('escape', 'A VR escape room', 'Climbing into a dark room lined with cages full of cats, in virtual reality', {
+        clip: true,
+      }),
     ],
   },
   {
     title: 'When I’m not designing',
-    text: 'I dance in my free time and make posters and videos for Soul Cal, my hip-hop dance club. I also play a lot of Minecraft and Valorant, and I have a cat.',
+    text: [
+      'I do hip-hop and contemporary, and I love the freedom of moving to music and finding my own way to interpret it. Dance and performance art have become another way for me to explore creativity, and I think that sense of expression finds its way into everything I make.',
+    ],
+    dance: true,
     pics: [
-      {
-        clip: `${G}soul-cal/video-promo.mp4`,
-        src: `${G}soul-cal/small/video-promo.webp`,
-        alt: 'A promo video I made for Soul Cal',
-      },
-      {
-        clip: `${G}soul-cal/video-minecraft.mp4`,
-        src: `${G}soul-cal/small/video-minecraft.webp`,
-        alt: 'A Soul Cal video I made with the dancers as Minecraft characters',
-      },
-      { cat: true },
+      pic('studio', 'In the studio', 'Me dancing in a studio under purple lights', { clip: true }),
+      pic('dnm', 'DNM, choreographed with Emilie Duran', 'Two dancers in a warmly lit dining room', { clip: true }),
+      pic(
+        'siesta',
+        'Siesta Freestyle, choreographed with Emilie Duran',
+        'Two dancers in a park by the beach in Santa Monica',
+        { clip: true },
+      ),
     ],
   },
 ]
@@ -89,28 +107,43 @@ export default function About() {
     <div className="ab">
       <section className="ab-top" aria-labelledby="about-title">
         <div>
-          <h1 id="about-title">I’ve always made my own worlds</h1>
+          <h1 id="about-title">Hi, I’m Lauren!</h1>
           <p>
-            Hi, I’m Lauren. I’m a multidisciplinary designer studying at USC’s Iovine and Young Academy. I love making
-            things with technology that feel a little like a dream, and this website is one of them.
+            I’m currently a junior at USC’s Iovine and Young Academy, where I explore the intersection of art,
+            technology, and business. I’ve always considered myself a dreamer. I’m constantly imagining things, coming
+            up with ideas, and wondering what could be. So, this website’s design is inspired by dreams and imagination.
           </p>
           <p>
-            I dream big because I’m curious about everything around me. When I start a project, I jump right in and
-            learn what I need along the way.
+            I love making things. Whether that’s a physical product, a digital experience, or something on a stage, I
+            want to catch them&nbsp;all&nbsp;
+            <PokeBall />. I’m always curious about what I can create, and if something sparks my interest, I’ll usually
+            jump right in and figure it out along the way. I love the challenge of learning something new just as much
+            as I love seeing an idea come to life.
           </p>
         </div>
-        <Portrait />
+        <img
+          className="ab-portrait"
+          src="/about/lauren.webp"
+          alt="Lauren looking up into the light, against a deep blue wall"
+          width="600"
+          height="750"
+        />
       </section>
-      {STORY.map(({ title, text, pics }) => (
-        <section key={title} className="ab-row" data-reveal>
+      {STORY.map(({ title, text, pics, dance }) => (
+        <section key={text[0]} className={`ab-row${title ? '' : ' is-more'}`} data-reveal>
           <div>
-            <h2>{title}</h2>
-            <p>{text}</p>
+            {title && <h2>{title}</h2>}
+            {text.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
           </div>
-          <ul>
+          <ul className={dance ? 'is-dance' : undefined}>
             {pics.map((p) => (
-              <li key={p.src ?? 'cat'}>
-                {p.cat ? <Cat /> : p.clip ? <Loop {...p} /> : <img src={p.src} alt={p.alt} loading="lazy" />}
+              <li key={p.src} className={p.flat ? 'is-flat' : undefined}>
+                <figure>
+                  {p.clip ? <Loop {...p} /> : <img src={p.src} alt={p.alt} loading="lazy" />}
+                  {p.name && <figcaption>{p.name}</figcaption>}
+                </figure>
               </li>
             ))}
           </ul>

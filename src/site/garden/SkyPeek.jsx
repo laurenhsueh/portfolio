@@ -36,11 +36,12 @@ export default function SkyPeek({ theme }) {
   // on phones there's one opening, and it changes into the next project every few seconds
   const { cycle } = windows[0]
   const [turn, setTurn] = useState(0)
+  const [ready, setReady] = useState(false) // not before you can see the first one
   useEffect(() => {
-    if (!cycle || !active || reduced) return
+    if (!cycle || !active || !ready || reduced) return
     const id = setInterval(() => setTurn((n) => n + 1), 3600)
     return () => clearInterval(id)
-  }, [cycle, active, reduced])
+  }, [cycle, active, ready, reduced])
   view.current.turn = turn
   const items = cycle ? [cycle[turn % cycle.length]] : windows
 
@@ -85,7 +86,7 @@ export default function SkyPeek({ theme }) {
       <div className="sky-peek-in" ref={inner}>
         <div className="sky-peek-art">
           <SafeBoundary>
-            <SkyScene {...{ theme, windows, view, spots, reduced, active, onFrame, flipped }} />
+            <SkyScene {...{ theme, windows, view, spots, reduced, active, onFrame, flipped }} onReady={setReady} />
           </SafeBoundary>
         </div>
         <ul className="sky-windows is-quiet" aria-hidden="true">

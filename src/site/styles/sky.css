@@ -4,22 +4,39 @@
   --sky-ink: #3f2338;
   --sky-soft: #5c3f54;
   --sky-lift: rgba(255, 246, 250, 0.85);
+  /* the scene's own sky (LOOK in SkyScene.jsx), there from the start for the rest to fade in over */
+  --sky-low: #ebb4ca;
+  --sky: linear-gradient(#cdb6e0, #e9c1d9 57%, var(--sky-low));
 }
 :root[data-theme='dark'] :is(.sky-garden, .sky-peek) {
   --sky-ink: #fdeff7;
   --sky-soft: #e6cfdd;
   --sky-lift: rgba(24, 14, 26, 0.75);
+  --sky-low: #4d3145;
+  --sky: linear-gradient(#0e0910, #221623 57%, var(--sky-low));
 }
 .sky-garden {
   position: relative;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
-  background: var(--home-bg);
+  background: var(--sky);
   color: var(--sky-ink);
   touch-action: none; /* a finger looks around, and never drags the page itself */
   user-select: none;
   -webkit-user-select: none;
+}
+.sky-stage {
+  opacity: 0;
+}
+.sky-stage.is-ready {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+/* closing a project: its picture is on its way into its window, so the window has to be there */
+html:has(.zoom) .sky-stage {
+  opacity: 1;
+  transition: none;
 }
 .sky-stage,
 .sky-stage > div {
@@ -267,6 +284,7 @@
   width: 100%;
   height: 128px; /* shorter than the grass, so no window shows up in it */
   pointer-events: none;
+  background: var(--sky-low); /* until there's grass to flip */
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
@@ -274,6 +292,7 @@
 .sky-peek-art {
   position: absolute;
   inset: 0;
+  background: var(--sky);
   -webkit-mask-image: linear-gradient(
     to top,
     #000 calc(var(--edge, 0%) - 18%),
@@ -284,7 +303,7 @@
 .sky-peek-say {
   position: absolute;
   left: 50%;
-  top: 36%;
+  top: 33.5%;
   width: min(90%, 420px);
   translate: -50% -50%;
   text-align: center;
@@ -324,5 +343,19 @@
 @media (max-aspect-ratio: 115/100) {
   .sky-peek-say {
     top: 20%;
+  }
+}
+/* phones and tablets: the preview scrolls by like the rest of the page, never holding still, and its sky
+   always fades in from the page above */
+@media (max-width: 1000px), (pointer: coarse) {
+  .sky-peek {
+    height: 100lvh;
+  }
+  .sky-peek-in {
+    position: relative;
+  }
+  .sky-peek-art {
+    -webkit-mask-image: linear-gradient(to top, #000 80%, transparent);
+    mask-image: linear-gradient(to top, #000 80%, transparent);
   }
 }

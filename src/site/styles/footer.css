@@ -50,13 +50,57 @@
 .footer-row :is(a, button):hover {
   text-decoration-thickness: 2px;
 }
+/* full words, not an icon, and big enough for a thumb */
+.footer-back {
+  display: none;
+  min-height: 48px;
+  padding: 0 24px;
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
 /* phones: everything stacks, on the left edge */
 @media (max-width: 640px) {
   .footer-inner {
     flex-direction: column;
     align-items: flex-start;
   }
+  .footer-back {
+    display: inline-flex;
+  }
+  .footer-row dt {
+    font-size: 14px;
+  }
   .footer-row dd {
     font-size: 16px; /* so the LinkedIn address fits on one line */
+  }
+}
+/* fingers need about 44px: these look the same size, but the space around them can be tapped too */
+@media (pointer: coarse) {
+  .k-back,
+  .k-sound,
+  .k-controls button,
+  .bl-down,
+  .footer-row :is(a, button) {
+    position: relative;
+  }
+  .k-sound {
+    position: absolute;
+  }
+  .k-controls {
+    gap: 12px;
+  }
+  :is(.k-back, .k-sound, .k-controls button, .bl-down, .footer-row a, .footer-row button)::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    translate: 0 -50%;
+  }
+  .k-controls button::after {
+    inset-inline: -6px;
   }
 }

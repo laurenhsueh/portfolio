@@ -3,6 +3,8 @@
 // Two sit side by side, one sits alone. Kept apart from the page so the zoom from the garden (zoom.js)
 // can work out where the first picture will land before the page is there.
 
+import '../styles/inside.css'
+
 const STEP = 34 // degrees between one card and the next
 const NAME = 40 // room for a name under each of two cards
 
@@ -11,19 +13,61 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const rad = (deg) => (deg * Math.PI) / 180
 export const mod = (n, m) => ((n % m) + m) % m
 
-/** The room there is, in px from the top left of the page. The breakpoint matches inside.css. */
-export function measure(total) {
-  const w = document.documentElement.clientWidth || innerWidth
-  const h = Math.max(innerHeight, 600)
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--page-x)'
-  document.querySelector('.site').append(probe)
+/** How tall the words along the bottom are, for this project at this width (laid out for a moment, never drawn). */
+function footHeight({ name, about, pictures }) {
+  const page = pictures[0].page
+  const turns = pictures.length > 2
+  const longest = pictures.reduce((a, p) => (p.name.length > a.length ? p.name : a), '')
+  const add = (into, tag, className, text = '') => {
+    const el = document.createElement(tag)
+    if (className) el.className = className
+    el.textContent = text
+    into.append(el)
+    return el
+  }
+  const box = add(document.querySelector('.site'), 'div', 'inside')
+  box.style.visibility = 'hidden'
+  const foot = add(box, 'div', 'inside-foot')
+  add(foot, 'h1', '', name)
+  if (turns || page) {
+    const now = add(foot, 'div', 'inside-now')
+    add(now, 'div').style.height = '20px' // the line
+    if (!page) {
+      const caption = add(now, 'div', 'inside-caption')
+      add(caption, 'button')
+      add(caption, 'p', '', longest)
+      add(caption, 'button')
+    }
+  }
+  add(foot, 'p', 'inside-about', about)
+  const high = foot.scrollHeight
+  const probe = add(box, 'div')
+  probe.style.cssText = 'position:absolute;width:var(--page-x)'
   const edge = probe.getBoundingClientRect().width
-  probe.remove()
-  const narrow = w < 900 || w / h < 0.95
+  box.remove()
+  return [high, edge]
+}
+
+/** The room there is for `item`'s pictures, in px from the top left of the screen: everything fits on it, so
+    nothing scrolls. The breakpoints match inside.css. */
+export function measure(item) {
+  const total = item.pictures.length
+  const w = document.documentElement.clientWidth || innerWidth
+  const h = innerHeight
+  const narrow = (w < 900 && h >= 500) || w / h < 0.95
+  const short = !narrow && h < 500 // a phone on its side
+  const [foot, edge] = footHeight(item)
   const turns = total > 2 && !narrow // the side cards grow as they come toward you, so leave them room
-  const top = narrow ? 80 : turns ? 96 : 56
-  const high = narrow ? Math.min(h * 0.5, w * 1.1) : h - top - (w < 1200 ? 240 : 176) - (turns ? 40 : 0)
+  let top = narrow ? 64 : short ? 24 : turns ? 96 : 56
+  const low = narrow ? h - foot - 48 : short ? h - foot - 32 : h - (w < 1200 ? 240 : 176) // where the pictures have to end
+  let high = Math.max(120, low - top - (turns ? (short ? 20 : 40) : 0))
+  const all = top + high
+  if (narrow && total !== 2 && !item.pictures[0].page) {
+    // no taller than it needs to be, in the middle of what's there
+    const most = Math.min(high, w * 1.2)
+    top += (high - most) / 2
+    high = most
+  }
   return {
     narrow,
     w,
@@ -31,10 +75,11 @@ export function measure(total) {
     cx: w / 2,
     top,
     high,
+    stage: all,
     wide: w * (narrow ? 0.7 : 0.54),
     eye: w * (narrow ? 2 : 1.2),
     gap: narrow ? 16 : 56,
-    spare: narrow ? 16 : 32, // how far past the front card's space the side ones may reach, before the words
+    spare: narrow || short ? 12 : 32, // how far past the front card's space the side ones may reach, before the words
   }
 }
 
@@ -60,11 +105,12 @@ export function rest(pictures, room) {
     return [{ left: cx - width / 2, top: top + (high - height) / 2, width, height }]
   }
   if (narrow) {
-    let y = top
-    return pictures.map(({ size: [pw, ph] }) => {
-      const k = Math.min((w - edge * 2) / pw, high / ph)
-      const box = { left: cx - (pw * k) / 2, top: y, width: pw * k, height: ph * k }
-      y += box.height + NAME + 24
+    const each = (high - 2 * NAME - 24) / 2
+    const boxes = pictures.map(({ size }) => fit(size, { wide: w - edge * 2, high: each }))
+    let y = top + (each * 2 - boxes[0].height - boxes[1].height) / 2
+    return boxes.map(({ width, height }) => {
+      const box = { left: cx - width / 2, top: y, width, height }
+      y += height + NAME + 24
       return box
     })
   }
@@ -77,13 +123,6 @@ export function rest(pictures, room) {
     { left: cx - all / 2, top: y, width: height * shapes[0], height },
     { left: cx - all / 2 + height * shapes[0] + gap, top: y, width: height * shapes[1], height },
   ]
-}
-
-/** How much of the page's height the pictures take, for phones, where the words come after them. */
-export function stage(pictures, room) {
-  if (pictures.length !== 2) return room.top + room.high
-  const last = rest(pictures, room)[1]
-  return last.top + last.height + NAME
 }
 
 /** Where the first picture sits on the page. */

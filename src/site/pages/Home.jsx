@@ -21,7 +21,7 @@ export default function Home({ route, theme, onToggleTheme }) {
   // arriving straight on '/work' (a shared link): skip the intro and go to the projects
   const [straightToWork] = useState(() => route === '/work')
 
-  const near = useNearViewport('peek', '100%')
+  const near = useNearViewport('peek', '200%')
   const wait = <HeroWait theme={theme} onToggleTheme={onToggleTheme} />
 
   // snap between the hero and work only while the homepage is up

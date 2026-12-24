@@ -25,9 +25,14 @@ const pizza = from('fire-it-up')
 const paint = from('paintings')
 const motion = from('motion')
 const chars = from('character-art')
+const shoe = from('felt-shoe')
+const rack = from('spice-rack')
+const formula = from('formula-electric')
+const wip = from('wip')
 const CUT = { cut: true } // a phone cut out of its background: nothing shows around it
 const SCREEN = { round: true } // phone screens keep their rounded corners
 
+// in the order Lauren wants people to see them (garden/windows.js hangs them the same way)
 export const GARDEN_ITEMS = [
   {
     name: 'Soul Cal',
@@ -36,6 +41,22 @@ export const GARDEN_ITEMS = [
     href: '/garden/soul-cal',
     about: 'Posters, videos, and pixel art I made for Soul Cal, my hip-hop dance club at USC.',
     pictures: SOUL_CAL,
+  },
+  {
+    name: 'Original characters',
+    note: 'A magical girl in LA, and a bunny girl.',
+    tag: 'illustration',
+    href: '/garden/original-characters',
+    about: "Characters I made up. The magical girl is full of whimsy, and she's facing the realities of living in LA.",
+    pictures: [
+      oc(
+        'magical-girl',
+        [1172, 1500],
+        'Magical girl in LA',
+        "She's full of whimsy, but magic doesn't make living in a city like LA any less real.",
+      ),
+      oc('bunny-girl', [768, 1024], 'Bunny girl', 'A bunny girl and an explosion, just for fun.'),
+    ],
   },
   {
     name: 'Robot Game',
@@ -52,40 +73,50 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Gnoceipt',
-    note: 'A gnome that scores your grocery receipts.',
-    tag: 'app',
-    href: '/garden/gnoceipt',
-    pic: '/garden/doors/gnoceipt.webp',
-    picSize: [696, 1490], // the window shows the whole screen, without the phone around it
+    name: 'Paintings and drawings',
+    note: 'Fragmentation, and other work over the years.',
+    tag: 'traditional art',
+    href: '/garden/paintings',
     about:
-      'Upload a grocery receipt, and a gnome scores how sustainable it was. Your points grow a plant. I did all the UI and UX and coded the frontend by hand, without AI. Another designer made the graphics, and my teammates built the backend.',
+      "Paintings and drawings I made over the years. Fragmentation is about how you can see yourself in so many different ways and still fixate on the parts you don't like.",
     pictures: [
-      gnome('garden', [386, 784], 'Try the app', 'Tap the orange button, then the box, to add a sample receipt.', {
-        ...CUT,
-        app: { src: '/garden/gnoceipt/app/index.html', page: [1440, 820], show: [527, 18, 386, 784] },
-      }),
-      gnome('plant', [386, 784], 'Your plant', 'It grows as you earn points.', CUT),
-      gnome('history', [386, 784], 'History', 'Every receipt and its score.', CUT),
-      gnome('chat', [386, 784], 'Chat', 'Ask the gnome for greener swaps.', CUT),
-      gnome('weekly', [386, 784], 'Weekly check-in', 'How you did this week.', CUT),
-      gnome('splash', [722, 1500], 'Splash screen', 'The gnome with a fully grown plant.', SCREEN),
+      frag('fragmentation', [768, 1024], 'Fragmentation', 'Drawing.'),
+      paint('sunflowers', [1144, 1500], 'Sunflowers', 'Painting.'),
+      paint('river', [1500, 1105], 'River in the snow', 'Painting.'),
+      paint('squirrel', [1064, 1500], 'Squirrel and bird', 'Watercolor.'),
+      paint('lightbulb', [1500, 1125], 'Lightbulb', 'Drawing.'),
+      paint('portrait', [1080, 1440], 'Portrait', 'Watercolor.'),
+      paint('dancer', [1125, 1500], 'Dancer', 'Drawing.'),
     ],
   },
   {
-    name: 'Original characters',
-    note: 'A magical girl in LA, and a bunny girl.',
+    name: 'Blaze Pizza',
+    note: 'My version of a mural for Blaze Pizza.',
     tag: 'illustration',
-    href: '/garden/original-characters',
-    about: "Characters I made up. The magical girl is full of whimsy, and she's facing the realities of living in LA.",
+    href: '/garden/blaze-pizza',
+    about:
+      "A group of us at USC's Iovine and Young Academy designed a mural for Blaze Pizza. This is my version of the illustration. It wasn't the final design.",
     pictures: [
-      oc(
-        'magical-girl',
-        [1172, 1500],
-        'Magical girl in LA',
-        "She's full of whimsy, but magic doesn't make living in a city like LA any less real.",
-      ),
-      oc('bunny-girl', [768, 1024], 'Bunny girl', 'A bunny girl and an explosion, just for fun.'),
+      pizza('full', [1500, 500], 'My version', 'The full illustration.'),
+      pizza('line-art', [1102, 713], 'Line art', 'The drawing and the color palette.'),
+      pizza('detail-1', [1500, 1500], 'The parachutes', 'Detail from the left side.'),
+      pizza('detail-2', [1500, 1500], 'The cheese pull', 'Detail from the middle.'),
+      pizza('detail-3', [1500, 1500], 'The lettering', 'Detail from the right side.'),
+    ],
+  },
+  {
+    name: 'Teadrops',
+    note: 'A tea ordering app for a design challenge.',
+    tag: 'app',
+    href: '/garden/teadrops',
+    about:
+      'A mobile app for ordering tea, made for the Innod design challenge. I kept the look dark and earthy, with yellow for anything you can tap. The product photos are AI-generated.',
+    pictures: [
+      tea('home', [690, 1500], 'Home', 'The first screen.', SCREEN),
+      tea('menu', [690, 1500], 'Menu', 'Sets first, then single teas.', SCREEN),
+      tea('item', [690, 1500], 'Tea details', 'Where it comes from and how it tastes.', SCREEN),
+      tea('wireframes', [1500, 592], 'Wireframes', 'The first layouts.'),
+      tea('cart', [690, 1500], 'Cart', 'Add two more teas and save $10.', SCREEN),
     ],
   },
   {
@@ -105,6 +136,29 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
+    name: 'Gnoceipt',
+    note: 'A gnome that scores your grocery receipts.',
+    tag: 'app',
+    href: '/garden/gnoceipt',
+    pic: '/garden/doors/gnoceipt.webp',
+    picSize: [696, 1490], // the window shows the whole screen, without the phone around it
+    about:
+      'Upload a grocery receipt, and a gnome scores how sustainable it was. Your points grow a plant. It won Best Hack in Philanthropy, a Bloomberg award. I did all the UI and UX and coded the frontend by hand, without AI. Another designer made the graphics, and my teammates built the backend.',
+    pictures: [
+      gnome('garden', [386, 784], 'Try the app', 'Tap the orange button, then the box, to add a sample receipt.', {
+        ...CUT,
+        app: { src: '/garden/gnoceipt/app/index.html', page: [1440, 820], show: [527, 18, 386, 784] },
+      }),
+      gnome('award', [1089, 721], 'Best Hack in Philanthropy', 'My team on stage.'),
+      gnome('plant', [386, 784], 'Your plant', 'It grows as you earn points.', CUT),
+      gnome('history', [386, 784], 'History', 'Every receipt and its score.', CUT),
+      gnome('chat', [386, 784], 'Chat', 'Ask the gnome for greener swaps.', CUT),
+      gnome('weekly', [386, 784], 'Weekly check-in', 'How you did this week.', CUT),
+      gnome('splash', [722, 1500], 'Splash screen', 'The gnome with a fully grown plant.', SCREEN),
+      gnome('demo', [1089, 721], 'Demo day', 'Showing the judges how it works.'),
+    ],
+  },
+  {
     name: 'West Valley Water Polo',
     note: 'A website redesign for a youth club.',
     tag: 'web',
@@ -118,56 +172,83 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Teadrops',
-    note: 'A tea ordering app for a design challenge.',
-    tag: 'app',
-    href: '/garden/teadrops',
+    name: 'Felt shoe',
+    note: 'A shoe I patterned, cut, and glued by hand.',
+    tag: 'fashion',
+    href: '/garden/felt-shoe',
     about:
-      'A mobile app for ordering tea, made for the Innod design challenge. I kept the look dark and earthy, with yellow for anything you can tap. The product photos are AI-generated.',
+      'I made this shoe out of felt. I wrapped a shoe in tape, cut the tape off to get the pattern, cut the pieces out of felt, and glued it all back together.',
     pictures: [
-      tea('home', [690, 1500], 'Home', 'The first screen.', SCREEN),
-      tea('menu', [690, 1500], 'Menu', 'Sets first, then single teas.', SCREEN),
-      tea('item', [690, 1500], 'Tea details', 'Where it comes from and how it tastes.', SCREEN),
-      tea('wireframes', [1500, 592], 'Wireframes', 'The first layouts.'),
-      tea('cart', [690, 1500], 'Cart', 'Add two more teas and save $10.', SCREEN),
+      shoe('shoe', [1500, 844], 'Felt shoe', 'From every side.'),
+      shoe('sketch', [896, 874], 'Sketches', 'Early ideas, with charms you can switch.'),
     ],
   },
   {
-    name: 'Fragmentation',
-    note: 'A drawing about how you see yourself.',
-    tag: 'drawing',
-    href: '/garden/fragmentation',
+    name: 'Spice rack',
+    note: 'A corner rack I made from wood and aluminum.',
+    tag: 'woodworking',
+    href: '/garden/spice-rack',
     about:
-      "You can see yourself in so many different ways and still fixate on the parts you don't like. I broke one face into pieces to show that.",
-    pictures: [frag('fragmentation', [768, 1024], 'Fragmentation', 'Drawing.')],
+      'A two-level spice rack that fits into a kitchen corner. I made it myself from plywood and aluminum, then stained the wood dark.',
+    pictures: [
+      rack('in-use', [769, 1024], 'In my kitchen', 'The rails keep the bottles in.'),
+      rack('finished', [1076, 1500], 'Finished', 'Stained wood and aluminum.'),
+      rack('unstained', [769, 1024], 'Before the stain', 'Checking that everything fits.'),
+      rack('drilling', [720, 1280], 'Drilling', 'Making holes for the rails.', {
+        clip: '/garden/spice-rack/drilling.mp4',
+      }),
+    ],
   },
   {
-    name: 'Blaze Pizza',
-    note: 'My version of a mural for Blaze Pizza.',
+    name: 'Formula Electric',
+    note: "Motion graphics and VFX for USC's electric race car team.",
+    tag: 'motion',
+    href: '/garden/formula-electric',
+    about: "I did the motion graphics and VFX for these Formula Electric videos. It's USC's electric race car team.",
+    clip: '/garden/formula-electric/door.mp4', // the car's parts flying in
+    pictures: [
+      formula('parts', [720, 1280], 'Building the car', 'Glowing car parts fly in around someone in a welding mask.', {
+        clip: '/garden/formula-electric/parts.mp4#t=11.9', // opens where the door leaves off
+      }),
+      formula('up-at-night', [720, 1280], 'What keeps you up at night?', 'Team members talking on an old TV.', {
+        clip: '/garden/formula-electric/up-at-night.mp4',
+      }),
+      formula('three-years', [480, 854], '3 years', 'A team member talking in the workshop.', {
+        clip: '/garden/formula-electric/three-years.mp4',
+      }),
+      formula('morning', [720, 1280], 'Morning routine', 'A race car engineer getting ready at 4 am.', {
+        clip: '/garden/formula-electric/morning.mp4',
+      }),
+      formula('logo', [720, 1280], 'Logo animation', 'The end of a recruiting video.', {
+        clip: '/garden/formula-electric/logo.mp4',
+      }),
+      formula('blender', [768, 720], 'In Blender', 'The scene behind the effects.'),
+    ],
+  },
+  {
+    name: 'WIP',
+    note: 'Motion graphics for a student marketplace.',
+    tag: 'motion',
+    href: '/garden/wip',
+    about:
+      'I did the motion graphics for this video. WIP is a marketplace where students buy and sell with each other.',
+    pictures: [
+      wip('ending', [1080, 610], 'The ending', 'White lines circle a graduation photo and turn into the WIP logo.', {
+        clip: '/garden/wip/ending.mp4',
+      }),
+      wip('film', [1080, 610], 'The full video', 'Scenes from a school year.', { clip: '/garden/wip/film.mp4' }),
+    ],
+  },
+  {
+    name: 'Character art',
+    note: 'Characters I painted digitally.',
     tag: 'illustration',
-    href: '/garden/blaze-pizza',
-    about:
-      "A group of us at USC's Iovine and Young Academy designed a mural for Blaze Pizza. This is my version of the illustration. It wasn't the final design.",
+    href: '/garden/character-art',
+    about: 'Characters I painted digitally.',
     pictures: [
-      pizza('full', [1500, 500], 'My version', 'The full illustration.'),
-      pizza('detail-1', [1500, 1500], 'The parachutes', 'Detail from the left side.'),
-      pizza('detail-2', [1500, 1500], 'The cheese pull', 'Detail from the middle.'),
-      pizza('detail-3', [1500, 1500], 'The lettering', 'Detail from the right side.'),
-    ],
-  },
-  {
-    name: 'Paintings and drawings',
-    note: 'Work I made by hand.',
-    tag: 'traditional art',
-    href: '/garden/paintings',
-    about: 'Paintings and drawings I made by hand over the years.',
-    pictures: [
-      paint('sunflowers', [1144, 1500], 'Sunflowers', 'Painting.'),
-      paint('river', [1500, 1105], 'River in the snow', 'Painting.'),
-      paint('squirrel', [1064, 1500], 'Squirrel and bird', 'Watercolor.'),
-      paint('lightbulb', [1500, 1125], 'Lightbulb', 'Drawing.'),
-      paint('portrait', [1080, 1440], 'Portrait', 'Watercolor.'),
-      paint('dancer', [1125, 1500], 'Dancer', 'Drawing.'),
+      chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
+      chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
+      chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
     ],
   },
   {
@@ -183,18 +264,6 @@ export const GARDEN_ITEMS = [
       motion('kinetic', [1500, 844], 'Kinetic typography', 'Type that moves with the lyrics.', {
         clip: '/garden/motion/kinetic.mp4',
       }),
-    ],
-  },
-  {
-    name: 'Character art',
-    note: 'Characters I painted digitally.',
-    tag: 'illustration',
-    href: '/garden/character-art',
-    about: 'Characters I painted digitally.',
-    pictures: [
-      chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
-      chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
-      chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
     ],
   },
 ].map((it) => ({ pic: it.pictures?.[0].small, clip: it.pictures?.[0].clip, ...it }))

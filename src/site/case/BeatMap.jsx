@@ -205,8 +205,20 @@ export default function BeatMap() {
         <p className="k-p">
           The prototype works, but the text is hard to read and the shapes don’t feel like they belong on the street. I
           made this concept myself in Blender. Directions shrink to one short line, and the visuals follow the real
-          sidewalk, walls, and signs.
+          sidewalk, walls, and signs. I drew it over a frame of the street first.
         </p>
+        <div className="k-fig bm-pair is-one">
+          <figure>
+            <img
+              src={`${IMG}ideas/street.webp`}
+              alt="My sketch over a photo of a sidewalk: pink ribbons, stars, music notes, and lyrics around an arrow, with a note that says turn right in 10 feet"
+              width="1600"
+              height="900"
+              loading="lazy"
+            />
+            <figcaption>My sketch of the street</figcaption>
+          </figure>
+        </div>
         <div className="bm-film">
           <Film
             sound

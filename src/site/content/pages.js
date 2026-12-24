@@ -6,8 +6,7 @@ export const SITE = 'https://laurenhsueh.com'
 
 const DEFAULT = {
   title: 'Lauren Hsueh',
-  description:
-    'Lauren Hsueh: a multidisciplinary designer and dreamer, using art and code to bring imagined worlds to life.',
+  description: 'Lauren Hsueh: a multidisciplinary designer who makes dreams come to life with art and technology.',
 }
 
 export const PAGES = {
@@ -19,7 +18,7 @@ export const PAGES = {
   },
   '/about': {
     title: 'About · Lauren Hsueh',
-    description: 'How I went from painting characters to coding, and why I want to build worlds people can step into.',
+    description: 'How I went from traditional art to coding, and why I love making the things in my head real.',
   },
   '/work/huddle': {
     title: 'Huddle · Lauren Hsueh',
@@ -75,17 +74,29 @@ export const PAGES = {
     title: 'Teadrops · Lauren Hsueh',
     description: 'A mobile app for ordering tea, made for a design challenge.',
   },
-  '/garden/fragmentation': {
-    title: 'Fragmentation · Lauren Hsueh',
-    description: 'A drawing about how you see yourself.',
-  },
   '/garden/blaze-pizza': {
     title: 'Blaze Pizza · Lauren Hsueh',
     description: 'My version of a mural for Blaze Pizza.',
   },
   '/garden/paintings': {
     title: 'Paintings and drawings · Lauren Hsueh',
-    description: 'Paintings and drawings made by hand.',
+    description: 'Fragmentation, a drawing about how you see yourself, and other work over the years.',
+  },
+  '/garden/felt-shoe': {
+    title: 'Felt shoe · Lauren Hsueh',
+    description: 'A shoe made of felt, from sketch to pattern to finished shoe.',
+  },
+  '/garden/spice-rack': {
+    title: 'Spice rack · Lauren Hsueh',
+    description: 'A corner spice rack made from wood and aluminum.',
+  },
+  '/garden/formula-electric': {
+    title: 'Formula Electric · Lauren Hsueh',
+    description: 'Motion graphics and VFX for USC’s electric race car team.',
+  },
+  '/garden/wip': {
+    title: 'WIP · Lauren Hsueh',
+    description: 'Motion graphics for a student marketplace.',
   },
   '/garden/motion': {
     title: 'Motion graphics · Lauren Hsueh',

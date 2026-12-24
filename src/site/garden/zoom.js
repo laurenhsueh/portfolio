@@ -26,7 +26,7 @@ export function zoomInto(item, at, hole) {
   if (arriving || leaving) return
   import('./Inside') // so it's there by the time we land
   const pic = item.pictures[0]
-  const to = frontRect(item.pictures, measure(item.pictures.length))
+  const to = frontRect(item.pictures, measure(item))
   const layer = document.createElement('div')
   layer.className = 'zoom'
   layer.setAttribute('aria-hidden', 'true')

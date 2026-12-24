@@ -41,6 +41,7 @@ export function useTheme() {
   // the theme being switched to, updated the moment the toggle is pressed: the dissolve applies the
   // change a frame later, so a quick second press must not read the old one and repeat the switch
   const themeRef = useRef(theme)
+  const current = useRef(null) // the switch on screen now: a quick second press replaces the first
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -75,6 +76,8 @@ export function useTheme() {
     root.classList.add('is-theme-switching')
     if (origin) root.classList.add('is-theme-radiating')
     const vt = document.startViewTransition(applyAndPaint)
+    current.current = vt
+    let grow = null
     if (origin) {
       const { x, y } = origin
       const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
@@ -83,15 +86,23 @@ export function useTheme() {
       root.style.setProperty('--vt-y', `${y}px`)
       root.style.setProperty('--vt-soft', `${soft}px`)
       vt.ready
-        .then(() =>
-          root.animate(
+        .then(() => {
+          grow = root.animate(
             { '--vt-r': ['0px', `${Math.ceil(far + soft)}px`] },
-            { duration: 1100, easing: 'cubic-bezier(0.33, 0, 0.15, 1)', pseudoElement: '::view-transition-new(root)' },
-          ),
-        )
+            {
+              duration: 1100,
+              easing: 'cubic-bezier(0.33, 0, 0.15, 1)',
+              // hold the full circle until the browser clears the overlay: letting go flashed the old theme
+              fill: 'both',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          )
+        })
         .catch(() => {})
     }
     vt.finished.finally(() => {
+      grow?.cancel()
+      if (current.current !== vt) return // the newer switch still needs these
       root.classList.remove('is-theme-switching', 'is-theme-radiating')
       for (const k of ['--vt-x', '--vt-y', '--vt-soft']) root.style.removeProperty(k)
     })

@@ -7,5 +7,4 @@ export const CONTACT = {
   email: 'lhsueh@usc.edu',
 }
 
-export const README_TEXT =
-  'Multidisciplinary designer and dreamer, using art and code to bring imagined worlds to life.'
+export const README_TEXT = 'Multidisciplinary designer who makes dreams come to life with art and technology.'

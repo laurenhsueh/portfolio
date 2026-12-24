@@ -9,47 +9,40 @@ export const deepOf = (z) => (z < -10 ? 2.55 : 1.7)
 // Where each garden project's opening is cut into the sky. `at` is the middle of the opening: x, y, and
 // depth (0 is the main layer, negative is further away). `w` is its width; its height follows its picture.
 const PLACE = {
+  // what you see first
   'Soul Cal': { at: [-2.9, 1.15, 1], w: 2.6 },
-  'Robot Game': { at: [3.4, 1.7, -2.6], w: 4.7 },
-  Gnoceipt: { at: [8.8, 1.1, 0.2], w: 1.7 },
-  'Kendrick Lamar album cover': { at: [15.2, 1.9, -2.8], w: 4.7 },
-  Teadrops: { at: [19.6, 1.1, 0.2], w: 1.7 },
-  'Original characters': { at: [-9.6, 1.2, 0.3], w: 2.7 },
-  'Character art': { at: [-14.9, 1.25, 0.2], w: 2.6 },
-  'West Valley Water Polo': { at: [-21.4, 1.8, -2.8], w: 4.8 },
-  // further away, above the others
-  'Paintings and drawings': { at: [-14.4, 6.1, -9], w: 2.7 },
-  Fragmentation: { at: [-5.4, 6.1, -9], w: 2.6 },
+  'Original characters': { at: [1.1, 1.2, 0.4], w: 2.5 },
+  'Robot Game': { at: [5.6, 1.7, -2.6], w: 4.6 },
+  // above them, further away
+  'Paintings and drawings': { at: [-5.4, 6.1, -9], w: 2.7 },
   'Blaze Pizza': { at: [3, 5.9, -9], w: 5.6 },
-  'Motion graphics': { at: [12.6, 6, -9], w: 2.6 },
+  // one look to either side
+  Teadrops: { at: [9.7, 1.1, 0.2], w: 1.7 },
+  'Kendrick Lamar album cover': { at: [-9.6, 1.9, -2.8], w: 4.7 },
+  // further along
+  Gnoceipt: { at: [13.3, 1.1, 0.2], w: 1.7 },
+  'West Valley Water Polo': { at: [19, 1.8, -2.8], w: 4.8 },
+  'Character art': { at: [-14.6, 1.25, 0.2], w: 2.6 },
+  'Motion graphics': { at: [13, 6, -9], w: 2.6 },
+  WIP: { at: [20.6, 6.5, -9], w: 5 },
+  'Spice rack': { at: [23.6, 1.2, 0.2], w: 2.3 },
+  'Felt shoe': { at: [-14.8, 6.7, -9], w: 4.6 },
+  'Formula Electric': { at: [-18.2, 1.15, 0.2], w: 1.9 },
 }
 export const WINDOWS = GARDEN_ITEMS.filter((it) => PLACE[it.name]).map((it) => ({ ...it, ...PLACE[it.name] }))
 
 // Phones and tablets see one or two openings at a time and can't pan up (that scrolls the page), so
-// there every project hangs in one row, with Soul Cal in the middle.
-const ROW = [
-  'Paintings and drawings',
-  'Fragmentation',
-  'Motion graphics',
-  'West Valley Water Polo',
-  'Original characters',
-  'Character art',
-  'Soul Cal',
-  'Robot Game',
-  'Gnoceipt',
-  'Blaze Pizza',
-  'Kendrick Lamar album cover',
-  'Teadrops',
-]
-export const PHONE_WINDOWS = WINDOWS.map((it) => {
+// there every project hangs in one row, in order: it opens on the first, and you swipe through the rest.
+const END = ((WINDOWS.length - 1) / 2) * 4.4
+export const PHONE_WINDOWS = WINDOWS.map((it, i) => {
   const [pw, ph] = it.pictures[0].size
-  const w = pw > ph ? 3.4 : pw * 1.8 < ph ? 1.7 : 2.6
-  return { ...it, at: [(ROW.indexOf(it.name) - 6) * 4.4, 1.15, 0], w }
+  const w = pw > ph ? 3.4 : pw * 1.7 < ph ? 1.7 : 2.6
+  return { ...it, at: [i * 4.4 - END, 1.15, 0], w }
 })
 
 // how far you can look around
-const BOUNDS = { x: [-19.5, 18], y: [0, 7] }
-const PHONE_BOUNDS = { x: [-26.4, 22], y: [0, 7] }
+const BOUNDS = { x: [-17, 21.6], y: [0, 7] }
+const PHONE_BOUNDS = { x: [-END, END], y: [0, 7] }
 export const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v))
 
 /** The garden for this screen: its windows, how far you can look around, and where it opens after closing a project. */
@@ -84,14 +77,14 @@ export function landing(href) {
   return [see(d + deepOf(win.at[2])), see(d), shown]
 }
 
-// Phones have room for one opening on the homepage, so it changes into each of these in turn
+// The six Lauren wants on the homepage. Phones have room for one opening, so it changes into each in turn
 const TURNS = [
   'Soul Cal',
-  'Character art',
-  'Robot Game',
-  'Gnoceipt',
-  'Kendrick Lamar album cover',
   'Original characters',
+  'Robot Game',
+  'Formula Electric',
+  'Paintings and drawings',
+  'Motion graphics',
 ]
 
 /** The homepage preview's openings, placed for the shape of the screen (`aspect`: width / height). */
@@ -110,16 +103,14 @@ export function peekWindows(aspect) {
   }
   const x = Math.min(4.9, half * 0.69)
   const out = Math.min(1, half / 7.06) // squarer screens pull the outer ones in
-  const put = (name, at, size = 1) => ({ ...find(name), at, w: find(name).w * size })
+  const put = (name, at, w) => ({ ...find(name), at, w })
+  // all six ring the words: one big one on each side, two across the top, two below, clear of the grass
   return [
-    put('Soul Cal', [-x, 0.95, 0], 0.95),
-    put('Robot Game', [x, 0.75, -0.8], 0.8),
-    // small and further back: two under the words, four across the top. All of them clear the grass
-    put('Kendrick Lamar album cover', [1.6 - 3.95 * out, -0.95, -5], 0.62),
-    put('Character art', [2.4 * out, -0.75, -5], 0.72),
-    put('Original characters', [-11.2 * out, 5, -8], 0.72),
-    put('Motion graphics', [-5.4 * out, 5.5, -8.4], 0.8),
-    put('Blaze Pizza', [4.4 * out, 5.5, -8.4], 0.68),
-    put('Gnoceipt', [10.8 * out, 4.9, -8], 0.8),
+    put('Soul Cal', [-x, 1.3, 0], 2.47),
+    put('Robot Game', [x, 1.38, -0.8], 3.68),
+    put('Paintings and drawings', [-4 * out, 5.35, -8], 1.75),
+    put('Motion graphics', [4 * out, 5.35, -8], 2.15),
+    put('Original characters', [-2.8 * out, -0.9, -5], 1.85),
+    put('Formula Electric', [2.8 * out, -0.9, -5], 1.35),
   ]
 }

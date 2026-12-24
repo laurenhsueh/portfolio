@@ -20,7 +20,7 @@
   --bg: #fdfbf5;
   --ink: #1f2a30;
   --ink-soft: #5e686c;
-  --mark: #1f7a80;
+  --mark: #1c7379;
 }
 :root[data-theme='dark'][data-world='qwesty'] {
   --bg: #17201f;
@@ -1557,6 +1557,9 @@
 }
 .k-fig.bm-pair {
   padding: var(--sp-5);
+}
+.k-fig.bm-pair.is-one {
+  grid-template-columns: minmax(0, 1fr);
 }
 .k .bm-pair img {
   width: 100%;

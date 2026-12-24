@@ -8,6 +8,7 @@ export const SOUL_CAL = [
   { id: 'music-mayhem', size: POSTER, name: 'Music Mayhem', note: 'Poster for our 2v2 open style event.' },
   { id: 'workshop-hiphop', size: POSTER, name: 'Hip-hop workshop', note: 'Workshop poster.' },
   { id: 'session-summer', size: POSTER, name: 'Open session, summer 2026', note: 'Poster for our weekly sessions.' },
+  { id: 'beach-social', size: POSTER, name: 'Beach social', note: 'Poster for a club beach day.' },
   {
     id: 'video-minecraft',
     size: TALL,

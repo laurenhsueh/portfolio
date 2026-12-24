@@ -33,6 +33,10 @@ export default function Footer() {
             </div>
           ))}
         </dl>
+        {/* phones: the menu is a long way up */}
+        <a className="footer-back" href="/work">
+          Back to work
+        </a>
       </div>
     </footer>
   )

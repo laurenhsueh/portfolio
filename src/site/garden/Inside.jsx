@@ -2,11 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { isPlainClick, navigate } from '../hooks/useHashRoute'
 import { Controls } from '../case/Film'
-import { fit, measure, mod, place, rest, stage } from './cards'
+import { fit, measure, mod, place, rest } from './cards'
 import { isArriving, land, zoomOut } from './zoom'
 import { canDraw3D } from './canDraw3D'
 import { clamp } from './windows'
-import '../styles/inside.css'
 
 /**
  * Inside a garden project. Three or more pictures are a carousel turning in 3D: the front one is sharp,
@@ -236,7 +235,7 @@ export default function Inside({ title, about, pictures }) {
   const few = total < 3
   const page = pictures[0].page
   const [at, setAt] = useState(0) // counts up and down without wrapping, so it always goes the short way
-  const [room, setRoom] = useState(() => measure(total))
+  const [room, setRoom] = useState(() => measure({ name: title, about, pictures }))
   const [arrived] = useState(() => isArriving(location.pathname))
   const reduced = useReducedMotion()
   const root = useRef(null)
@@ -249,16 +248,10 @@ export default function Inside({ title, about, pictures }) {
   const now = pictures[mod(at, total)]
 
   useEffect(() => {
-    let wide = innerWidth
-    const on = () => {
-      // a phone's address bar sliding away isn't a new shape: don't move everything
-      if (innerWidth === wide && matchMedia('(pointer: coarse)').matches) return
-      wide = innerWidth
-      setRoom(measure(total))
-    }
+    const on = () => setRoom(measure({ name: title, about, pictures }))
     addEventListener('resize', on)
     return () => removeEventListener('resize', on)
-  }, [total])
+  }, [title, about, pictures])
 
   // the zoom from the garden stops exactly on the first picture: once that's drawn, the zoom's copy can go
   useEffect(() => {
@@ -321,9 +314,9 @@ export default function Inside({ title, about, pictures }) {
       ref={root}
       className={`inside${arrived ? ' is-arrived' : ''}`}
       aria-labelledby="inside-title"
-      style={{ '--stage': `${stage(pictures, room)}px` }}
+      style={{ '--stage': `${room.stage}px` }}
       onDragStart={(e) => e.preventDefault()}
-      // the wheel scrolls a page from anywhere, not just on top of it (on small screens this page scrolls itself)
+      // the wheel scrolls a page from anywhere, not just on top of it
       onWheel={(e) => {
         if (page && !room.narrow && !pageRef.current.contains(e.target)) pageRef.current.scrollTop += e.deltaY
       }}

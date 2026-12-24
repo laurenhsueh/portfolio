@@ -11,10 +11,12 @@
 .inside {
   --ink-in: #fbeef6;
   --soft-in: #d3bccb;
-  position: relative;
-  height: 100svh;
-  min-height: 600px;
+  /* one still screen: cards.js fits everything in it, and nothing behind it scrolls */
+  position: fixed;
+  inset: 0;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pinch-zoom;
   background: var(--plum);
   color: var(--ink-in);
 }
@@ -27,6 +29,11 @@
   }
 }
 
+html:has(.inside) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* once it lands, the other cards and the words come in around it */
 .is-arrived :is(.card:not(.is-front) img, .still:not(:first-child), figcaption, .inside-foot, .inside-close) {
   animation: inside-in 0.6s ease 0.1s both;
@@ -36,7 +43,6 @@
 .cards {
   position: absolute;
   inset: 0;
-  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -86,6 +92,8 @@
 .card.is-page {
   position: absolute;
   overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   scrollbar-width: none;
   outline: 0;
 }
@@ -265,15 +273,16 @@
 }
 
 /* tablets and phones: the words go under the cards (the same breakpoints as cards.js) */
-@media (max-width: 899px), (max-aspect-ratio: 95/100) {
+@media (max-width: 899px) and (min-height: 500px), (max-aspect-ratio: 95/100) {
   .inside {
-    height: auto;
-    min-height: 100svh;
-    padding: 0 var(--page-x) 40px;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--page-x) 24px;
   }
   .cards {
     position: relative;
     inset: auto;
+    flex: none;
     height: var(--stage);
     margin: 0 calc(-1 * var(--page-x));
   }
@@ -284,8 +293,15 @@
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
+    width: 100%;
     max-width: 560px;
     margin: 24px auto 0;
+    /* the smallest phones: the story scrolls in its own space if it has to */
+    min-height: 0;
+    overflow: hidden auto;
+    pointer-events: auto;
+    touch-action: pan-y;
+    scrollbar-width: none;
   }
   .inside-now {
     order: -1;
@@ -293,13 +309,33 @@
   }
   /* on a phone the line sits right under the page it measures */
   .inside-now:not(:has(.inside-caption)) {
-    margin: -8px 0 8px;
+    margin: 0 0 4px;
   }
   .inside-about {
     max-width: none;
   }
   .inside .inside-close {
     top: 12px;
+  }
+}
+/* a phone on its side */
+@media (max-height: 499px) and (min-aspect-ratio: 95/100) {
+  .inside-foot {
+    bottom: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 232px) minmax(0, 1.4fr);
+    gap: 24px;
+  }
+  .inside-foot h1 {
+    font-size: 32px;
+  }
+  .inside-now {
+    gap: 0;
+  }
+  .inside-arc {
+    max-width: 100%;
+  }
+  .inside .inside-close {
+    top: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

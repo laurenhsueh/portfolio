@@ -36,6 +36,12 @@ html.is-home-snap {
     scroll-snap-type: y proximity;
   }
 }
+/* phones and tablets: a finger scrolls the page like any other, with nothing pulling it back */
+@media (max-width: 1000px), (pointer: coarse) {
+  html.is-home-snap {
+    scroll-snap-type: none;
+  }
+}
 .home-hero {
   position: relative;
   z-index: 2; /* its pinned nav stays above the work grid */

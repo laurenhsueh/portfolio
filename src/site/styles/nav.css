@@ -140,6 +140,14 @@ html {
   outline: 2px solid var(--nav-accent, var(--accent-ink));
   outline-offset: 3px;
 }
+/* no outline on the phone menu's buttons, except in the menu's own colour when someone is using a keyboard */
+:is(.snav-burger, .pmenu-close):focus-visible {
+  outline: none;
+}
+.by-key :is(.snav-burger, .pmenu-close):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 /* phones: the links move into a menu that fills the screen (PhoneMenu.jsx) */
 .snav-burger,
 .pmenu {
@@ -218,6 +226,10 @@ html:has(.pmenu[open]) {
 .snav .pmenu nav a {
   padding: 8px 0;
   font: 400 64px / 1 var(--font-display);
+}
+/* the pink word says where you are; no pill behind it here */
+.snav.snav .pmenu nav a:is(:hover, [aria-current='page']) {
+  background: none;
 }
 .snav .pmenu nav a[aria-current='page'] {
   color: var(--accent-ink);

@@ -4,13 +4,20 @@ import { PAGES, pageMeta } from '../content/pages'
 // the old landing experiments (/v1–/v4, and their '/work') now live at home
 const LEGACY = /^\/v[1-4](\/work)?\/?$/
 
+// pages that moved
+const MOVED = {
+  '/garden/sky': '/garden', // where the sky garden was tried out
+  '/garden/fragmentation': '/garden/paintings',
+  '/garden/fire-it-up': '/garden/blaze-pizza',
+}
+
 const read = () => {
   let route = window.location.pathname.replace(/\/+$/, '') || '/'
   // old '#/work/huddle' links still work: move them to '/work/huddle'
   if (window.location.hash.startsWith('#/')) route = window.location.hash.slice(1)
   const old = route.match(LEGACY)
   if (old) route = old[1] ? '/work' : '/'
-  if (route === '/garden/sky') route = '/garden' // where the sky garden was tried out
+  route = MOVED[route] ?? route
   if (route === '/index.html') route = '/'
   if (!PAGES[route] && PAGES[route.toLowerCase()]) route = route.toLowerCase() // '/About'
   if (route !== window.location.pathname || window.location.hash) window.history.replaceState(null, '', route)

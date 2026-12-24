@@ -198,3 +198,9 @@
     height: 36px;
   }
 }
+/* taller keys for thumbs */
+@media (pointer: coarse) {
+  .wordle-key {
+    height: 44px;
+  }
+}

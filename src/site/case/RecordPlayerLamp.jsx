@@ -206,6 +206,23 @@ export default function RecordPlayerLamp() {
         </div>
       </section>
 
+      <section className="k-sub lamp-side">
+        <div>
+          <h3 className="k-h2">Everything inside had to connect</h3>
+          <p className="k-p">
+            This is the back of the lamp while I was putting it together. The light, motor, and speakers are all wired
+            up behind the record.
+          </p>
+        </div>
+        <img
+          src={`${IMG}wiring.webp`}
+          alt="The back of the lamp, open: wires run from the round light to the motor, two speakers, and a volume knob"
+          width="768"
+          height="1024"
+          loading="lazy"
+        />
+      </section>
+
       <section className="k-sub">
         <h3 className="k-h2">The finished lamp</h3>
         <p className="k-p">

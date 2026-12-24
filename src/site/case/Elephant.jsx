@@ -369,7 +369,11 @@ export default function Elephant() {
           </figure>
           <figure>
             <img src={`${IMG}brand/autumnal.webp`} alt="Abstract shapes in warm browns and greens" loading="lazy" />
-            <figcaption>Palette by @rubythedesignergal and @squarebase.co</figcaption>
+            <figcaption>
+              Palette by @rubythe
+              <wbr />
+              designergal and @squarebase.co
+            </figcaption>
           </figure>
           <figure>
             <img src={`${IMG}brand/logo.webp`} alt="The Elephant logo, built from four simple shapes" loading="lazy" />

@@ -12,33 +12,35 @@
 }
 .ab-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(400px, 36vw));
   align-items: center;
   gap: var(--sp-10);
   padding-block: var(--sp-3) var(--sp-12);
 }
 .ab-top h1 {
-  max-width: 12ch;
   margin: 0 0 var(--sp-4);
   font: 400 clamp(44px, 5.4vw, 80px) / 1.02 var(--font-display);
   text-wrap: balance;
 }
-.ab-top p + p {
+.ab p + p {
   margin-top: var(--sp-2);
 }
 .ab-portrait {
-  display: grid;
-  place-items: center;
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
-  color: #fff;
-  background:
-    radial-gradient(90% 60% at 70% 20%, rgb(255 247 250 / 0.75), transparent),
-    linear-gradient(#cdb6e0, #e9c1d9 55%, #ebb4ca);
+  object-fit: cover;
 }
-:root[data-theme='dark'] .ab-portrait {
-  color: #fdeff7;
-  background:
-    radial-gradient(90% 60% at 70% 20%, rgb(199 149 189 / 0.35), transparent), linear-gradient(#221623, #4d3145);
+.ab-ball {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+  stroke: #2a2026;
+  stroke-width: 1.8;
+  overflow: visible;
+  /* a soft glow */
+  filter: drop-shadow(0 0 3px rgb(255 122 138 / 0.75)) drop-shadow(0 0 9px rgb(255 122 138 / 0.6));
 }
 .ab-row {
   display: grid;
@@ -54,28 +56,47 @@
 }
 .ab-row ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ab-row li > * {
+/* a paragraph that carries on from the section above */
+.ab-row.is-more {
+  padding-top: 0;
+}
+.ab-row li {
+  grid-column: span 2;
+}
+.ab-row figure {
+  margin: 0;
+}
+.ab-row :is(img, video) {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
 }
-.ab-cat {
-  fill: none;
-  stroke: var(--accent-ink);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  background: var(--bg-alt);
+.ab-row .is-flat :is(img, video) {
+  aspect-ratio: 16 / 10;
 }
-.ab-cat path:nth-child(2) {
-  fill: var(--bg-alt);
+/* one landscape between two portraits, all the same height: each column's share is its shape */
+.ab-row .is-dance {
+  grid-template-columns: 0.75fr 1.925fr 0.75fr;
+}
+.ab-row .is-dance li {
+  grid-column: auto;
+}
+.ab-row .is-dance li:nth-child(2) video {
+  aspect-ratio: 1.925;
+}
+.ab-row figcaption {
+  margin-top: var(--sp-1);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ink-soft);
+  text-wrap: balance;
 }
 @media (max-width: 899px) {
   .ab-row {
@@ -90,6 +111,21 @@
     padding-block: 0 var(--sp-6);
   }
   .ab-row ul {
-    gap: 8px;
+    gap: 16px 8px;
+  }
+  /* small screens: the first landscape picture gets its own line, the other two share one */
+  .ab-row .is-flat {
+    grid-column: span 3;
+  }
+  .ab-row .is-flat:first-child {
+    grid-column: 1 / -1;
+  }
+  /* the landscape one on top, the two tall ones side by side under it */
+  .ab-row .is-dance {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ab-row .is-dance li:nth-child(2) {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }

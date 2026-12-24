@@ -225,11 +225,12 @@
     bottom: calc(var(--bl-pad-y) + 72px);
   }
   .bl-name {
+    margin-bottom: 24px;
     font-size: min(14.4vw, 88px);
   }
   .bl-copy .bl-contact {
     display: flex;
-    margin: 8px 0 0 -10px;
+    margin: 20px 0 0 -10px;
   }
   .bl-foot .bl-contact {
     visibility: hidden;
@@ -289,5 +290,14 @@
 @keyframes bl-note-in {
   to {
     opacity: 1;
+  }
+}
+/* a phone on its side: the whole first screen fits, name included */
+@media (max-height: 499px) and (orientation: landscape) and (pointer: coarse) {
+  .bloom {
+    min-height: 300px;
+  }
+  .bl-copy {
+    bottom: calc(var(--bl-pad-y) + 56px);
   }
 }

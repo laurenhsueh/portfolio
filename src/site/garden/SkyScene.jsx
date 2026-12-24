@@ -1,5 +1,5 @@
 import { PHONE } from '../hooks/connection'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { addAfterEffect, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import Butterflies from './Butterflies'
@@ -405,7 +405,10 @@ function Opening({ win, tex, shared, reduced }) {
       const map = new THREE.VideoTexture(video)
       map.colorSpace = THREE.NoColorSpace
       film.current = { video, map }
-      video.addEventListener('playing', () => (mat.uniforms.map.value = map), { once: true })
+      // not before its first frame has been drawn, which would be a black window
+      const show = () => (mat.uniforms.map.value = map)
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show)
+      else video.addEventListener('timeupdate', show, { once: true })
     }
     if (!film.current) return
     film.current.seen = performance.now()
@@ -471,6 +474,9 @@ const CLOUDS = [
   [-2.6, 3.4, -8.6, 11, BANDS, 0.6, 0.7, -1],
   [10.4, 2.6, -8.4, 13, LOW, 0.8, 0.75],
   [16, 6, -9, 11, FULL, 1, 0.75],
+  [24.5, 7.4, -9, 13, LONG, 0.6, 0.8, -1],
+  [23, 1.8, -8.6, 10, PUFF, 1, 0.8, -1],
+  [-23, 2.6, -8.6, 12, BANDS, 0.6, 0.75],
   [-8.4, 1.8, -8.8, 10, PUFF, 1, 0.85],
   [2.4, 0.9, -8, 12, LONG, 0.6, 0.8, -1],
   [-14, 0.4, -5, 11, LOW, 1, 0.7, -1],
@@ -538,8 +544,8 @@ function grow(c, dt) {
   c.h = THREE.MathUtils.lerp(c.from.h, c.to.h, c.k)
 }
 
-function World({ theme, windows: given, view, spots, reduced, onFrame, butterflies }) {
-  const { size, gl } = useThree()
+function World({ theme, windows: given, view, spots, reduced, onFrame, butterflies, onReady }) {
+  const { size, gl, scene, camera: eye } = useThree()
   const shared = useShared()
   const pics = [...given.map((w) => w.pic), ...(given[0].cycle ?? []).map((c) => c.pic)]
   const tex = useLoader(THREE.TextureLoader, [
@@ -593,7 +599,7 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
     [shared],
   )
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const L = LOOK[theme]
     const set = (k, hex) => shared[k].value.copy(raw(hex))
     set('uTop', L.top)
@@ -607,6 +613,33 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
     shared.uDark.value = theme === 'dark' ? 1 : 0
     shared.uLit.value = L.fill
   }, [theme, shared])
+
+  // Everything is prepared before any of it shows: the shaders at once, then a picture a frame, so the
+  // first time you see the garden it's already moving smoothly. If it ever has to load again, it hides.
+  const warm = useRef(0)
+  useLayoutEffect(() => {
+    warm.current = 0
+    gl.compile(scene, eye)
+    // a phone short on memory can take the drawing away: show the page's own sky until it's back
+    const lost = () => {
+      warm.current = -Infinity
+      onReady(false)
+    }
+    const back = () => (warm.current = 0)
+    const el = gl.domElement
+    el.addEventListener('webglcontextlost', lost)
+    el.addEventListener('webglcontextrestored', back)
+    return () => {
+      el.removeEventListener('webglcontextlost', lost)
+      el.removeEventListener('webglcontextrestored', back)
+      onReady(false)
+    }
+  }, [gl, scene, eye, onReady])
+  useFrame(() => {
+    const n = warm.current++
+    if (n < tex.length) gl.initTexture(tex[n])
+    else if (n === tex.length + 1) onReady(true)
+  })
 
   const groups = useRef([])
   const clouds = useRef([])
@@ -846,11 +879,14 @@ function Grain({ theme, clearFoot }) {
   ))
 }
 
+const FADE = 800 // ms, the same as .sky-stage's in sky.css
 /** Copies the bottom of the scene, upside down, into the 2D canvas `into` after every frame, so the grass
     carries on below its edge like a reflection (sky.css fades it out). */
-function Flipped({ into }) {
+function Flipped({ into, ready }) {
   const gl = useThree((s) => s.gl)
   useEffect(() => {
+    if (!ready) return
+    const began = performance.now()
     const ctx = into.current.getContext('2d')
     return addAfterEffect(() => {
       const from = gl.domElement
@@ -860,9 +896,11 @@ function Flipped({ into }) {
       const h = Math.round((to.clientHeight * w) / from.clientWidth)
       if (to.width !== w || to.height !== h) Object.assign(to, { width: w, height: h })
       ctx.setTransform(1, 0, 0, -1, 0, h)
+      ctx.clearRect(0, 0, w, h)
+      ctx.globalAlpha = Math.min(1, (performance.now() - began) / FADE) // comes in with the rest
       ctx.drawImage(from, 0, from.height - h, w, h, 0, 0, w, h)
     })
-  }, [gl, into])
+  }, [gl, into, ready])
   return null
 }
 
@@ -875,11 +913,15 @@ export default function SkyScene({
   active = true,
   butterflies = 3,
   onFrame,
+  onReady,
   flipped,
 }) {
-  const loop = active ? 'always' : 'never'
+  const [ready, setReady] = useState(false)
+  useEffect(() => onReady?.(ready), [ready, onReady])
+  const loop = active || !ready ? 'always' : 'never' // off screen it still gets itself ready, then rests
   return (
-    <div className={`sky-stage is-${theme}`} aria-hidden="true">
+    <div className={`sky-stage is-${theme} ${ready ? 'is-ready' : ''}`} aria-hidden="true">
+      {/* see-through wherever nothing has been drawn yet, so the page's own sky shows and never black */}
       <Canvas
         className="sky-world"
         dpr={[1, 1.5]}
@@ -887,12 +929,12 @@ export default function SkyScene({
         flat
         linear
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 60 }}
-        gl={{ antialias: true, alpha: false, stencil: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
-          <World {...{ theme, windows, view, spots, reduced, onFrame, butterflies }} />
+          <World {...{ theme, windows, view, spots, reduced, onFrame, butterflies }} onReady={setReady} />
           <Grain theme={theme} clearFoot={!!flipped} />
-          {flipped && <Flipped into={flipped} />}
+          {flipped && <Flipped into={flipped} ready={ready} />}
         </Suspense>
       </Canvas>
     </div>

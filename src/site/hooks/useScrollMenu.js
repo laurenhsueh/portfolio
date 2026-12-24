@@ -16,10 +16,16 @@ export function useScrollMenu() {
     let way = 0 // 1 down, -1 up
     let when = -Infinity
     let touch = 0
+    let last = window.scrollY
+    let up = 0 // how far the page itself has moved up
     const read = () => {
-      const floating = window.scrollY >= TOP
+      const y = window.scrollY
+      up = y < last ? up + last - y : 0
+      last = y
+      const floating = y >= TOP
       if (!floating) hidden = false
       else if (way && performance.now() - when < 1000) hidden = way > 0
+      if (up > 8) hidden = false // however it got there: a long flick keeps going after your finger lifts
       setState((s) => (s.hidden === hidden && s.floating === floating ? s : { hidden, floating }))
     }
     const go = (delta) => {

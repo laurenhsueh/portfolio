@@ -263,9 +263,10 @@ export default function Annenberg() {
         <Label>Handoff</Label>
         <h3 className="k-h2">Design and code use the same names</h3>
         <p className="k-p">
-          The site is built in React on Arc, the Washington Post’s publishing system. The colors and spacing in Figma
-          have the same names as the variables in our code, so developers don’t have to guess. The final design also has
-          notes for them to build from.
+          The site is built in React on Arc, the Washington Post’s publishing system. Our code already had its own
+          variables, so I used AI and Figma’s MCP to build a design system that matches them. The colors and spacing
+          have the same names in both places, so developers don’t have to guess. The final design also has notes for
+          them to build from.
         </p>
         <div className="k-fig ann-tokens">
           <ul aria-label="Colors">

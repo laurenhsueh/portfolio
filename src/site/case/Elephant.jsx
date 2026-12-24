@@ -311,7 +311,7 @@ export default function Elephant() {
           <div>
             <h3 className="k-h2">Define your task and the app suggests the steps</h3>
             <p className="k-p">
-              Type it or record yourself talking about it. Then write your own steps or use the ones AI suggests.
+              Type it or record yourself talking about it. Then write your own steps or use the ones the app suggests.
             </p>
           </div>
         </div>
@@ -392,8 +392,14 @@ export default function Elephant() {
           <Swatches label="Branding" items={BRAND} />
           <Swatches label="In the app" items={APP} />
         </div>
-        <p className="k-p el-try">
-          I turned all of this into a design system in Figma, and Claude Code built the app from its tokens.{' '}
+      </section>
+
+      <section className="k-sub">
+        <h3 className="k-h2">I made an AI skill to turn my Figma file into a design system</h3>
+        <p className="k-p">
+          I made the design decisions, then built a Claude skill that takes the colors in my Figma file and turns them
+          into a design system with matching tokens. Claude Code followed those tokens to build my React app, so I could
+          go from design to code faster and keep everything consistent.{' '}
           <a
             className="k-link"
             href="https://www.figma.com/design/zjgO0MwitxlQO31FAobLZq/Lauren-s-Elephant?node-id=2035-2"

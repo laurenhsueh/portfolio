@@ -110,8 +110,9 @@ export default function About() {
           <h1 id="about-title">Hi, I’m Lauren!</h1>
           <p>
             I’m currently a junior at USC’s Iovine and Young Academy, where I explore the intersection of art,
-            technology, and business. I’ve always considered myself a dreamer. I’m constantly imagining things, coming
-            up with ideas, and wondering what could be. So, this website’s design is inspired by dreams and imagination.
+            technology, and business. I’m also minoring in AI Applications. I’ve always considered myself a dreamer. I’m
+            constantly imagining things, coming up with ideas, and wondering what could be. So, this website’s design is
+            inspired by dreams and imagination.
           </p>
           <p>
             I love making things. Whether that’s a physical product, a digital experience, or something on a stage, I

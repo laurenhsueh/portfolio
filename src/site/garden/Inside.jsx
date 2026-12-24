@@ -62,7 +62,8 @@ function Clip({ picture, reduced }) {
   const video = useRef(null)
   const [playing, setPlaying] = useState(!reduced)
   useEffect(() => {
-    if (playing) video.current.play().catch(() => {})
+    // refused (low power mode): the button says play, so a tap starts it
+    if (playing) video.current.play().catch((e) => e.name === 'NotAllowedError' && setPlaying(false))
     else video.current.pause()
   }, [playing])
   return (

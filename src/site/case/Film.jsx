@@ -32,7 +32,7 @@ export function Film({ src, phone, poster, label, sound }) {
   const onScreen = useOnScreen(root, 0.1)
   useEffect(() => {
     const v = video.current
-    if (wanted && onScreen) v.play().catch(() => {})
+    if (wanted && onScreen) v.play().catch((e) => e.name === 'NotAllowedError' && setWanted(false))
     else v.pause()
   }, [wanted, onScreen])
   const replay = () => {

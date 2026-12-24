@@ -359,3 +359,13 @@ html:has(.zoom) .sky-stage {
     mask-image: linear-gradient(to top, #000 80%, transparent);
   }
 }
+/* the films playing inside the openings (SkyScene.jsx draws them) */
+.sky-film {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

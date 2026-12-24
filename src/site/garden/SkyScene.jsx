@@ -345,8 +345,50 @@ function Flat({ frag, shared, uniforms, size, order, light, ...rest }) {
 }
 
 /** A rectangle cut into the sky. */
+/** A silent looping video as a texture. `run(on)` every frame plays or pauses it; `ready` once it has a frame to show. */
+function makeFilm(src) {
+  const video = document.createElement('video')
+  // attributes too, not only properties: iPhones look for them before letting a video play by itself
+  for (const k of ['muted', 'playsinline', 'loop']) video.setAttribute(k, '')
+  Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', src })
+  // in the page, but not visible: Safari can stop drawing a video that isn't
+  video.className = 'sky-film'
+  video.setAttribute('aria-hidden', 'true')
+  document.body.append(video)
+  const map = new THREE.VideoTexture(video)
+  map.colorSpace = THREE.NoColorSpace
+  let seen = 0
+  let asked = 0
+  const film = {
+    map,
+    ready: false,
+    run(on) {
+      seen = performance.now()
+      if (!on) return video.paused || video.pause()
+      // if the phone says no (low power mode), ask again now and then: it's allowed after a tap
+      if (video.paused && seen - asked > 400) {
+        asked = seen
+        video.play().catch(() => {})
+      }
+    },
+    rest: () => !video.paused && performance.now() - seen > 800 && video.pause(),
+    stop() {
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+      video.remove()
+      map.dispose()
+    },
+  }
+  // not before its first frame has been drawn, which would be a black window
+  const show = () => (film.ready = true)
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show)
+  else video.addEventListener('timeupdate', show, { once: true })
+  return film
+}
+
 function Opening({ win, tex, shared, reduced }) {
-  const { w, h, fill, at, clip, turning } = win
+  const { w, h, fill, at, clip, turning, frames } = win
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -374,56 +416,50 @@ function Opening({ win, tex, shared, reduced }) {
   )
   useEffect(() => () => mat.dispose(), [mat])
 
-  // motion pieces move in their opening too: they load when you get near, and rest when you're not
-  const film = useRef(null)
-  useEffect(
-    () => () => {
-      film.current?.video.pause()
-      film.current?.video.removeAttribute('src')
-      film.current?.map.dispose()
-      film.current = null
-    },
-    [],
-  )
+  // motion pieces move in their opening too: they load when you get near, and rest when you're not. The
+  // phone preview's one opening has a film for each project that moves (`frames`).
+  const films = useRef(new Map())
+  useEffect(() => {
+    const all = films.current
+    return () => {
+      all.forEach((f) => f.stop())
+      all.clear()
+    }
+  }, [])
   useFrame(({ camera, viewport }) => {
+    const reel = frames ?? [win]
+    if (!reduced && reel.some((f) => f.clip)) {
+      const near = Math.abs(camera.position.x - at[0]) < (viewport.width * (CAM_Z - at[2])) / CAM_Z / 2 + w
+      const here = turning ? frames.indexOf(turning.to) : 0
+      reel.forEach((f, i) => {
+        if (!f.clip) return
+        // showing, or fading out as the next one comes in
+        const on = near && (i === here || (turning && turning.k < 1 && f === turning.from))
+        // the one after this gets ready ahead of time, so it's moving by the time you see it
+        const soon = near && turning && i === (here + 1) % reel.length
+        if ((on || soon) && !films.current.has(f)) films.current.set(f, makeFilm(f.clip))
+        films.current.get(f)?.run(on)
+      })
+    }
+    const picture = (f) => {
+      const film = films.current.get(f)
+      return film?.ready ? film.map : f.tex
+    }
     if (turning) {
       const { from, to, k } = turning
-      mat.uniforms.map.value = from.tex
-      mat.uniforms.map2.value = to.tex
+      mat.uniforms.map.value = picture(from)
+      mat.uniforms.map2.value = picture(to)
       mat.uniforms.uMix.value = k
       mat.uniforms.uHalf.value.set(turning.w / 2, turning.h / 2)
-    }
-    if (!clip || reduced) return
-    const near = Math.abs(camera.position.x - at[0]) < (viewport.width * (CAM_Z - at[2])) / CAM_Z / 2 + w
-    if (near && !film.current) {
-      const video = Object.assign(document.createElement('video'), {
-        muted: true,
-        loop: true,
-        playsInline: true,
-        src: clip,
-      })
-      const map = new THREE.VideoTexture(video)
-      map.colorSpace = THREE.NoColorSpace
-      film.current = { video, map }
-      // not before its first frame has been drawn, which would be a black window
-      const show = () => (mat.uniforms.map.value = map)
-      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show)
-      else video.addEventListener('timeupdate', show, { once: true })
-    }
-    if (!film.current) return
-    film.current.seen = performance.now()
-    const { video } = film.current
-    if (near === video.paused) near ? video.play().catch(() => {}) : video.pause()
+    } else if (clip) mat.uniforms.map.value = picture(win)
   })
-  // nothing is being drawn (scrolled away, another tab): the film stops as well
+  // nothing is being drawn (scrolled away, another tab): the films stop as well
+  const moves = !!clip || !!frames?.some((f) => f.clip)
   useEffect(() => {
-    if (!clip) return
-    const id = setInterval(() => {
-      const f = film.current
-      if (f && !f.video.paused && performance.now() - f.seen > 800) f.video.pause()
-    }, 800)
+    if (!moves) return
+    const id = setInterval(() => films.current.forEach((f) => f.rest()), 800)
     return () => clearInterval(id)
-  }, [clip])
+  }, [moves])
 
   const pad = Math.max(w, h) * 0.62
   // distant ones sit in front of the big clouds at the back, so they're never lost behind them
@@ -573,7 +609,12 @@ function World({ theme, windows: given, view, spots, reduced, onFrame, butterfli
         const h = (w.w * t.image.height) / t.image.width
         if (!w.cycle) return { ...w, tex: t, h, size: { w: w.w, h } }
         // one opening for several projects: drawn big enough for any of them, and it changes size (`turning`)
-        const frames = w.cycle.map((c, n) => ({ w: c.w, h: c.h, tex: tex[GRASS_AT + 2 + given.length + n] }))
+        const frames = w.cycle.map((c, n) => ({
+          w: c.w,
+          h: c.h,
+          clip: c.clip,
+          tex: tex[GRASS_AT + 2 + given.length + n],
+        }))
         const turning = { n: 0, from: frames[0], to: frames[0], k: 0, w: frames[0].w, h: frames[0].h }
         return {
           ...w,

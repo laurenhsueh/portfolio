@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { isSlow } from '../hooks/connection'
 import { prefersReducedMotion } from '../hooks/useReducedMotion'
 
+const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches
+
 /**
  * Work card art made of a Blender still with a hover video: hovering the card plays the video over
  * the still from the start, and leaving fades back. Frame 1 of the video must be the same picture
@@ -13,7 +15,10 @@ import { prefersReducedMotion } from '../hooks/useReducedMotion'
  * [[seconds, x%], ...] with x as in object-position (0 = left edge in view, 100 = right edge). It eases
  * between the points and holds the last one.
  *
- * The video only loads once the card is near the screen, and never for touch, reduced motion or a slow connection.
+ * Without a mouse there's no hover, so the video plays while most of the card is on screen, using the smaller
+ * copy next to it ('hover-phone.mp4').
+ *
+ * The video only loads once the card is near the screen, and never with reduced motion or on a slow connection.
  */
 export default function HoverVideoArt({ still, video, quick = false, pan = null }) {
   const rootRef = useRef(null)
@@ -21,11 +26,10 @@ export default function HoverVideoArt({ still, video, quick = false, pan = null 
   const [load, setLoad] = useState(false)
   const [playing, setPlaying] = useState(false)
 
-  // load the video when the card comes near the screen (mouse + full motion only)
+  // load the video when the card comes near the screen (full motion only)
   useEffect(() => {
     const el = rootRef.current
-    if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    if (prefersReducedMotion() || isSlow()) return
+    if (!el || prefersReducedMotion() || isSlow()) return
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -46,7 +50,9 @@ export default function HoverVideoArt({ still, video, quick = false, pan = null 
     const v = videoRef.current
     if (!card || !v) return
     let hovered = false
+    v.muted = true // before it's asked to play: phones only start silent videos by themselves
     const on = () => {
+      if (hovered) return
       hovered = true
       v.currentTime = 0
       v.play().catch(() => {})
@@ -95,13 +101,30 @@ export default function HoverVideoArt({ still, video, quick = false, pan = null 
         if (pan) v.style.objectPosition = `${panAt(0)}% 50%`
       }
     }
-    card.addEventListener('mouseenter', on)
-    card.addEventListener('mouseleave', off)
+    // touch: play when most of the card is in view, stop once most of it has gone
+    let io = null
+    const again = () => hovered && v.paused && v.play().catch(() => {}) // refused (low power mode): a tap allows it
+    if (HOVER) {
+      card.addEventListener('mouseenter', on)
+      card.addEventListener('mouseleave', off)
+    } else {
+      io = new IntersectionObserver(
+        ([e]) => {
+          if (e.intersectionRatio >= 0.6) on()
+          else if (e.intersectionRatio < 0.4 && hovered) off()
+        },
+        { threshold: [0, 0.4, 0.6] },
+      )
+      io.observe(rootRef.current)
+      addEventListener('touchend', again, { passive: true })
+    }
     v.addEventListener('playing', shown)
     v.addEventListener('transitionend', rewind)
     return () => {
       card.removeEventListener('mouseenter', on)
       card.removeEventListener('mouseleave', off)
+      io?.disconnect()
+      removeEventListener('touchend', again)
       v.removeEventListener('playing', shown)
       v.removeEventListener('transitionend', rewind)
       v.removeEventListener('play', panStart)
@@ -117,7 +140,7 @@ export default function HoverVideoArt({ still, video, quick = false, pan = null 
         <video
           ref={videoRef}
           className={`ha-video${quick ? ' is-quick' : ''}${playing ? ' is-on' : ''}`}
-          src={video}
+          src={HOVER ? video : video.replace('.mp4', '-phone.mp4')}
           muted
           loop
           playsInline

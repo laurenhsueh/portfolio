@@ -8,7 +8,7 @@ export default function Garden() {
         <MaskedTitle text="Garden" />
       </h1>
       <p className="page-lede" data-reveal>
-        Experiments, explorations, unfinished ideas and playful work outside my main portfolio.
+        More work, experiments, and explorations.
       </p>
       <ul className="file-list">
         {ITEMS.map((it) => (

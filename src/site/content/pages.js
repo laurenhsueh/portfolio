@@ -14,7 +14,7 @@ export const PAGES = {
   '/work': { title: 'Work · Lauren Hsueh', description: 'Product and design work by Lauren Hsueh.' },
   '/garden': {
     title: 'Garden · Lauren Hsueh',
-    description: 'Experiments, explorations, unfinished ideas and playful work outside my main portfolio.',
+    description: 'More work, experiments, and explorations.',
   },
   '/about': {
     title: 'About · Lauren Hsueh',

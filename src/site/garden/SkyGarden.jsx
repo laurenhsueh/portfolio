@@ -203,7 +203,7 @@ export default function SkyGarden({ theme, onFail }) {
       )}
       <header className="sky-head">
         <h1 id="sky-title">Garden</h1>
-        <p>Experiments, explorations, and unfinished ideas.</p>
+        <p>More work, experiments, and explorations.</p>
       </header>
       {hint !== 'gone' && (
         <p className={`sky-hint is-${hint}`}>

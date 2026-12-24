@@ -9,13 +9,13 @@ function initialTheme() {
     const saved = localStorage.getItem(KEY)
     if (saved === 'light' || saved === 'dark') return saved
   } catch {
-    /* storage blocked (private mode): fall back to the OS setting */
+    /* storage blocked (private mode): use the default */
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'dark'
 }
 
 /**
- * Light / dark theme: OS preference on first visit, the user's choice once they toggle.
+ * Light / dark theme: dark on first visit, the user's choice once they toggle.
  * Toggling radiates the new theme out from the button that was pressed: a soft-edged circle that
  * glows out from the toggle until it covers the page (View Transitions, where the browser has them), so colours,
  * glows and the butterflies all change in one sweep instead of on their own timings. Called

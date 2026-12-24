@@ -1,6 +1,6 @@
 // Shows offline.html when a page is opened without a connection. Nothing else is stored, so visitors always
 // get the newest version of the site. Changed offline.html? Raise the number, so browsers fetch it again.
-const CACHE = 'offline-1'
+const CACHE = 'offline-2'
 
 addEventListener('install', (e) => {
   skipWaiting()

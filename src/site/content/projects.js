@@ -27,7 +27,7 @@ export const PROJECTS = [
     id: 'qwesty',
     tags: ['Product', 'Brand'],
     title: 'Qwesty',
-    short: 'Smart toy for kids',
+    short: 'AR smart toy for kids',
     year: '2025–26',
     dates: 'Feb 2025 – Jan 2026',
     role: 'Co-Founder',

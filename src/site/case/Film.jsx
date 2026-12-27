@@ -22,6 +22,32 @@ export function Controls({ playing, onToggle, onReplay, what }) {
   )
 }
 
+/** Turns a video's sound on and off. It's muted until you ask, and pressing it starts a paused video. */
+export function Sound({ video, loud, setLoud, onPlay }) {
+  return (
+    <button
+      type="button"
+      className="k-sound"
+      aria-pressed={loud}
+      onClick={() => {
+        video.current.muted = loud // set here too, so the browser counts it as your click
+        setLoud(!loud)
+        onPlay()
+      }}
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M2 6h2.500L8 3v10L4.500 10H2z" />
+        {loud ? (
+          <path className="is-line" d="M10.200 6a3 3 0 0 1 0 4M12.200 4.200a5.500 5.500 0 0 1 0 7.600" />
+        ) : (
+          <path className="is-line" d="M10.500 6.500l3 3M13.500 6.500l-3 3" />
+        )}
+      </svg>
+      {loud ? 'Mute' : 'Play sound'}
+    </button>
+  )
+}
+
 /** The opening video: plays by itself, muted and looping, whenever it's on screen. The poster is its
     first frame, so it starts without a jump. On a slow connection it waits for you to press play. With `sound`, a button turns its audio on. */
 export function Film({ src, phone, poster, label, sound }) {
@@ -52,28 +78,7 @@ export function Film({ src, phone, poster, label, sound }) {
         aria-label={label}
       />
       <Controls playing={wanted} onToggle={() => setWanted((w) => !w)} onReplay={replay} what="video" />
-      {sound && (
-        <button
-          type="button"
-          className="k-sound"
-          aria-pressed={loud}
-          onClick={() => {
-            video.current.muted = loud // set here too, so the browser counts it as your click
-            setLoud(!loud)
-            setWanted(true)
-          }}
-        >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M2 6h2.500L8 3v10L4.500 10H2z" />
-            {loud ? (
-              <path className="is-line" d="M10.200 6a3 3 0 0 1 0 4M12.200 4.200a5.500 5.500 0 0 1 0 7.600" />
-            ) : (
-              <path className="is-line" d="M10.500 6.500l3 3M13.500 6.500l-3 3" />
-            )}
-          </svg>
-          {loud ? 'Mute' : 'Play sound'}
-        </button>
-      )}
+      {sound && <Sound video={video} loud={loud} setLoud={setLoud} onPlay={() => setWanted(true)} />}
     </div>
   )
 }

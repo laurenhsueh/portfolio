@@ -9,25 +9,26 @@ export const deepOf = (z) => (z < -10 ? 2.55 : 1.7)
 // Where each garden project's opening is cut into the sky. `at` is the middle of the opening: x, y, and
 // depth (0 is the main layer, negative is further away). `w` is its width; its height follows its picture.
 const PLACE = {
-  // what you see first
+  // what you see first: graphic design and motion
   'Soul Cal': { at: [-2.9, 1.15, 1], w: 2.6 },
-  'Original characters': { at: [1.1, 1.2, 0.4], w: 2.5 },
-  'Robot Game': { at: [5.6, 1.7, -2.6], w: 4.6 },
+  'Formula Electric': { at: [1.1, 1.2, 0.4], w: 1.9 },
+  'Kendrick Lamar album cover': { at: [5.6, 1.7, -2.6], w: 4.6 },
   // above them, further away
-  'Paintings and drawings': { at: [-5.4, 6.1, -9], w: 2.7 },
+  'Motion graphics': { at: [-5.4, 6.1, -9], w: 2.7 },
   'Blaze Pizza': { at: [3, 5.9, -9], w: 5.6 },
+  WIP: { at: [9, 6.1, -9], w: 4.4 },
   // one look to either side
   Teadrops: { at: [9.7, 1.1, 0.2], w: 1.7 },
-  'Kendrick Lamar album cover': { at: [-9.6, 1.9, -2.8], w: 4.7 },
+  'Robot Game': { at: [-9.6, 1.9, -2.8], w: 4.7 },
   // further along
   Gnoceipt: { at: [13.3, 1.1, 0.2], w: 1.7 },
   'West Valley Water Polo': { at: [19, 1.8, -2.8], w: 4.8 },
-  'Character art': { at: [-14.6, 1.25, 0.2], w: 2.6 },
-  'Motion graphics': { at: [13, 6, -9], w: 2.6 },
-  WIP: { at: [20.6, 6.5, -9], w: 5 },
+  'Original characters': { at: [-14.6, 1.25, 0.2], w: 2.5 },
+  'Cat escape room': { at: [14, 6, -9], w: 3.2 },
+  'Paintings and drawings': { at: [19.4, 6.3, -9], w: 2.7 },
   'Spice rack': { at: [23.6, 1.2, 0.2], w: 2.3 },
   'Felt shoe': { at: [-14.8, 6.7, -9], w: 4.6 },
-  'Formula Electric': { at: [-18.2, 1.15, 0.2], w: 1.9 },
+  'Character art': { at: [-18.5, 1.2, 0.2], w: 2.5 },
 }
 export const WINDOWS = GARDEN_ITEMS.filter((it) => PLACE[it.name]).map((it) => ({ ...it, ...PLACE[it.name] }))
 

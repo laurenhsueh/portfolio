@@ -54,6 +54,10 @@ export const PAGES = {
     title: 'Robot Game · Lauren Hsueh',
     description: 'World building and concept art for a game about the last robot left behind.',
   },
+  '/garden/escape-room': {
+    title: 'Cat escape room · Lauren Hsueh',
+    description: 'A VR escape room run by cats. Meow to open the doors.',
+  },
   '/garden/gnoceipt': {
     title: 'Gnoceipt · Lauren Hsueh',
     description: 'A gnome scores how sustainable your groceries are. Try the app.',

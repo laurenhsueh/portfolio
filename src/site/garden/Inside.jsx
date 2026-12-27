@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { isPlainClick, navigate } from '../hooks/useHashRoute'
-import { Controls } from '../case/Film'
+import { Controls, Sound } from '../case/Film'
 import { fit, measure, mod, place, rest } from './cards'
 import { isArriving, land, zoomOut } from './zoom'
 import { canDraw3D } from './canDraw3D'
@@ -61,6 +61,7 @@ const describe = (p) => p.alt ?? `${p.name}. ${p.note}`
 function Clip({ picture, reduced }) {
   const video = useRef(null)
   const [playing, setPlaying] = useState(!reduced)
+  const [loud, setLoud] = useState(false)
   useEffect(() => {
     // refused (low power mode): the button says play, so a tap starts it
     if (playing) video.current.play().catch((e) => e.name === 'NotAllowedError' && setPlaying(false))
@@ -72,7 +73,7 @@ function Clip({ picture, reduced }) {
         ref={video}
         src={picture.clip}
         poster={picture.src}
-        muted
+        muted={!loud}
         loop
         playsInline
         preload="auto"
@@ -87,6 +88,7 @@ function Clip({ picture, reduced }) {
         }}
         what="video"
       />
+      {!picture.silent && <Sound video={video} loud={loud} setLoud={setLoud} onPlay={() => setPlaying(true)} />}
     </>
   )
 }

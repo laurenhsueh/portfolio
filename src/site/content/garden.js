@@ -29,10 +29,11 @@ const shoe = from('felt-shoe')
 const rack = from('spice-rack')
 const formula = from('formula-electric')
 const wip = from('wip')
+const vr = (id, name, note) => from('escape-room')(id, [900, 900], name, note, { clip: `/garden/escape-room/${id}.mp4` })
 const CUT = { cut: true } // a phone cut out of its background: nothing shows around it
 const SCREEN = { round: true } // phone screens keep their rounded corners
 
-// in the order Lauren wants people to see them (garden/windows.js hangs them the same way)
+// in the order Lauren wants people to see them: graphic design and motion first (garden/windows.js hangs them the same way)
 export const GARDEN_ITEMS = [
   {
     name: 'Soul Cal',
@@ -41,6 +42,94 @@ export const GARDEN_ITEMS = [
     href: '/garden/soul-cal',
     about: 'Posters, videos, and pixel art I made for Soul Cal, my hip-hop dance club at USC.',
     pictures: SOUL_CAL,
+  },
+  {
+    name: 'Formula Electric',
+    note: "Motion graphics and VFX for USC's electric race car team.",
+    tag: 'motion',
+    href: '/garden/formula-electric',
+    about: "I did the motion graphics and VFX for these Formula Electric videos. It's USC's electric race car team.",
+    clip: '/garden/formula-electric/door.mp4', // the car's parts flying in
+    pictures: [
+      formula('parts', [720, 1280], 'Building the car', 'Glowing car parts fly in around someone in a welding mask.', {
+        clip: '/garden/formula-electric/parts.mp4#t=11.9', // opens where the door leaves off
+      }),
+      formula('up-at-night', [720, 1280], 'What keeps you up at night?', 'Team members talking on an old TV.', {
+        clip: '/garden/formula-electric/up-at-night.mp4',
+      }),
+      formula('three-years', [480, 854], '3 years', 'A team member talking in the workshop.', {
+        clip: '/garden/formula-electric/three-years.mp4',
+      }),
+      formula('morning', [720, 1280], 'Morning routine', 'A race car engineer getting ready at 4 am.', {
+        clip: '/garden/formula-electric/morning.mp4',
+      }),
+      formula('logo', [720, 1280], 'Logo animation', 'The end of a recruiting video.', {
+        clip: '/garden/formula-electric/logo.mp4',
+        silent: true, // no sound, so no sound button
+      }),
+      formula('blender', [768, 720], 'In Blender', 'The scene behind the effects.'),
+    ],
+  },
+  {
+    name: 'Kendrick Lamar album cover',
+    note: 'My version of good kid, m.A.A.d city.',
+    tag: 'graphics',
+    href: '/garden/kendrick-lamar',
+    about:
+      'My own cover for good kid, m.A.A.d city. I printed a photo of a baby, cut it out, swished it around in a plastic basin, and took a picture. Then I colored it in Photoshop and laid it out in InDesign.',
+    pictures: [
+      album('front', [1500, 938], 'Front', 'Cover and record.'),
+      album('cover', [1500, 1500], 'Cover art', 'The baby is a paper cutout in a basin.'),
+      album('back', [1500, 938], 'Back', 'Track list and record.'),
+      album('reverse', [1500, 1500], 'Back cover', 'Laid out in InDesign.'),
+      album('records', [1500, 1063], 'Records', 'Both labels.'),
+      album('both', [1500, 1063], 'Front and back', 'The full sleeve.'),
+    ],
+  },
+  {
+    name: 'Motion graphics',
+    note: 'Moving type and a looping animation.',
+    tag: 'motion',
+    href: '/garden/motion',
+    about: 'Two pieces I made in After Effects: type that moves with a song, and an animation that loops forever.',
+    pictures: [
+      motion('loop', [1080, 1080], 'Looping animation', 'It ends where it starts.', {
+        clip: '/garden/motion/loop.mp4',
+        silent: true,
+      }),
+      motion('kinetic', [1500, 844], 'Kinetic typography', 'Type that moves with the lyrics.', {
+        clip: '/garden/motion/kinetic.mp4',
+      }),
+    ],
+  },
+  {
+    name: 'WIP',
+    note: 'Motion graphics for a student marketplace.',
+    tag: 'motion',
+    href: '/garden/wip',
+    about:
+      'I did the motion graphics for this video. WIP is a marketplace where students buy and sell with each other.',
+    pictures: [
+      wip('ending', [1080, 610], 'The ending', 'White lines circle a graduation photo and turn into the WIP logo.', {
+        clip: '/garden/wip/ending.mp4',
+      }),
+      wip('film', [1080, 610], 'The full video', 'Scenes from a school year.', { clip: '/garden/wip/film.mp4' }),
+    ],
+  },
+  {
+    name: 'Blaze Pizza',
+    note: 'My version of a mural for Blaze Pizza.',
+    tag: 'illustration',
+    href: '/garden/blaze-pizza',
+    about:
+      "A group of us at USC's Iovine and Young Academy designed a mural for Blaze Pizza. This is my version of the illustration. It wasn't the final design.",
+    pictures: [
+      pizza('full', [1500, 500], 'My version', 'The full illustration.'),
+      pizza('line-art', [1102, 713], 'Line art', 'The drawing and the color palette.'),
+      pizza('detail-1', [1500, 1500], 'The parachutes', 'Detail from the left side.'),
+      pizza('detail-2', [1500, 1500], 'The cheese pull', 'Detail from the middle.'),
+      pizza('detail-3', [1500, 1500], 'The lettering', 'Detail from the right side.'),
+    ],
   },
   {
     name: 'Original characters',
@@ -90,21 +179,6 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Blaze Pizza',
-    note: 'My version of a mural for Blaze Pizza.',
-    tag: 'illustration',
-    href: '/garden/blaze-pizza',
-    about:
-      "A group of us at USC's Iovine and Young Academy designed a mural for Blaze Pizza. This is my version of the illustration. It wasn't the final design.",
-    pictures: [
-      pizza('full', [1500, 500], 'My version', 'The full illustration.'),
-      pizza('line-art', [1102, 713], 'Line art', 'The drawing and the color palette.'),
-      pizza('detail-1', [1500, 1500], 'The parachutes', 'Detail from the left side.'),
-      pizza('detail-2', [1500, 1500], 'The cheese pull', 'Detail from the middle.'),
-      pizza('detail-3', [1500, 1500], 'The lettering', 'Detail from the right side.'),
-    ],
-  },
-  {
     name: 'Teadrops',
     note: 'A tea ordering app for a design challenge.',
     tag: 'app',
@@ -120,19 +194,19 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Kendrick Lamar album cover',
-    note: 'My version of good kid, m.A.A.d city.',
-    tag: 'graphics',
-    href: '/garden/kendrick-lamar',
+    name: 'Cat escape room',
+    note: 'A VR escape room run by cats.',
+    tag: 'VR',
+    href: '/garden/escape-room',
     about:
-      'My own cover for good kid, m.A.A.d city. I printed a photo of a baby, cut it out, swished it around in a plastic basin, and took a picture. Then I colored it in Photoshop and laid it out in InDesign.',
+      'You wake up in a police station run by cats, and you know too much. To get out of this VR escape room, you stick gum on the cameras, sneak past the guards, and meow out loud to open the doors.',
     pictures: [
-      album('front', [1500, 938], 'Front', 'Cover and record.'),
-      album('cover', [1500, 1500], 'Cover art', 'The baby is a paper cutout in a basin.'),
-      album('back', [1500, 938], 'Back', 'Track list and record.'),
-      album('reverse', [1500, 1500], 'Back cover', 'Laid out in InDesign.'),
-      album('records', [1500, 1063], 'Records', 'Both labels.'),
-      album('both', [1500, 1063], 'Front and back', 'The full sleeve.'),
+      vr('cells', 'The cells', 'Prisoners on one side, and a guard at the end of the hall.'),
+      vr('interrogation', 'The interrogation', 'A cat officer asks how much you know.'),
+      vr('gum', 'Gum on the camera', 'Block it so the guards can’t see you.'),
+      vr('meow', 'Meow to open', 'Press the button, meow, and the door drops open.'),
+      vr('escaped', 'The way out', 'You made it.'),
+      from('escape-room')('case-file', [1125, 1500], 'Case file', 'From the Pawlice Department.', CUT),
     ],
   },
   {
@@ -200,70 +274,16 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Formula Electric',
-    note: "Motion graphics and VFX for USC's electric race car team.",
-    tag: 'motion',
-    href: '/garden/formula-electric',
-    about: "I did the motion graphics and VFX for these Formula Electric videos. It's USC's electric race car team.",
-    clip: '/garden/formula-electric/door.mp4', // the car's parts flying in
-    pictures: [
-      formula('parts', [720, 1280], 'Building the car', 'Glowing car parts fly in around someone in a welding mask.', {
-        clip: '/garden/formula-electric/parts.mp4#t=11.9', // opens where the door leaves off
-      }),
-      formula('up-at-night', [720, 1280], 'What keeps you up at night?', 'Team members talking on an old TV.', {
-        clip: '/garden/formula-electric/up-at-night.mp4',
-      }),
-      formula('three-years', [480, 854], '3 years', 'A team member talking in the workshop.', {
-        clip: '/garden/formula-electric/three-years.mp4',
-      }),
-      formula('morning', [720, 1280], 'Morning routine', 'A race car engineer getting ready at 4 am.', {
-        clip: '/garden/formula-electric/morning.mp4',
-      }),
-      formula('logo', [720, 1280], 'Logo animation', 'The end of a recruiting video.', {
-        clip: '/garden/formula-electric/logo.mp4',
-      }),
-      formula('blender', [768, 720], 'In Blender', 'The scene behind the effects.'),
-    ],
-  },
-  {
-    name: 'WIP',
-    note: 'Motion graphics for a student marketplace.',
-    tag: 'motion',
-    href: '/garden/wip',
-    about:
-      'I did the motion graphics for this video. WIP is a marketplace where students buy and sell with each other.',
-    pictures: [
-      wip('ending', [1080, 610], 'The ending', 'White lines circle a graduation photo and turn into the WIP logo.', {
-        clip: '/garden/wip/ending.mp4',
-      }),
-      wip('film', [1080, 610], 'The full video', 'Scenes from a school year.', { clip: '/garden/wip/film.mp4' }),
-    ],
-  },
-  {
     name: 'Character art',
     note: 'Characters I painted digitally.',
     tag: 'illustration',
     href: '/garden/character-art',
     about: 'Characters I painted digitally.',
     pictures: [
+      chars('pond', [1172, 1500], 'Dancer in the pond', 'Digital painting.'),
       chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
       chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
       chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
-    ],
-  },
-  {
-    name: 'Motion graphics',
-    note: 'Moving type and a looping animation.',
-    tag: 'motion',
-    href: '/garden/motion',
-    about: 'Two pieces I made in After Effects: type that moves with a song, and an animation that loops forever.',
-    pictures: [
-      motion('loop', [1080, 1080], 'Looping animation', 'It ends where it starts.', {
-        clip: '/garden/motion/loop.mp4',
-      }),
-      motion('kinetic', [1500, 844], 'Kinetic typography', 'Type that moves with the lyrics.', {
-        clip: '/garden/motion/kinetic.mp4',
-      }),
     ],
   },
 ].map((it) => ({ pic: it.pictures?.[0].small, clip: it.pictures?.[0].clip, ...it }))

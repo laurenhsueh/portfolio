@@ -216,7 +216,7 @@ export default function SkyGarden({ theme, onFail }) {
           <svg viewBox="0 0 32 16" width="48" height="24" aria-hidden="true">
             <path d="M8 3 3 8l5 5M24 3l5 5-5 5M3 8h26" />
           </svg>
-          Drag to look around
+          {matchMedia('(hover: none)').matches ? 'Swipe' : 'Click and drag'} to look around
         </p>
       )}
     </section>

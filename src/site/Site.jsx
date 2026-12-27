@@ -66,8 +66,7 @@ export default function Site() {
   let page = <NotFound />
   if (home) page = <Home route={route} theme={theme} onToggleTheme={toggleTheme} />
   else if (Study) page = <Study />
-  else if (inside)
-    page = <Inside title={inside.name} about={inside.about} pictures={inside.pictures} starts={inside.starts} />
+  else if (inside) page = <Inside title={inside.name} about={inside.about} pictures={inside.pictures} />
   else if (sky) page = <SkyGarden theme={theme} onFail={() => setSkyFailed(true)} />
   else if (route === '/garden')
     page = <GardenList /> // the same projects as a plain list

@@ -157,7 +157,7 @@ function Still({ pictures, room, reduced }) {
 }
 
 /** Three or more: turns to `at`, moving every card a frame at a time. */
-function Carousel({ pictures, room, reduced, at, go, onDone, mark, starts }) {
+function Carousel({ pictures, room, reduced, at, go, onDone, mark }) {
   const box = useRef(null)
   const pos = useRef(at)
   const [moving, setMoving] = useState(false)
@@ -168,7 +168,6 @@ function Carousel({ pictures, room, reduced, at, go, onDone, mark, starts }) {
       pos.current = p
       for (const el of box.current.children) {
         const c = place(pictures, room, p, +el.dataset.n)
-        if (starts && +el.dataset.n < 0) c.on *= clamp(-p * 2, [0, 1]) // fades in only once you go back past the first
         el.style.display = c.on > 0 ? '' : 'none'
         el.style.width = `${c.width}px`
         el.style.height = `${c.height}px`
@@ -203,7 +202,7 @@ function Carousel({ pictures, room, reduced, at, go, onDone, mark, starts }) {
     }
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)
-  }, [at, pictures, room, reduced, onDone, mark, total, starts])
+  }, [at, pictures, room, reduced, onDone, mark, total])
 
   return (
     <div className="ring" ref={box} style={{ left: room.cx, top: room.top + room.high / 2, perspective: room.eye }}>
@@ -234,7 +233,7 @@ function Carousel({ pictures, room, reduced, at, go, onDone, mark, starts }) {
   )
 }
 
-export default function Inside({ title, about, pictures, starts }) {
+export default function Inside({ title, about, pictures }) {
   const total = pictures.length
   const few = total < 3
   const page = pictures[0].page
@@ -350,7 +349,7 @@ export default function Inside({ title, about, pictures, starts }) {
         ) : few ? (
           <Still {...{ pictures, room, reduced }} />
         ) : (
-          <Carousel {...{ pictures, room, reduced, at, go, mark, starts }} onDone={done} />
+          <Carousel {...{ pictures, room, reduced, at, go, mark }} onDone={done} />
         )}
       </div>
 

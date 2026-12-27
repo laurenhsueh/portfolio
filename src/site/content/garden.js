@@ -43,7 +43,6 @@ export const GARDEN_ITEMS = [
     href: '/garden/soul-cal',
     about: 'Posters, videos, and pixel art I made for Soul Cal, my hip-hop dance club at USC.',
     pictures: SOUL_CAL,
-    starts: true, // the last picture doesn't wait beside the first one
   },
   {
     name: 'Formula Electric',

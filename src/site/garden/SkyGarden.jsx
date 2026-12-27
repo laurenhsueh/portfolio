@@ -9,7 +9,9 @@ import SafeBoundary from '../SafeBoundary'
 import { Loading } from '../Notice'
 import '../styles/sky.css'
 
-let told = false // "drag to look around" plays once per visit, not every time you come back from a project
+// "drag to look around" fills the sky once per visit, then waits at the bottom until you've moved around
+let told = false
+let tried = false
 
 /** Keeps each window's link and name on top of its place in the 3D scene. */
 export function useLabels() {
@@ -64,8 +66,9 @@ export default function SkyGarden({ theme, onFail }) {
     }, 600)
   }
 
-  // on the way in the sky dims, says what to do, and clears again. Dragging clears it early.
-  const [hint, setHint] = useState(told ? 'gone' : 'wait')
+  // on the way in the sky dims, says what to do, and clears again. The words then stay, small, until you
+  // move around, which clears them at any point.
+  const [hint, setHint] = useState(tried ? 'gone' : told ? 'stay' : 'wait')
   const ready = useRef(false)
   const [drawn, setDrawn] = useState(false)
   const onFrame = useCallback(
@@ -81,9 +84,9 @@ export default function SkyGarden({ theme, onFail }) {
   )
   useEffect(() => {
     if (hint === 'on') told = true
-    const next = { on: ['off', 2300], off: ['gone', 700] }[hint]
+    const next = { on: ['off', 2300], off: [tried ? 'gone' : 'stay', 700], leave: ['gone', 400] }[hint]
     if (!next) return
-    const id = setTimeout(() => setHint(next[0]), next[1])
+    const id = setTimeout(() => setHint(next[0] === 'stay' && tried ? 'gone' : next[0]), next[1])
     return () => clearTimeout(id)
   }, [hint])
 
@@ -99,6 +102,10 @@ export default function SkyGarden({ theme, onFail }) {
   const pan = (dx, dy) => {
     if (leaving.current) return
     moving()
+    if (!tried) {
+      tried = true
+      setHint((h) => ({ wait: 'gone', on: 'off', stay: 'leave' })[h] ?? h)
+    }
     view.current.x = clamp(view.current.x + dx, bounds.x)
     view.current.y = clamp(view.current.y + dy, bounds.y)
   }
@@ -127,7 +134,6 @@ export default function SkyGarden({ theme, onFail }) {
     const dy = e.clientY - drag.current[1]
     if (!moved.current && Math.hypot(e.clientX - drag.current[2], e.clientY - drag.current[3]) > 6) {
       moved.current = true
-      setHint((h) => (h === 'on' ? 'off' : h))
       box.current.setPointerCapture(e.pointerId)
       box.current.classList.add('is-dragging')
     }
@@ -205,7 +211,7 @@ export default function SkyGarden({ theme, onFail }) {
         <h1 id="sky-title">Garden</h1>
         <p>More work, experiments, and explorations.</p>
       </header>
-      {hint !== 'gone' && (
+      {hint !== 'gone' && (drawn || hint === 'wait') && (
         <p className={`sky-hint is-${hint}`}>
           <svg viewBox="0 0 32 16" width="48" height="24" aria-hidden="true">
             <path d="M8 3 3 8l5 5M24 3l5 5-5 5M3 8h26" />

@@ -29,11 +29,12 @@ const shoe = from('felt-shoe')
 const rack = from('spice-rack')
 const formula = from('formula-electric')
 const wip = from('wip')
-const vr = (id, name, note) => from('escape-room')(id, [900, 900], name, note, { clip: `/garden/escape-room/${id}.mp4` })
+const vr = (id, name, note) =>
+  from('escape-room')(id, [900, 900], name, note, { clip: `/garden/escape-room/${id}.mp4` })
 const CUT = { cut: true } // a phone cut out of its background: nothing shows around it
 const SCREEN = { round: true } // phone screens keep their rounded corners
 
-// in the order Lauren wants people to see them: graphic design and motion first (garden/windows.js hangs them the same way)
+// in the order Lauren wants people to see them: graphic design and motion first, the last five least (garden/windows.js hangs them the same way)
 export const GARDEN_ITEMS = [
   {
     name: 'Soul Cal',
@@ -148,6 +149,22 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
+    name: 'Cat escape room',
+    note: 'A VR escape room run by cats.',
+    tag: 'VR',
+    href: '/garden/escape-room',
+    about:
+      'You wake up in a police station run by cats, and you know too much. To get out of this VR escape room, you stick gum on the cameras, sneak past the guards, and meow out loud to open the doors.',
+    pictures: [
+      vr('cells', 'The cells', 'Prisoners on one side, and a guard at the end of the hall.'),
+      vr('interrogation', 'The interrogation', 'A cat officer asks how much you know.'),
+      vr('gum', 'Gum on the camera', 'Block it so the guards can’t see you.'),
+      vr('meow', 'Meow to open', 'Press the button, meow, and the door drops open.'),
+      vr('escaped', 'The way out', 'You made it.'),
+      from('escape-room')('case-file', [1125, 1500], 'Case file', 'From the Pawlice Department.', CUT),
+    ],
+  },
+  {
     name: 'Robot Game',
     note: 'Concept art for a post-apocalyptic world.',
     tag: 'concept art',
@@ -159,6 +176,19 @@ export const GARDEN_ITEMS = [
       robot('shop', [1024, 768], 'The abandoned shop', 'Final concept art.'),
       robot('ideas-planet', [1024, 768], 'Early ideas', 'Gray sketches: floating rocks, a canyon, and a wreck.'),
       robot('ideas-forest', [1024, 768], 'More early ideas', 'Gray sketches: a jungle, ruins, and a waterfall.'),
+    ],
+  },
+  {
+    name: 'Character art',
+    note: 'Characters I painted digitally.',
+    tag: 'illustration',
+    href: '/garden/character-art',
+    about: 'Characters I painted digitally.',
+    pictures: [
+      chars('pond', [1172, 1500], 'Dancer in the pond', 'Digital painting.'),
+      chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
+      chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
+      chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
     ],
   },
   {
@@ -191,22 +221,6 @@ export const GARDEN_ITEMS = [
       tea('item', [690, 1500], 'Tea details', 'Where it comes from and how it tastes.', SCREEN),
       tea('wireframes', [1500, 592], 'Wireframes', 'The first layouts.'),
       tea('cart', [690, 1500], 'Cart', 'Add two more teas and save $10.', SCREEN),
-    ],
-  },
-  {
-    name: 'Cat escape room',
-    note: 'A VR escape room run by cats.',
-    tag: 'VR',
-    href: '/garden/escape-room',
-    about:
-      'You wake up in a police station run by cats, and you know too much. To get out of this VR escape room, you stick gum on the cameras, sneak past the guards, and meow out loud to open the doors.',
-    pictures: [
-      vr('cells', 'The cells', 'Prisoners on one side, and a guard at the end of the hall.'),
-      vr('interrogation', 'The interrogation', 'A cat officer asks how much you know.'),
-      vr('gum', 'Gum on the camera', 'Block it so the guards can’t see you.'),
-      vr('meow', 'Meow to open', 'Press the button, meow, and the door drops open.'),
-      vr('escaped', 'The way out', 'You made it.'),
-      from('escape-room')('case-file', [1125, 1500], 'Case file', 'From the Pawlice Department.', CUT),
     ],
   },
   {
@@ -246,18 +260,6 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Felt shoe',
-    note: 'A shoe I patterned, cut, and glued by hand.',
-    tag: 'fashion',
-    href: '/garden/felt-shoe',
-    about:
-      'I made this shoe out of felt. I wrapped a shoe in tape, cut the tape off to get the pattern, cut the pieces out of felt, and glued it all back together.',
-    pictures: [
-      shoe('shoe', [1500, 844], 'Felt shoe', 'From every side.'),
-      shoe('sketch', [896, 874], 'Sketches', 'Early ideas, with charms you can switch.'),
-    ],
-  },
-  {
     name: 'Spice rack',
     note: 'A corner rack I made from wood and aluminum.',
     tag: 'woodworking',
@@ -274,16 +276,15 @@ export const GARDEN_ITEMS = [
     ],
   },
   {
-    name: 'Character art',
-    note: 'Characters I painted digitally.',
-    tag: 'illustration',
-    href: '/garden/character-art',
-    about: 'Characters I painted digitally.',
+    name: 'Felt shoe',
+    note: 'A shoe I patterned, cut, and glued by hand.',
+    tag: 'fashion',
+    href: '/garden/felt-shoe',
+    about:
+      'I made this shoe out of felt. I wrapped a shoe in tape, cut the tape off to get the pattern, cut the pieces out of felt, and glued it all back together.',
     pictures: [
-      chars('pond', [1172, 1500], 'Dancer in the pond', 'Digital painting.'),
-      chars('smoke', [541, 721], 'Reyna', 'Digital painting.'),
-      chars('sky', [1500, 1032], 'In the air', 'Digital painting.'),
-      chars('horns', [1125, 1500], 'Horns and wings', 'Digital painting.'),
+      shoe('shoe', [1500, 844], 'Felt shoe', 'From every side.'),
+      shoe('sketch', [896, 874], 'Sketches', 'Early ideas, with charms you can switch.'),
     ],
   },
 ].map((it) => ({ pic: it.pictures?.[0].small, clip: it.pictures?.[0].clip, ...it }))

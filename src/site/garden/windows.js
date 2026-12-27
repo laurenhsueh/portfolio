@@ -18,17 +18,17 @@ const PLACE = {
   'Blaze Pizza': { at: [3, 5.9, -9], w: 5.6 },
   WIP: { at: [9, 6.1, -9], w: 4.4 },
   // one look to either side
-  Teadrops: { at: [9.7, 1.1, 0.2], w: 1.7 },
+  'Original characters': { at: [10.4, 1.2, 0.2], w: 2.5 },
   'Robot Game': { at: [-9.6, 1.9, -2.8], w: 4.7 },
-  // further along
-  Gnoceipt: { at: [13.3, 1.1, 0.2], w: 1.7 },
-  'West Valley Water Polo': { at: [19, 1.8, -2.8], w: 4.8 },
-  'Original characters': { at: [-14.6, 1.25, 0.2], w: 2.5 },
   'Cat escape room': { at: [14, 6, -9], w: 3.2 },
-  'Paintings and drawings': { at: [19.4, 6.3, -9], w: 2.7 },
-  'Spice rack': { at: [23.6, 1.2, 0.2], w: 2.3 },
-  'Felt shoe': { at: [-14.8, 6.7, -9], w: 4.6 },
-  'Character art': { at: [-18.5, 1.2, 0.2], w: 2.5 },
+  'Paintings and drawings': { at: [-10.8, 6.3, -9], w: 2.7 },
+  'Character art': { at: [14.8, 1.2, 0.2], w: 2.5 },
+  // the ones Lauren wants seen last, out at the edges
+  Teadrops: { at: [19.2, 1.1, 0.2], w: 1.7 },
+  Gnoceipt: { at: [22.8, 1.1, 0.2], w: 1.7 },
+  'West Valley Water Polo': { at: [28.5, 1.8, -2.8], w: 4.8 },
+  'Spice rack': { at: [-15.6, 1.2, 0.2], w: 2.3 },
+  'Felt shoe': { at: [-21, 6.5, -9], w: 4.6 },
 }
 export const WINDOWS = GARDEN_ITEMS.filter((it) => PLACE[it.name]).map((it) => ({ ...it, ...PLACE[it.name] }))
 
@@ -42,7 +42,7 @@ export const PHONE_WINDOWS = WINDOWS.map((it, i) => {
 })
 
 // how far you can look around
-const BOUNDS = { x: [-17, 21.6], y: [0, 7] }
+const BOUNDS = { x: [-17, 26], y: [0, 7] }
 const PHONE_BOUNDS = { x: [-END, END], y: [0, 7] }
 export const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v))
 

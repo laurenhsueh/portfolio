@@ -56,6 +56,22 @@ function MailGlyph() {
     </svg>
   )
 }
+function InstagramGlyph() {
+  return (
+    <svg {...ICON}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="16.9" cy="7.1" r="0.4" fill="currentColor" />
+    </svg>
+  )
+}
+function TikTokGlyph() {
+  return (
+    <svg {...ICON}>
+      <path d="M13.5 3.5V15.6A4.1 4.1 0 1 1 9.4 11.5M13.5 3.5C13.7 6.4 15.9 8.6 18.8 8.8" />
+    </svg>
+  )
+}
 
 function Contact() {
   return (
@@ -71,6 +87,12 @@ function Contact() {
           </>
         )}
       </CopyEmail>
+      <a href={CONTACT.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+        <InstagramGlyph />
+      </a>
+      <a href={CONTACT.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok">
+        <TikTokGlyph />
+      </a>
     </span>
   )
 }

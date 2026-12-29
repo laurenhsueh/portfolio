@@ -10,6 +10,8 @@ export default function Footer() {
       text: CONTACT.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
       href: CONTACT.linkedin,
     },
+    CONTACT.instagram && { label: 'Instagram', text: '@l0rjn.art', href: CONTACT.instagram },
+    CONTACT.tiktok && { label: 'TikTok', text: '@l0rjn', href: CONTACT.tiktok },
   ].filter(Boolean)
 
   return (

@@ -63,9 +63,16 @@ export default function PhoneMenu({ here, theme }) {
         </nav>
         <div className="pmenu-contact">
           <CopyEmail>{(copied) => (copied ? 'Copied' : CONTACT.email)}</CopyEmail>
-          <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">
-            LinkedIn<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          {[
+            ['LinkedIn', CONTACT.linkedin],
+            ['Instagram', CONTACT.instagram],
+            ['TikTok', CONTACT.tiktok],
+          ].map(([name, href]) => (
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">
+              {name}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
         </div>
       </dialog>
     </>

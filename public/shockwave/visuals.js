@@ -135,11 +135,33 @@ function bloom(g, source, strength, levels = 4) {
   for (let i = levels - 2; i >= 0; i--) { const q = GLOW[i]; q.globalCompositeOperation = 'lighter'; q.drawImage(GLOW[i + 1].canvas, 0, 0, q.canvas.width, q.canvas.height); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.globalAlpha = clamp(strength * 0.57, 0, 1); g.drawImage(GLOW[0].canvas, 0, 0, W, H); g.restore();
 }
-/** A smooth band through points, with its own width at each one. */
+/** A smooth band through points, with its own width at each one. The same line is often drawn many times, so which way is sideways at each point is worked out once and kept. */
+const ACROSS = new WeakMap(); let RIM = new Float64Array(2048);
 function band(g, pts, wide, join) {   // join: add to the current path instead of filling right away
-  const side = (s) => pts.map((q, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = wide(i / (pts.length - 1), i) * s; return [q[0] - (b[1] - a[1]) / d * w, q[1] + (b[0] - a[0]) / d * w]; }), L = [...side(1), ...side(-1).reverse()];
-  if (!join) g.beginPath(); L.forEach((q, i) => { const n = L[(i + 1) % L.length]; if (!i) g.moveTo(q[0], q[1]); else g.quadraticCurveTo(q[0], q[1], (q[0] + n[0]) / 2, (q[1] + n[1]) / 2); }); g.closePath(); if (!join) g.fill();
+  const n = pts.length, m = n * 2; let side = ACROSS.get(pts); if (RIM.length < m * 2) RIM = new Float64Array(m * 4); const L = RIM;
+  if (!side) { side = new Float64Array(m); for (let i = 0; i < n; i++) { const a = pts[i ? i - 1 : 0], b = pts[i < n - 1 ? i + 1 : n - 1], x = b[0] - a[0], y = b[1] - a[1], d = Math.sqrt(x * x + y * y) || 1; side[i * 2] = -y / d; side[i * 2 + 1] = x / d; } ACROSS.set(pts, side); }
+  for (let i = 0; i < n; i++) { const q = pts[i], w = wide(i / (n - 1), i), x = side[i * 2] * w, y = side[i * 2 + 1] * w, r = (m - 1 - i) * 2; L[i * 2] = q[0] + x; L[i * 2 + 1] = q[1] + y; L[r] = q[0] - x; L[r + 1] = q[1] - y; }
+  if (!join) g.beginPath(); g.moveTo(L[0], L[1]); for (let i = 1; i < m; i++) { const k = i * 2, o = i < m - 1 ? k + 2 : 0; g.quadraticCurveTo(L[k], L[k + 1], (L[k] + L[o]) / 2, (L[k + 1] + L[o + 1]) / 2); } g.closePath(); if (!join) g.fill();
 }
+/** Thousands of soft glowing grains at once, drawn by the graphics chip in one go. Same grains as drawing them one by one, much less work. */
+class Grains {
+  constructor(res) {
+    this.res = res; this.n = 0; this.data = new Float32Array(8 * 4096); const c = this.canvas = document.createElement('canvas'); c.width = Math.round(W * res); c.height = Math.round(H * res);
+    const gl = this.gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) return; c.addEventListener('webglcontextlost', () => { this.gl = null; });
+    const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; }, prog = gl.createProgram();
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, 'attribute vec4 a;attribute vec4 c;uniform vec2 size;varying vec4 v;varying float kind;varying float px;void main(){float s=max(a.z,2.);px=s;gl_Position=vec4(a.x/size.x*2.-1.,1.-a.y/size.y*2.,0.,1.);gl_PointSize=s;v=vec4(c.rgb,c.a*(a.z/s)*(a.z/s));kind=a.w;}'));
+    // The two fades below are the same ones the painted grains use: a crisp one for powder and a hazy one for wisps.
+    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;varying float kind;varying float px;float ramp(float r,float p,float q,float a,float b){return r<p?mix(1.,a,r/p):r<q?mix(a,b,(r-p)/(q-p)):r<1.?mix(b,0.,(r-q)/(1.-q)):0.;}void main(){float r=length(gl_PointCoord-.5)*2.;float a=(kind<.5?ramp(r,.3,.62,.902,.333):ramp(r,.35,.7,.4,.086))*v.a;gl_FragColor=vec4(v.rgb*a,a);}'));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { this.gl = null; return; } gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    for (const [name, at] of [['a', 0], ['c', 16]]) { const k = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, at); }
+    gl.uniform2f(gl.getUniformLocation(prog, 'size'), c.width, c.height); gl.viewport(0, 0, c.width, c.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  }
+  /** x, y: middle. d: width. rgb: 0 to 1 each. kind: 0 powder, 1 wisp. */
+  add(x, y, d, a, rgb, kind) { if (this.n * 8 + 8 > this.data.length) { const more = new Float32Array(this.data.length * 2); more.set(this.data); this.data = more; } const D = this.data, k = this.n++ * 8, r = this.res; D[k] = x * r; D[k + 1] = y * r; D[k + 2] = d * r; D[k + 3] = kind; D[k + 4] = rgb[0]; D[k + 5] = rgb[1]; D[k + 6] = rgb[2]; D[k + 7] = a; }
+  flush(g) { const gl = this.gl, n = this.n; this.n = 0; if (!gl || !n) return; gl.clear(gl.COLOR_BUFFER_BIT); gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, n * 8), gl.STREAM_DRAW); gl.drawArrays(gl.POINTS, 0, n); g.globalAlpha = 1; g.drawImage(this.canvas, 0, 0, W, H); }
+}
+let GRAINS_GL = null; const powder = (res) => { const w = Math.round(W * res), h = Math.round(H * res); if (!GRAINS_GL?.gl || GRAINS_GL.canvas.width !== w || GRAINS_GL.canvas.height !== h) { GRAINS_GL?.gl?.getExtension('WEBGL_lose_context')?.loseContext(); GRAINS_GL = new Grains(res); } return GRAINS_GL; };
+const rgbOf = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
 // Real pieces of glass, traced around each shard in the photo (numbers are places in a 1300 wide copy of it).
 const OUTLINES = ['371,128 440,132 545,150 583,166 582,232 440,237 398,232 383,195', '362,660 420,628 520,596 580,606 584,690 591,775 578,788 487,793 440,750 370,712', '1050,532 1186,566 1160,625 1112,698 1050,702 1028,655 1036,590', '1112,350 1150,358 1298,313 1296,335 1230,415 1140,480 1118,482 1108,420 1092,385', '742,566 784,637 622,632 690,590', '546,448 568,490 600,560 621,615 616,647 580,600 545,530 520,458', '632,358 674,408 655,425 590,447 568,432 558,386', '985,315 1066,352 1062,395 1045,409 1000,375 970,345', '735,265 765,265 804,300 798,322 762,332 745,310 728,280', '660,198 698,222 640,260 590,290 570,280 575,255 620,220', '710,378 777,402 776,458 735,450 680,430 690,395', '105,263 150,285 210,345 195,370 125,402 100,350 93,295', '148,152 200,245 150,255 115,222 118,180', '18,100 58,145 52,200 20,222 0,220 0,140', '700,64 733,75 705,122 680,112 640,88', '202,388 300,386 292,420 205,462 186,455', '308,290 340,320 422,375 415,385 278,370 290,320', '740,458 806,520 765,515 716,490'];
 let SHARDS = null;
@@ -235,7 +257,8 @@ class Trails {
       const many = Math.round(v.strings * (leg ? 0.4 : 1)); for (let n = 0; n < many; n++) { const off = many < 2 ? 0 : (n / (many - 1) - 0.5) + (noise(seed + n * 5) - 0.5) * 0.12; threads.push([strand(off, seed + 1), (0.55 + noise(seed + n * 3) * 0.5) * B.k, much * (0.35 + noise(seed + n * 7) * 0.6), n, (t) => Math.min(1, metal(t) * 1.8)]); }
       if (peak > 0.3) { const q = path[Math.min(M, 14)]; lights.push({ x: q[0], y: q[1], seed: seed + 3, a: peak * much }); }
     }
-    for (const [f, c] of METAL) { g.fillStyle = c; for (const [path, w] of shapes) band(g, path, (t, i) => Math.max(0.05, w(t, i) * f)); }
+    for (const s of shapes) s.push(s[0].map((q, i, l) => s[1](i / (l.length - 1), i)));
+    for (const [f, c] of METAL) { g.fillStyle = c; for (const [path, , wide] of shapes) band(g, path, (t, i) => Math.max(0.05, wide[i] * f)); }
     return { lights, threads };
   }
 }
@@ -299,8 +322,8 @@ const turn = (c, deg) => typeof c === 'string' ? (([h, q, l]) => toHex((h + deg 
 const blendHex = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 /** The original colors of each visual. */
 const TONE = {
-  Locking: { wall: '#e8935a', bars: '#e8743a', paper: '#f9efda' },
-  Waacking: { dark: '#1a0d0a', light: '#ffc27a', spots: ['#ffe2b0', '#ffb45a', '#ff9fb0'], beam: '#ffe0b0', wires: ['#ff7a3c', '#ffb23e', '#ffd98a', '#ff9f5a', '#ff6f91', '#ffe7bd'], mid: '#ffc24a', core: '#fff3d6', side: '#ffe9bd', pd: '#2a120c', pl: '#ffdcae', edge: '#0d0504', glint: '#fff8e2', star: ['#d98a1c', '#fff3c4', '#a85c10', '#ffd873', '#8a480c', '#f2b03a', '#b96b14', '#ffe59a', '#e89c2a', '#fff0b8'] },
+  Locking: { wall: '#ff8c8c', bars: '#ff4f86', paper: '#fff5ee' },
+  Waacking: { dark: '#1d0820', light: '#f0a0cc', spots: ['#ffe2b0', '#ffb45a', '#ff9fb0'], beam: '#ffe0b0', wires: ['#ff7a3c', '#ffb23e', '#ffd98a', '#ff9f5a', '#ff6f91', '#ffe7bd'], mid: '#ffc24a', core: '#fff3d6', side: '#ffe9bd', pd: '#2a0c26', pl: '#ffdcae', edge: '#0b0410', glint: '#fff8e2', star: ['#d98a1c', '#fff3c4', '#a85c10', '#ffd873', '#8a480c', '#f2b03a', '#b96b14', '#ffe59a', '#e89c2a', '#fff0b8'] },
   Krump: { wall: '#cfcbc2', line: '#eee9de', skin: '#f6f3ea', stone: '#d8d5cf', chip: '#eef4f3', glass: null },
   House: { dark: '#0d0b2c', light: '#a9c4ff', arcs: ['#5a7bff', '#33d6ff', '#7dffb0', '#b98bff', '#ff8ad8', '#ff4f8f'], pd: '#191042', pl: '#fff0f6', drop: '#2a6f9c' },
   Breaking: { paint: [null, '#2fb6b0', '#26262a', '#f7c948'] },
@@ -310,21 +333,22 @@ const TONE = {
   'Ballet jazz': { dark: '#2a0f24', light: '#ffb8da', dusk: '#1c0817', g2: '#ffe6f3', g3: '#cdbdf0', pl: '#f3b6d6', pd: '#2b0c22' },
 };
 const toned = (style, v) => v.tones ?? TONE[style];
-const around = (style, from, list) => list.map(([name, accent]) => ({ name, accent, show: [accent], tones: accent === from ? TONE[style] : turn(TONE[style], toHsl(accent)[0] - toHsl(from)[0]) }));
+const around = (style, from, list) => list.map(([name, accent, own]) => ({ name, accent, show: [accent], tones: accent === from ? TONE[style] : { ...turn(TONE[style], toHsl(accent)[0] - toHsl(from)[0]), ...own } }));   // own: colors that shouldn't just be turned. Dark orange and dark yellow look brown, so those get a plum or deep blue room.
+const room4 = (h) => ({ dark: toHex(h, 0.6, 0.075), light: toHex(h, 0.72, 0.78), pd: toHex(h, 0.55, 0.105), edge: toHex(h, 0.6, 0.03) }), PLUM = { dark: '#200b24', light: '#e9a6dc', dusk: '#140718' };
 const smash = (name, c) => ({ name, accent: c, show: [c], tones: { wall: blendHex(c, '#ffffff', 0.12), line: c, skin: blendHex(c, '#ffffff', 0.72), stone: blendHex(c, '#d8d5cf', 0.45), chip: blendHex(c, '#ffffff', 0.4), glass: c } });
 /** The choices people see. The first one is always the original. */
 export const SCHEMES = {
-  Popping: [['Lime', '#b6ff2e'], ['Cyan', '#3fd8ff'], ['Hot pink', '#ff5fa2'], ['Orange', '#ff7a1f'], ['Violet', '#9a5cff']].map(([name, accent], i) => ({ name, accent, show: [accent], tones: i ? { wall: blendHex(accent, '#c9cdc2', 0.35) } : undefined })),
-  // Warm print colors, each matched to its own dotted wall.
-  Locking: [['Orange and teal', '#1f9c95', '#e8935a', '#e8743a'], ['Mustard and brick', '#b8402a', '#e2ab4a', '#d98a1c'], ['Clay and wine', '#7d2440', '#dd8a72', '#cc5a40'], ['Sage and tangerine', '#e0702e', '#8db394', '#4f8f6c'], ['Denim and red', '#d8482f', '#8aa9c8', '#4f78a8']].map(([name, accent, wall, bars]) => ({ name, accent, show: [wall, accent], tones: { ...TONE.Locking, wall, bars } })),
-  Waacking: around('Waacking', '#ff9410', [['Gold', '#ff9410'], ['Rose', '#ff3f86'], ['Violet', '#a04dff'], ['Ice blue', '#1fa2ff'], ['Emerald', '#17d884']]),
-  Krump: [{ name: 'Black and white', accent: '#eee9de', show: ['#eee9de'], tones: TONE.Krump }, smash('Red', '#e23a2c'), smash('Orange', '#ff7d1f'), smash('Cobalt', '#3d7bff'), smash('Violet', '#a15cff')],
+  Popping: [['Lime', '#b6ff2e'], ['Cyan', '#3fd8ff'], ['Hot pink', '#ff5fa2', '#dc8fd0'], ['Coral', '#ff6f52', '#b98fd6'], ['Violet', '#9a5cff']].map(([name, accent, wall], i) => ({ name, accent, show: [accent], tones: i ? { wall: wall ?? blendHex(accent, '#c9cdc2', 0.35) } : undefined })),
+  // Bright candy print colors: a light wall and a strong opposite, so nothing turns muddy.
+  Locking: [['Coral and aqua', '#0fb5b0', '#ff8c8c', '#ff4f86'], ['Pink and cobalt', '#3a5bff', '#ff9ecb', '#ff5aa5'], ['Sky and cherry', '#ff3f6c', '#7cc8ff', '#3f8fff'], ['Mint and magenta', '#f0459c', '#7fe3c0', '#1fb8a2'], ['Lilac and tangerine', '#ff7a3c', '#b9a2ff', '#7d5cff']].map(([name, accent, wall, bars]) => ({ name, accent, show: [wall, accent], tones: { ...TONE.Locking, wall, bars } })),
+  Waacking: around('Waacking', '#ff9410', [['Gold', '#ff9410'], ['Rose', '#ff3f86', room4(315)], ['Violet', '#a04dff', room4(268)], ['Ice blue', '#1fa2ff', room4(212)], ['Emerald', '#17d884', room4(165)]]),
+  Krump: [{ name: 'Black and white', accent: '#eee9de', show: ['#eee9de'], tones: TONE.Krump }, smash('Red', '#ff2f4f'), smash('Hot pink', '#ff4fa3'), smash('Cobalt', '#3d7bff'), smash('Violet', '#a15cff')],
   House: [['Blue', '#429cf0', 0], ['Aqua', '#25cfc4', 24], ['Emerald', '#22c07a', 24], ['Violet', '#8f6bff', 28], ['Pink', '#ff6fb8', 26]].map(([name, accent, wide]) => ({ name, accent, show: [accent], tones: wide ? { ...turn(TONE.House, toHsl(accent)[0] - toHsl('#429cf0')[0]), pl: blendHex(accent, '#ffffff', 0.86), arcs: [-1, -0.6, -0.2, 0.2, 0.6, 1].map((k, i) => blendHex(turn(accent, k * wide), '#ffffff', i % 2 ? 0.25 : 0)) } : TONE.House })),
   Breaking: [['Orange, teal, yellow', '#ef7a2c', '#2fb6b0', '#26262a', '#f7c948'], ['Pink, cobalt, sky', '#ff4f95', '#2f5bd8', '#1d2140', '#7fd0f2'], ['Red, cream, forest', '#d93a2b', '#f1e4c8', '#1f4a38', '#f29a7a'], ['Violet, mint, coral', '#8a55e6', '#63d6a8', '#2a1f3d', '#ff8268'], ['Lime, magenta, blue', '#a8d92c', '#d436a0', '#20242c', '#3f9ff2']].map(([name, ...paint]) => ({ name, accent: paint[0], show: [paint[0], paint[1], paint[3]], tones: { paint } })),
-  'Middle hip-hop': [['Green and yellow', '#f0bf3a', '#0f2c21', '#a9c9a4', '#0f2a20', '#ff7a3c', '#2f6b4c'], ['Navy and pink', '#ff8fb8', '#101c3c', '#a3b6e6', '#0e1836', '#7fd0ff', '#2f4c96'], ['Wine and peach', '#ffa873', '#3a0f1c', '#e0a6a6', '#300c18', '#ffd0b0', '#8a2c44'], ['Purple and sky', '#7fcdf5', '#26143f', '#c0a8e8', '#1f1036', '#ff8fd0', '#5c3a94'], ['Teal and coral', '#ff7560', '#08302f', '#9ccfca', '#072827', '#ffc0a0', '#1c7470']].map(([name, accent, dark, light, dusk, bar, wall]) => ({ name, accent, show: [wall, accent], tones: { dark, light, dusk, bar } })),
-  'LA hip-hop': around('LA hip-hop', '#a7b9ff', [['Ice', '#a7b9ff'], ['Rose metal', '#ff9fc4'], ['Copper', '#ff9a66'], ['Acid', '#c9f24a'], ['Violet', '#c58bff']]).map((o, i) => i ? { ...o, tones: { ...o.tones, metal: o.accent } } : o),
-  'Street jazz': [['Pink, teal, yellow', '#f0628c', '#f5b41f', '#12a59c', '#3f68d8', '#fbf3e4'], ['Red, blue, peach', '#e2402f', '#f7a98a', '#3c62d6', '#1f2f6b', '#faf1e6'], ['Violet, green, orange', '#8b5bd6', '#f58a3c', '#3fae6a', '#c43f8e', '#f6f0ea'], ['Cobalt, pink, mint', '#2f5be0', '#ff9cc2', '#5cc9a8', '#e2553f', '#f4f2ee'], ['Forest, coral, lilac', '#1f7a55', '#ff7f66', '#a58be6', '#d99a1c', '#f7f2e4']].map(([name, accent, a, b, music, paper]) => ({ name, accent, show: [accent, a, b], tones: { inks: [a, b], music, paper } })),
-  'Ballet jazz': around('Ballet jazz', '#ee9bc9', [['Pink', '#ee9bc9'], ['Lilac', '#b99bee'], ['Sky', '#8fc6f2'], ['Mint', '#8fe6c4'], ['Peach', '#f7ab8c']]),
+  'Middle hip-hop': [['Green and yellow', '#ffd23f', '#0f2c21', '#a9c9a4', '#0f2a20', '#ff7a3c', '#2f6b4c'], ['Navy and pink', '#ff8fb8', '#101c3c', '#a3b6e6', '#0e1836', '#7fd0ff', '#2f4c96'], ['Wine and peach', '#ffa873', '#3a0f1c', '#e0a6a6', '#300c18', '#ffd0b0', '#8a2c44'], ['Purple and sky', '#7fcdf5', '#26143f', '#c0a8e8', '#1f1036', '#ff8fd0', '#5c3a94'], ['Teal and coral', '#ff7560', '#08302f', '#9ccfca', '#072827', '#ffc0a0', '#1c7470']].map(([name, accent, dark, light, dusk, bar, wall]) => ({ name, accent, show: [wall, accent], tones: { dark, light, dusk, bar } })),
+  'LA hip-hop': around('LA hip-hop', '#a7b9ff', [['Ice', '#a7b9ff'], ['Rose metal', '#ff9fc4', { dark: '#230b2a', light: '#f0a6d8', dusk: '#15071a' }], ['Sunset', '#ff8f7a', PLUM], ['Acid', '#c9f24a', { dark: '#06151c', light: '#a6dfe8', dusk: '#040e13' }], ['Violet', '#c58bff']]).map((o, i) => i ? { ...o, tones: { ...o.tones, metal: o.accent } } : o),
+  'Street jazz': [['Pink, teal, yellow', '#f0628c', '#f5b41f', '#12a59c', '#3f68d8', '#fbf3e4'], ['Red, blue, peach', '#e2402f', '#f7a98a', '#3c62d6', '#1f2f6b', '#faf1e6'], ['Violet, green, orange', '#8b5bd6', '#f58a3c', '#3fae6a', '#c43f8e', '#f6f0ea'], ['Cobalt, pink, mint', '#2f5be0', '#ff9cc2', '#5cc9a8', '#e2553f', '#f4f2ee'], ['Forest, coral, lilac', '#1f7a55', '#ff7f66', '#a58be6', '#ff8fb8', '#f8f4ee']].map(([name, accent, a, b, music, paper]) => ({ name, accent, show: [accent, a, b], tones: { inks: [a, b], music, paper } })),
+  'Ballet jazz': around('Ballet jazz', '#ee9bc9', [['Pink', '#ee9bc9'], ['Lilac', '#b99bee'], ['Sky', '#8fc6f2'], ['Mint', '#8fe6c4'], ['Coral', '#ff9a94', { dark: '#2a0f2a', light: '#ffb8da', dusk: '#1a081c', pd: '#2b0c2a' }]]),
 };
 
 export const VISUALS = [
@@ -362,7 +386,7 @@ export const VISUALS = [
         liquid(g, parts, { ink: v.accent, k: v.stick * k, gloss: v.gloss }, W, H, fine); grain(g, 'digital', v.grain, B.t);
       };
     } },
-  { style: 'Locking', mask: 'dots', id: 'Locking 4', name: 'Flash photo stamps', accent: '#1f9c95', from: 'Soul Cal Freestyle story, and your halftone reference',
+  { style: 'Locking', mask: 'dots', id: 'Locking 4', name: 'Flash photo stamps', accent: '#0fb5b0', from: 'Soul Cal Freestyle story, and your halftone reference',
     what: 'The dancer looks like a saturated flash photo from an old digital camera, torn out and pasted down. Every freeze prints the pose again. The whole wall is one tight halftone grid.',
     params: [p('level', 'Freeze needed', 0.3, 5, 0.8), p('keep', 'Stamps kept', 1, 6, 2, 1), p('dot', 'Dot spacing', 2.4, 12, 4.2), p('burst', 'Burst size', 40, 260, 150), p('spread', 'Scatter', 0, 160, 84), p('edge', 'Paper edge', 0, 12, 3.6), p('sat', 'Color saturation', 1, 3, 1.85), p('light', 'Flash brightness', 0, 1, 0.42), p('music', 'Music dots', 0, 2, 1), ...both(1, 0.8)],
     make(res) {
@@ -373,7 +397,7 @@ export const VISUALS = [
         stamps = stamps.slice(-v.keep); const grid = { amount: v.dot, square: 1 };
         const C = toned('Locking', v); room(g, F, 'halftone', { mixing: v.back, dark: C.wall, light: C.paper, contrast: 1.15, ...grid });
         // Every other color prints on the same grid, so the dots line up instead of clashing.
-        const print = (color, paint) => { wipe(b); b.fillStyle = '#fff'; b.fillRect(0, 0, W, H); paint(b); g.globalCompositeOperation = 'multiply'; look(g, b.canvas, 'halftone', { scale: res, dark: color, light: '#ffffff', ...grid }, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
+        const print = (color, paint) => { wipe(b); b.fillStyle = '#fff'; b.fillRect(0, 0, W, H); paint(b); for (const [mix, dark, light] of [['multiply', '#000000', '#ffffff'], ['lighter', color, '#000000']]) { g.globalCompositeOperation = mix; look(g, b.canvas, 'halftone', { scale: res, dark, light, ...grid }, 0, 0, W, H); } g.globalCompositeOperation = 'source-over'; };   // clear the dots first, then fill them, so colors stay pure and never mix into brown
         print(C.bars, (q) => { const w = W / 24; for (let i = 0; i < 24; i++) { const h = 14 + A.bars[i] * 190 * v.music, s = q.createLinearGradient(0, H, 0, H - h); s.addColorStop(0, '#222'); s.addColorStop(1, '#fff'); q.fillStyle = s; q.fillRect(i * w, H - h, w + 0.5, h); } });   // music: dots swell from the bottom
         if (stamps.length) print(v.accent, (q) => { q.globalCompositeOperation = 'multiply'; stamps.forEach((s, i) => { const grow = 1 - Math.exp(-(B.t - s.t) / 0.07), left = (i + 1) / stamps.length, cx = s.cx + s.x * v.spread * grow, cy = s.cy + s.y * v.spread * grow, R = v.burst * grow + 1, e = q.createRadialGradient(cx, cy, 0, cx, cy, R), z = Math.round(255 - 235 * left).toString(16).padStart(2, '0'); e.addColorStop(0, `#${z}${z}${z}`); e.addColorStop(0.35, `#${z}${z}${z}`); e.addColorStop(1, '#fff'); q.fillStyle = e; q.fillRect(cx - R, cy - R, R * 2, R * 2); }); q.globalCompositeOperation = 'source-over'; });
         stamps.forEach((s, i) => { const grow = 1 - Math.exp(-(B.t - s.t) / 0.07), left = (i + 1) / stamps.length; g.save(); g.globalAlpha = 0.5 + left * 0.45; g.translate(s.cx + s.x * v.spread * grow, s.cy + s.y * v.spread * grow); g.rotate(s.r * grow); g.translate(-s.cx, -s.cy); g.drawImage(s.g.canvas, 0, 0, W, H); g.restore(); });
@@ -569,7 +593,7 @@ export const VISUALS = [
         person(g, F, 'grade', { mixing: v.you * 0.6, contrast: 1 + v.you * 0.7, dark: '#1c1a22', light: '#ffe9cb' }); grain(g, 'dust', v.grain, B.t);
       };
     } },
-  { style: 'Middle hip-hop', mask: 'paper', id: 'Middle hip-hop 5', name: 'Boombox and paper', accent: '#f0bf3a', dark: true, from: 'Torn stars and paper edges on the board posters',
+  { style: 'Middle hip-hop', mask: 'paper', id: 'Middle hip-hop 5', name: 'Boombox and paper', accent: '#ffd23f', dark: true, from: 'Torn stars and paper edges on the board posters',
     what: 'The dancer is torn out of a photo, white paper edge and all, in front of your boombox and a star. Both speakers pump with the groove and the bass, and the tuner window shows the music.',
     params: [p('pulse', 'Bounce strength', 0, 4, 1.7), p('bass', 'Bass strength', 0, 2, 1), p('speaker', 'Boombox size', 0, 640, 372), p('solid', 'Boombox strength', 0, 1, 1), p('star', 'Star size', 0, 220, 104), p('rough', 'Torn edge', 0, 14, 5.5), p('waves', 'Sound waves', 0, 1, 0.13), speck('grain', 0.26), ...both(0.6, 1)],
     make(res) {
@@ -652,9 +676,9 @@ if (!shadow) { shadow = document.createElement('canvas'); shadow.width = 275; sh
     make() {
       const dot = (c) => { const k = document.createElement('canvas'); k.width = k.height = 32; const q = k.getContext('2d'), r = q.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, c + 'ff'); r.addColorStop(0.3, c + 'e6'); r.addColorStop(0.62, c + '55'); r.addColorStop(1, c + '00'); q.fillStyle = r; q.fillRect(0, 0, 32, 32); return k; }, blob = (c) => { const k = document.createElement('canvas'); k.width = k.height = 64; const q = k.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, c + 'ff'); r.addColorStop(0.35, c + '66'); r.addColorStop(0.7, c + '16'); r.addColorStop(1, c + '00'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return k; };
       const N = Math.round(W / 5), M = H / 5, tiny = document.createElement('canvas'); tiny.width = N; tiny.height = M; const tg = tiny.getContext('2d', { willReadFrequently: true });
-      let bits = [], haze = null, grains = [], hue = '', was = null, waited = 1; const mist = [4, 4, 8].map((n) => { const c = document.createElement('canvas'); c.width = Math.round(W / n); c.height = Math.round(H / n); return c.getContext('2d'); }); const air = Array.from({ length: Math.round(W * 0.32 * 8) }, () => [Math.random(), rand(-1, 1) * rand(0, 1), rand(0.6, 1.8), rand(0, 6.283)]);
+      let bits = [], haze = null, grains = [], tints = [], fog = null, hue = '', was = null, waited = 1; const mist = [4, 4, 8].map((n) => { const c = document.createElement('canvas'); c.width = Math.round(W / n); c.height = Math.round(H / n); return c.getContext('2d'); }); const air = Array.from({ length: Math.round(W * 0.32 * 8) }, () => [Math.random(), rand(-1, 1) * rand(0, 1), rand(0.6, 1.8), rand(0, 6.283)]);
       return (g, B, dt, v, A, F) => {
-        const C = toned('Ballet jazz', v); if (hue !== v.accent) { hue = v.accent; haze = blob(hue); grains = [hue, C.g2, C.g3].map(dot); }
+        const C = toned('Ballet jazz', v); if (hue !== v.accent) { hue = v.accent; haze = blob(hue); grains = [hue, C.g2, C.g3].map(dot); tints = [hue, C.g2, C.g3].map(rgbOf); fog = rgbOf(hue); } const G = powder(F.res), gpu = !!G.gl; G.n = 0;
         // Where the body is now, and which spots it just left. Powder comes off those spots.
         // Reading the picture back is slow, so this happens about 30 times a second, as often as the camera sends one.
         const left = [], edge = []; waited += dt; const since = waited; if (waited > 1 / 34) { waited = 0;
@@ -668,16 +692,17 @@ if (!shadow) { shadow = document.createElement('canvas'); shadow.width = 275; sh
           const [m, q] = mist, fade = 1 - Math.exp(-dt / 0.22); m.globalCompositeOperation = 'destination-out'; m.globalAlpha = fade; m.fillStyle = '#000'; m.fillRect(0, 0, m.canvas.width, m.canvas.height); m.globalCompositeOperation = 'source-over'; m.imageSmoothingQuality = 'high'; m.drawImage(F.body, 0, 0, m.canvas.width, m.canvas.height);
           q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, q.canvas.width, q.canvas.height); q.drawImage(m.canvas, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = hue; q.fillRect(0, 0, q.canvas.width, q.canvas.height); bloom(g, q.canvas, v.glow * 0.8, 4); g.globalCompositeOperation = 'lighter'; }
         // Music: a low drift of loose powder that swells with each band.
-        for (const [f, o, s, q] of air.slice(0, Math.round(W * 0.32 * v.air))) { const n = A.bars[Math.min(23, Math.floor(f * 24))]; const z = s * 2.2 * v.airsize; g.globalAlpha = Math.min(1, (0.2 + n * 0.55) * solid(v.airsize)); g.drawImage(grains[q > 4 ? 1 : 0], ((f + T * 0.006) % 1) * W, B.floor - 20 + Math.sin(f * 9 + T * 0.5) * 16 + o * (26 + n * 130) + Math.sin(T * 0.7 + q) * 5, z, z); }
-        const kept = [], drift = 1 - Math.exp(-dt / 0.35), flow = (front) => bits.forEach((d, i) => {
+        const loose = solid(v.airsize), many = Math.min(air.length, Math.round(W * 0.32 * v.air)); for (let i = 0; i < many; i++) { const [f, o, s, q] = air[i], n = A.bars[Math.min(23, Math.floor(f * 24))], z = s * 2.2 * v.airsize, a = Math.min(1, (0.2 + n * 0.55) * loose), x = ((f + T * 0.006) % 1) * W, y = B.floor - 20 + Math.sin(f * 9 + T * 0.5) * 16 + o * (26 + n * 130) + Math.sin(T * 0.7 + q) * 5; if (gpu) G.add(x + z / 2, y + z / 2, z, a, tints[q > 4 ? 1 : 0], 0); else { g.globalAlpha = a; g.drawImage(grains[q > 4 ? 1 : 0], x, y, z, z); } }
+        const kept = [], fine = solid(v.size), drift = 1 - Math.exp(-dt / 0.35), flow = (front) => bits.forEach((d, i) => {
           if ((i % 3 === 0) !== front) return; d.life -= dt / (v.linger * d.slow); if (d.life <= 0) return; kept.push(d);
           // Slow, layered currents, so neighbors drift together as smoke and never as lines.
           const fx = Math.sin(d.y * 0.021 + T * 0.7) + Math.sin(d.y * 0.047 - T * 0.5 + d.x * 0.013) * 0.7, fy = Math.cos(d.x * 0.023 - T * 0.6) + Math.sin(d.x * 0.041 + d.y * 0.017 + T * 0.4) * 0.7;
           d.vx += (fx * v.swirl - d.vx) * drift; d.vy += (fy * v.swirl * 0.7 - v.rise - d.vy) * drift; d.x += d.vx * dt; d.y += d.vy * dt;
-          const z = d.s * (1.5 + (1 - d.life) * 0.8) * v.size; g.globalAlpha = Math.min(1, Math.min(1, (1 - d.life) * 9) * d.life ** 1.3 * 0.62 * solid(v.size)); g.drawImage(grains[d.c < 0.6 ? 0 : d.c < 0.85 ? 1 : 2], d.x - z, d.y - z, z * 2, z * 2); if (i % wisp === 0 && v.glow > 0.01) { const q = 12 + (1 - d.life) * 34; g.globalAlpha = v.glow * d.life * 0.22; g.drawImage(haze, d.x - q, d.y - q, q * 2, q * 2); }
+          const z = d.s * (1.5 + (1 - d.life) * 0.8) * v.size, a = Math.min(1, Math.min(1, (1 - d.life) * 9) * d.life ** 1.3 * 0.62 * fine), c = d.c < 0.6 ? 0 : d.c < 0.85 ? 1 : 2; if (gpu) G.add(d.x, d.y, z * 2, a, tints[c], 0); else { g.globalAlpha = a; g.drawImage(grains[c], d.x - z, d.y - z, z * 2, z * 2); }
+          if (i % wisp === 0 && v.glow > 0.01) { const q = 12 + (1 - d.life) * 34, h = v.glow * d.life * 0.22; if (gpu) G.add(d.x, d.y, q * 2, h, fog, 1); else { g.globalAlpha = h; g.drawImage(haze, d.x - q, d.y - q, q * 2, q * 2); } }
         });
-        flow(false); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; person(g, F, 'powder', { mixing: v.you, amount: v.melt, light: C.pl, dark: C.pd, dim: 1 - v.dark * 0.55, contrast: 1.1, time: T, shift: [B.x * F.res, B.y * F.res] });
-        g.globalCompositeOperation = 'lighter'; flow(true); bits = kept; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        flow(false); G.flush(g); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; person(g, F, 'powder', { mixing: v.you, amount: v.melt, light: C.pl, dark: C.pd, dim: 1 - v.dark * 0.55, contrast: 1.1, time: T, shift: [B.x * F.res, B.y * F.res] });
+        g.globalCompositeOperation = 'lighter'; flow(true); G.flush(g); bits = kept; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       };
     } },
 ];

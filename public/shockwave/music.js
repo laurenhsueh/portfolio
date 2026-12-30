@@ -35,17 +35,21 @@ export class Hearing {
 export class Music {
   constructor() { this.source = 'off'; this.run = 0; }
   async open() {
-    this.audio ??= new AudioContext(); await this.audio.resume();
+    this.audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); await Promise.race([this.wake(), new Promise((r) => setTimeout(r, 1000))]);   // phones can leave this waiting for a tap, so don't hold everything else up
     if (!this.ear) { this.ear = new AnalyserNode(this.audio, { fftSize: 2048, smoothingTimeConstant: 0, minDecibels: -100 }); this.db = new Float32Array(this.ear.frequencyBinCount); }
     this.hearing = new Hearing(this.audio.sampleRate, this.ear.fftSize);
   }
   /** Whatever the visuals are hearing, as a sound track for recordings. It keeps working if the music source changes. */
   async track() { await this.audio?.resume(); if (!this.ear) await this.open(); if (!this.tape) { this.tape = this.audio.createMediaStreamDestination(); this.ear.connect(this.tape); } return this.tape.stream.getAudioTracks()[0]; }
-  stop() { this.run++; this.close?.(); this.close = null; this.source = 'off'; }
-  async microphone() {
-    this.stop(); const mine = this.run; await this.open();
+  wake() { return this.audio && this.audio.state !== 'running' ? this.audio.resume().catch(() => {}) : Promise.resolve(); }
+  /** iPhones need to be told when a page is listening, and told again when it stops, or clips play back very quietly. */
+  mode(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
+  stop() { if (this.source === 'mic') this.mode('auto'); this.run++; this.close?.(); this.close = null; this.source = 'off'; }
+  /** given: a microphone that is already open, so people aren't asked twice. */
+  async microphone(given) {
+    this.stop(); const mine = this.run; this.mode('play-and-record'); await this.open();
     // Phone call clean-up would strip the music out, so it is all switched off.
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const s = given ?? await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     if (mine !== this.run) { s.getTracks().forEach((t) => t.stop()); return; }
     const node = this.audio.createMediaStreamSource(s); node.connect(this.ear); this.source = 'mic'; s.getAudioTracks()[0].onended = () => { if (mine === this.run) { this.stop(); this.lost?.(); } };
     this.close = () => { node.disconnect(); s.getTracks().forEach((t) => t.stop()); };

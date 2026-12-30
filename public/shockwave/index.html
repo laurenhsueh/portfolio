@@ -64,7 +64,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;displa
 #cap{position:relative;margin-left:auto;padding-right:var(--side);font-size:clamp(23px,1.6vw,40px);pointer-events:none;text-align:right;display:flex;align-items:center;gap:22px;animation:none}#cap>*{pointer-events:auto}#cap.new{animation:slip .45s var(--go)}@keyframes slip{from{opacity:0;transform:translateX(30px)}}#cap span{pointer-events:none}#cap button{text-decoration:underline;text-underline-offset:4px;padding:10px 0}#cap button[aria-pressed=false]{text-decoration:none;opacity:.6}#cap button[aria-pressed=true]{text-decoration-thickness:3px}
 #alt,#home{width:33.4%;flex:none;background:var(--lt);font:400 min(8vh,60px)/1 var(--big);text-transform:uppercase;text-align:center;white-space:nowrap;transition:background .25s}#alt:hover{background:#fff}#home{background:var(--bk);color:#fff}#home:hover{background:#2a2e3d}[data-s=replay] #alt{width:25%}[data-s=replay] #home{width:18%}
 /* getting set up */
-.panel{position:fixed;top:22px;left:var(--side);color:var(--lt);opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .5s var(--go),visibility 0s .35s}.panel.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .1s,transform .5s var(--go) .1s}.panel h2{margin:0 0 14px;font:400 min(16vh,17vw,140px)/1 var(--big);text-transform:uppercase}.panel ol{margin:0;padding-left:1.2em;font-size:min(27px,5vw);line-height:1.9}.panel p{margin:0;font-size:22px}
+.panel{position:fixed;top:22px;left:var(--side);color:var(--lt);opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .5s var(--go),visibility 0s .35s}.panel.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .1s,transform .5s var(--go) .1s}.panel h2{margin:0 0 14px;font:400 min(16vh,17vw,140px)/1 var(--big);text-transform:uppercase}.panel ol{margin:0;padding-left:1.2em;font-size:min(27px,5vw);line-height:1.35;max-width:min(860px,calc(100vw - 60px))}.panel li{margin:0 0 .6em;overflow-wrap:anywhere}.panel p{margin:0;font-size:22px}
 #arrow{position:fixed;top:22px;left:min(230px,30vw);width:84px;height:44vh;stroke:var(--or);stroke-width:12;opacity:0;pointer-events:none;transition:opacity .3s}[data-s=ask] #arrow{opacity:1;animation:nod 1.1s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(16px)}}
 #fit{position:fixed;top:calc(var(--sayt) + var(--say)*1.12 + 14px);bottom:3vh;left:50%;width:min(88vw,62vh);translate:-50%;opacity:0;scale:1.12;transition:opacity .4s,scale .6s var(--go);--b:linear-gradient(var(--or),var(--or));background:var(--b) 0 0/80px 9px,var(--b) 0 0/9px 80px,var(--b) 100% 0/80px 9px,var(--b) 100% 0/9px 80px,var(--b) 0 100%/80px 9px,var(--b) 0 100%/9px 80px,var(--b) 100% 100%/80px 9px,var(--b) 100% 100%/9px 80px;background-repeat:no-repeat;pointer-events:none}[data-s=step] #fit{opacity:1;scale:1}#fit.good{scale:.93!important}
 #count{position:fixed;left:7vw;top:0;height:100dvh;display:grid;place-items:center;font:400 min(72vh,60vw)/1 var(--big);color:var(--ink);text-shadow:0 4px 60px #0006;pointer-events:none}#count span{animation:hit .9s var(--go) both}@keyframes hit{0%{transform:scale(1.7);opacity:0}15%,84%{transform:none;opacity:1}100%{transform:scale(.86);opacity:0}}
@@ -84,7 +84,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;displa
 :root{--t:min(16vh,17vw,140px);--cl:calc(var(--side) + var(--t)*3.1 + 32px)}#clip{position:fixed;left:var(--cl);top:76px;width:calc(100vw - var(--cl) - var(--side));height:calc(97dvh - min(var(--bar),128px) - 76px);object-fit:contain;opacity:0;visibility:hidden;scale:.92;transition:opacity .4s,scale .6s var(--go),visibility 0s .4s}[data-s=replay] #clip{opacity:1;visibility:visible;scale:1;transition:opacity .4s,scale .6s var(--go)}
 body:is([data-s=ask],[data-s=blocked],[data-s=replay],[data-s=saved]) #top{color:var(--lt)}
 [data-s=dance] #top,[data-s=rec] #top,[data-s=count] #top{opacity:0;pointer-events:none}[data-s=dance].still{cursor:none}
-.nav{display:none}
+.nav,.twin{display:none}
 /* phone: one style at a time, swipe for the next */
 @media(max-width:760px),(orientation:portrait){
 :root{--bar:118px}
@@ -93,7 +93,7 @@ body:is([data-s=ask],[data-s=blocked],[data-s=replay],[data-s=saved]) #top{color
 .row{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;justify-items:center;padding-bottom:34px;transform:none!important;transition-delay:0s!important;opacity:.25;transition:opacity .3s}.row.on{opacity:1!important}
 .name,.row.on .name{height:auto;font-size:min(16.6vw,120px);line-height:1.05}.name span,.row .name span,.row.hot .name span{transform:scale(.8)!important;transform-origin:50% 60%;opacity:1}.row.open .name span{transform:none!important}
 .name span::after{display:none}.colors{width:auto}.more{grid-template-rows:1fr;transition:none}.row:not(.on) .more{grid-template-rows:1fr;visibility:hidden}.more>div{height:58px}.sw{width:15vw;max-width:92px;height:50px;min-height:0;align-items:flex-start}
-[data-s=menu] .nav{display:grid}.nav.arrow{position:fixed;bottom:calc(var(--bar) + 93px);width:52px;height:64px;place-items:center;transition:color .4s,opacity .3s}.nav.arrow:disabled{opacity:.2}#prev{left:2px}#next{right:2px}.nav.arrow svg{width:30px;height:30px;stroke-width:3}
+#menu .twin{display:block;flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always}[data-s=menu] .nav{display:grid}.nav.arrow{position:fixed;bottom:calc(var(--bar) + 93px);width:52px;height:64px;place-items:center;transition:color .4s,opacity .3s}.nav.arrow:disabled{opacity:.2}#prev{left:2px}#next{right:2px}.nav.arrow svg{width:30px;height:30px;stroke-width:3}
 #ticks{position:fixed;left:24px;right:24px;bottom:calc(var(--bar) + 14px);grid-auto-flow:column;gap:4px;pointer-events:none}#ticks i{height:4px;background:var(--ink);opacity:.28;transition:opacity .3s,background .4s}#ticks i.on{opacity:1}
 #act{padding:0 22px;gap:14px;align-items:flex-start;padding-top:12px}.word{font-size:min(20vw,76px)!important;line-height:1}#cap{position:absolute;left:22px;right:22px;bottom:12px;padding:0;margin:0;justify-content:flex-start;font-size:16px}#cap button{padding:11px 0;margin:-11px 0}
 :is([data-s=record],[data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]){--h:104px}[data-s=music]{--h:118px}:is([data-s=record],[data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]) #act{align-items:center;padding-top:0}:is([data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]) .word{font-size:min(14.5vw,62px)!important}
@@ -136,7 +136,7 @@ body:is([data-s=ask],[data-s=blocked],[data-s=replay],[data-s=saved]) #top{color
 <nav id="menu" aria-label="Dance styles"></nav>
 <button class="nav arrow" id="prev" aria-label="Previous style"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="nav arrow" id="next" aria-label="Next style"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><div class="nav" id="ticks" aria-hidden="true"></div>
 <section id="now"><h2 id="title"><span class="sr" id="swaplabel">Change style</span><div class="drop" id="swap"></div></h2><button id="guess" hidden></button></section>
-<section class="panel" id="blocked"><h2>Camera blocked</h2><ol><li><span class="desk">Click the camera icon in your address bar.</span><span class="hand">Tap the icon next to the web address.</span></li><li>Allow the camera.</li><li>Come back here and try again.</li></ol></section>
+<section class="panel" id="blocked"><h2>Camera blocked</h2><ol></ol></section>
 <section class="panel" id="yours"><h2 id="yourstitle">Your clip</h2><p id="yourstext"></p></section>
 <video id="clip" controls playsinline loop></video>
 <section id="tools" aria-label="Customize">
@@ -149,7 +149,7 @@ body:is([data-s=ask],[data-s=blocked],[data-s=replay],[data-s=saved]) #top{color
 <aside id="about" class="off"><button id="shut" aria-label="Close credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><p>Designed by <a href="https://laurenhsueh.com">Lauren Hsueh</a>.</p><p>Dance data: AIST++ (Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), adapted.</p><p>Built from the <a href="https://aistdancedb.ongaaccel.jp">AIST Dance Video Database</a>.</p></aside>
 <footer id="bar"><div id="main"><button id="act"><i id="dot" hidden></i><i id="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2h4.1L8.9 5.4h6.2l1.8 2.8H21v11H3z"/><circle cx="12" cy="13.4" r="3.4"/></svg></i><span class="word" id="word"></span></button><div id="cap"></div></div><button id="alt" hidden></button><button id="home" hidden>Home</button></footer>
 <p class="sr" role="status" id="live"></p>
-<video id="video" playsinline muted hidden></video>
+<video id="video" playsinline muted autoplay aria-hidden="true" tabindex="-1" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
 <script>
 // If the page's own code can't load or start, say so instead of leaving an empty bar.
 addEventListener('error', function (e) {
@@ -158,9 +158,10 @@ addEventListener('error', function (e) {
 }, true);
 </script>
 <script type="module">
-import { VISUALS, SCHEMES, WAITING, settings, Show, Body, place, setWidth, W, H } from './visuals.js?v=28';
+import { VISUALS, SCHEMES, WAITING, settings, Show, Body, place, setWidth, W, H } from './visuals.js?v=30';
 import { Take } from './filters.js?v=11';
-import { Music } from './music.js?v=11';
+import { Music } from './music.js?v=12';
+import { where, help, permission, open as openBoth } from './access.js?v=1';
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
 const POSE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 const $ = (id) => document.getElementById(id), stage = $('stage'), ctx = stage.getContext('2d'), video = $('video'), music = new Music(), query = new URLSearchParams(location.search);
@@ -325,7 +326,7 @@ const within = (ms, job, name) => Promise.race([job, new Promise((_, no) => setT
 function stopped(text) { if (recorder) { halt(); return; } leave(); caption(text); }
 /** Body tracking, as { find(picture, time) }. It runs on its own thread, or on this one in browsers that can't do that. */
 async function tracker() {
-  try { return await within(45000, trackThread(), 'TrackerThread'); } catch (e) { console.warn('Tracking on the main thread:', e.message); }
+  try { return await within(30000, trackThread(), 'TrackerThread'); } catch (e) { console.warn('Tracking on the main thread:', e.message); }
   const { FilesetResolver, PoseLandmarker } = await import(`${CDN}/vision_bundle.mjs`), files = await FilesetResolver.forVisionTasks(`${CDN}/wasm`);
   const make = (delegate) => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: POSE, delegate }, runningMode: 'VIDEO', numPoses: 1, outputSegmentationMasks: true });
   let p; try { p = await make('GPU'); } catch { p = await make('CPU'); }
@@ -341,31 +342,35 @@ async function trackThread() {
   return { find: (picture, t) => { if (hand.width !== picture.width || hand.height !== picture.height) { hand.width = picture.width; hand.height = picture.height; } hg.drawImage(picture, 0, 0); const b = hand.transferToImageBitmap(); return ask({ picture: b, t }, [b]); } };
 }
 function closeCamera() { session++; video.pause(); video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
-const permission = (name) => navigator.permissions?.query({ name }).then((p) => p.state).catch(() => null) ?? null;
-/** Ask for camera and microphone together, so people answer once. The camera still works without a microphone. */
-async function openCamera(allowed) {
-  if (query.has('debug') && window.fakeCamera) return [await window.fakeCamera(), false];
-  const v = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, media = navigator.mediaDevices; if (!media?.getUserMedia) throw Object.assign(new Error('No camera access'), { name: 'NoCameraAccess' });
-  if (allowed) return [await media.getUserMedia({ video: v }), await permission('microphone') !== 'denied'];   // already said yes: open the camera at once and let the microphone catch up
-  try { const s = await media.getUserMedia({ video: v, audio: true }); s.getAudioTracks().forEach((t) => { t.stop(); s.removeTrack(t); }); return [s, true]; }
-  catch (e) { const asked = await navigator.permissions?.query({ name: 'camera' }).catch(() => null); if (e.name === 'NotAllowedError' && asked?.state !== 'granted') throw e; return [await media.getUserMedia({ video: v }), false]; }
+const HERE = where(); let fix = help('site', HERE), refusals = 0;
+/** Say how to fix it for this browser and device. If the first fix didn't work, the phone or computer itself is probably blocking it. */
+function blocked(e) {
+  refusals++; fix = help(HERE.inApp ? 'app' : /system/i.test(e?.message ?? '') || refusals > 1 && refusals % 2 === 0 ? 'system' : 'site', HERE);
+  $('blocked').firstElementChild.textContent = fix.title ?? 'Camera blocked'; $('blocked').querySelector('ol').replaceChildren(...fix.steps.map((t) => Object.assign(document.createElement('li'), { textContent: t }))); go('blocked');
+}
+async function unblock() {
+  if (fix.act === 'Reload') { location.reload(); return; } if (fix.act !== 'Copy link') { stepIn(); return; }
+  const url = location.origin + location.pathname; try { await navigator.clipboard.writeText(url); word('Copied'); } catch { const p = document.createElement('li'); p.textContent = url; p.style.userSelect = p.style.webkitUserSelect = 'all'; $('blocked').querySelector('ol').append(p); word('Copy it above'); }
 }
 async function stepIn() {
-  if (opening || live) return; opening = true; hover = null; danced = false; music.open().catch(() => {}); const me = ++session, may = await permission('camera'); if (me !== session) return; go(may === 'granted' || may === 'denied' ? 'warm' : 'ask');   // only explain the Allow box when the browser is going to show it
+  if (opening || live) return; opening = true; hover = null; danced = false; music.open().catch(() => {}); const me = ++session, [cam, mic] = await Promise.all([permission('camera'), permission('microphone')]); if (me !== session) return;
+  go(cam === 'denied' || cam === 'granted' && (mic === 'granted' || mic === 'denied') ? 'warm' : 'ask');   // only explain the Allow box when the browser is going to show it
+  if (HERE.inApp) setTimeout(() => { if (me === session && state === 'ask') caption(link('Nothing to tap?', () => { leave(); blocked(); })); }, 5000);   // some apps never show the question at all
+  (tracking ??= tracker()).catch(() => {});   // start loading while they answer, so there is less waiting after
   try {
-    const [stream, ears] = await openCamera(may === 'granted'); if (me !== session) { stream.getTracks().forEach((t) => t.stop()); return; }
-    video.srcObject = stream; stream.getVideoTracks()[0].onended = () => { if (me === session) stopped('Your camera stopped'); }; sound = 0; gap = 9; hears = false; go('music'); startWorker(); deaf = !ears; music.lost = () => { deaf = true; }; if (ears) music.microphone().catch(() => { deaf = true; });
-    try { await within(60000, tracking ??= tracker(), 'NoTracker'); } catch (e) { tracking = null; console.error(e); throw Object.assign(new Error('Tracker'), { name: 'NoTracker' }); }
+    const { video: stream, sound: ears } = query.has('debug') && window.fakeCamera ? { video: await window.fakeCamera(), sound: null } : await openBoth(refusals > 0); if (me !== session) { [stream, ears].forEach((x) => x?.getTracks().forEach((t) => t.stop())); return; } refusals = 0;
+    video.srcObject = stream; stream.getVideoTracks()[0].onended = () => { if (me === session) stopped('Your camera stopped'); }; sound = 0; gap = 9; hears = false; go('music'); startWorker(); deaf = !ears; music.lost = () => { deaf = true; }; if (ears) music.microphone(ears).catch((e) => { console.error(e); deaf = true; });
+    try { await within(90000, tracking ??= tracker(), 'NoTracker'); } catch (e) { tracking = null; console.error(e); throw Object.assign(new Error('Tracker'), { name: 'NoTracker' }); }
     if (me !== session) return; await video.play(); const p = await tracking; worker?.postMessage({ reset: true }); answer = { state: 'nobody' }; framed = -1e9; misses = 0; stall = 0; nextPicture((m) => watch(me, p, m));
   } catch (e) {
     if (me !== session) return; closeCamera(); music.stop(); opening = false;
-    if (e.name === 'NotAllowedError') go('blocked'); else { go('menu'); caption({ NotFoundError: 'No camera found on this device', NotReadableError: 'Another app is using your camera', NoCameraAccess: 'Open this page in Chrome or Safari', NoTracker: "Body tracking didn't load. Try again." }[e.name] ?? 'That did not work. Try again.'); }
+    console.warn('Camera:', e.name, e.message); if (['NotAllowedError', 'SecurityError', 'PermissionDeniedError'].includes(e.name) || HERE.inApp && e.name !== 'NoTracker') blocked(e); else { go('menu'); caption({ NotFoundError: 'No camera found on this device', NotReadableError: HERE.system === 'windows' ? 'Another app or Windows is blocking your camera' : 'Another app is using your camera', AbortError: 'Your camera did not start. Try again.', NoCameraAccess: 'Open this page in Chrome or Safari', NoTracker: "Body tracking didn't load. Try again." }[e.name] ?? 'That did not work. Try again.'); }
   }
 }
 function leave() { rec = again = false; if (recorder) { drop = true; halt(); } clearInterval(counting); counting = null; closeCamera(); music.stop(); opening = false; if (live) swap(false); go('menu'); }
 async function watch(me, p, meta) {
   if (me !== session) return; const w = video.videoWidth, h = video.videoHeight, next = new Promise(nextPicture); stall = 0;   // start waiting for the next picture now, so none is missed while this one is being read
-  for (const [c, q, max] of [[coming, comingG, 1280], [small, mg, 640]]) { const k = Math.min(1, max / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } q.drawImage(video, 0, 0, a, b); }
+  for (const [c, q, max] of [[coming, comingG, 1280], [small, mg, HERE.phone ? 480 : 640]]) { const k = Math.min(1, max / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } q.drawImage(video, 0, 0, a, b); }
   let found; try { found = await p.find(small, clock()); misses = 0; } catch (e) { if (me !== session) return; if (++misses > 30) { console.error(e); tracking = null; stopped('Body tracking stopped. Try again.'); return; } next.then((m) => watch(me, p, m)); return; }
   if (me !== session) return; stall = 0; [still, sg, coming, comingG] = [coming, comingG, still, sg];   // show the picture this cutout was made from
   const { marks } = found; cutout = found.mask; if (whole(marks)) framed = clock();
@@ -393,8 +398,8 @@ const startsWith = () => picked ? `You'll start with ${picked}` : guessing ? "We
 const STEPS = {
   menu: { act: 'Use my camera', cap: startsWith, run: stepIn },
   warm: { act: 'Starting camera' },
-  ask: { act: () => matchMedia('(pointer:coarse)').matches ? 'Tap allow' : 'Click allow', cap: () => link('Not now', leave) },
-  blocked: { act: 'Try again', run: stepIn, alt: ['Keep exploring', () => go('menu')] },
+  ask: { act: () => HERE.phone || matchMedia('(pointer:coarse)').matches ? 'Tap allow' : 'Click allow', cap: () => link('Not now', leave) },
+  blocked: { act: () => fix.act, run: unblock, alt: ['Keep exploring', () => go('menu')] },
   // One question per screen. Everything that needs the laptop comes first, so stepping back is the last thing to do.
   music: { say: 'Play your music out loud', act: 'Listening', cap: () => link('Skip', toRecord) },
   record: { say: 'Want to record it?', act: 'Next', run: () => go('step') },
@@ -524,12 +529,14 @@ let page = null;
 function refresh() {
   const style = live ? direct(0).style : ghostStyle(), light = LIGHT.includes(style); document.body.classList.toggle('light', light); page = style;
   rows.forEach((x, i) => { const on = x.style === picked; x.r.classList.toggle('on', on); x.r.classList.toggle('open', on && !!x.style && (!tucked || phone.matches)); x.r.classList.toggle('play', x.style === style); x.b.setAttribute('aria-pressed', on); $('ticks').children[i].classList.toggle('on', on); if (x.style) { swatches(x.style, x.inner.firstChild); x.r.style.setProperty('--chip', paint(SCHEMES[x.style].find((o) => o.accent === mine[x.style].now.accent) ?? SCHEMES[x.style][0])); x.r.style.setProperty('--pick', x.style === style ? readable(mine[x.style].now.accent, false) : '#fff'); } });
-  const i = rows.findIndex((x) => x.style === picked); $('prev').disabled = i <= 0; $('next').disabled = i === rows.length - 1;
+  if (phone.matches) twins();
 }
 /** On a phone the same list becomes a carousel: one big name at a time, and swiping changes the visual. */
-let gliding = 0; const toRow = (smooth) => { const i = rows.findIndex((x) => x.style === picked); gliding = clock() + (smooth ? 700 : 120); menu.scrollTo({ left: i * menu.clientWidth, behavior: smooth ? 'smooth' : 'instant' }); };
-menu.onscroll = () => { if (!phone.matches || clock() < gliding) return; const x = rows[clamp(Math.round(menu.scrollLeft / menu.clientWidth), 0, rows.length - 1)]; if (x.style !== picked) choose(x.style, true); };
-const move = (d) => { const i = rows.findIndex((x) => x.style === picked) + d; if (rows[i]) { choose(rows[i].style, true); toRow(true); } }; $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+let gliding = 0; function twins() { for (const { x, c } of ends) c.replaceChildren(x.r.cloneNode(true)); } // It loops: a copy of the last style sits before the first, and a copy of the first sits after the last. Landing on a copy quietly swaps to the real one.
+const ends = [rows.at(-1), rows[0]].map((x) => { const c = document.createElement('div'); c.className = 'twin'; c.inert = true; c.setAttribute('aria-hidden', 'true'); return { x, c }; }); menu.prepend(ends[0].c); menu.append(ends[1].c); let settling = 0;
+const nearest = () => Math.round(menu.scrollLeft / menu.clientWidth) - 1, loop = (i) => (i + rows.length) % rows.length, slide = (i, smooth) => { gliding = clock() + (smooth ? 700 : 120); menu.scrollTo({ left: (i + 1) * menu.clientWidth, behavior: smooth ? 'smooth' : 'instant' }); }, toRow = (smooth) => slide(rows.findIndex((x) => x.style === picked), smooth);
+menu.onscroll = () => { if (!phone.matches) return; clearTimeout(settling); settling = setTimeout(() => { const i = nearest(); if (phone.matches && i !== loop(i)) slide(loop(i), false); }, 110); if (clock() < gliding) return; const x = rows[loop(nearest())]; if (x.style !== picked) choose(x.style, true); };
+const move = (d) => { const was = rows.findIndex((x) => x.style === picked), i = was + d; if (Math.abs(nearest() - i) > 1) slide(was, false); choose(rows[loop(i)].style, true); slide(i, true); }; $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
 menu.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = rows.findIndex((x) => x.b === document.activeElement); if (i < 0) return; e.preventDefault(); if (phone.matches) move(d); rows[clamp(i + d, 0, rows.length - 1)].b.focus({ preventScroll: phone.matches }); };
 function lay() { if (phone.matches && (state === 'menu')) toRow(false); fitWord(); }
 
@@ -572,6 +579,7 @@ async function download() {
 function closeClip() { $('clip').pause(); $('clip').removeAttribute('src'); if (clip) URL.revokeObjectURL(clip); clip = taken = null; }
 // Leaving the tab freezes the picture, so a recording ends there (and is kept) and a countdown starts over.
 document.addEventListener('visibilitychange', () => { if (document.hidden) { halt(); if (counting) { clearInterval(counting); counting = null; $('count').replaceChildren(); go('step'); } } else { stall = 0; if (live) { video.play().catch(() => {}); music.audio?.resume(); } } });
+addEventListener('click', () => { if (live || opening) music.wake(); }, true);   // phones only let sound start from a tap
 addEventListener('pagehide', () => { if (live || opening) leave(); });
 addEventListener('beforeunload', (e) => { if (recorder) e.preventDefault(); });
 
@@ -583,7 +591,7 @@ function listen(dt, A, t) {
   [...$('meter').children].forEach((b, i) => { b.style.transform = `scaleY(${on ? Math.max(0.05, Math.min(1, Math.max(A.bars[i * 2], A.bars[i * 2 + 1]))) : 0.05})`; });
   const off = deaf && music.source === 'off', now = off ? 'off' : hears || heardAt ? 'heard' : 'waiting';
   if (now !== told) {
-    told = now; $('meter').hidden = off; $('hint').textContent = off ? "You can still dance. The visuals just won't move to your music." : now === 'heard' ? '' : "Start a song on a speaker or this device. Headphones won't work.";
+    told = now; $('meter').hidden = off; $('hint').textContent = off ? "You can still dance. The visuals just won't move to your music." : now === 'heard' ? '' : HERE.phone ? 'Play a song on a speaker or another device. Your phone may pause its own music.' : "Start a song on a speaker or this device. Headphones won't work.";
     if (off) { $('say').textContent = 'Your microphone is off'; $('act').disabled = false; word('Keep going'); caption(''); } else if (now === 'heard') { heardAt = t; word('I hear it'); caption(''); } else { $('say').textContent = STEPS.music.say; $('act').disabled = true; word('Listening'); caption(STEPS.music.cap()); }
   }
   if (heardAt && t - heardAt > 1300) toRecord();

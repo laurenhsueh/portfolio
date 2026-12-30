@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" data-drawn>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shockwave · Lauren Hsueh</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://storage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="description" content="A live visualizer for freestylers. Turn on your camera, play a song, and the visuals follow your body and your music.">
+<link rel="canonical" href="https://laurenhsueh.com/shockwave/">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#08090e">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lauren Hsueh"><meta property="og:title" content="Shockwave · Lauren Hsueh"><meta property="og:description" content="A live visualizer for freestylers. Turn on your camera, play a song, and the visuals follow your body and your music."><meta property="og:url" content="https://laurenhsueh.com/shockwave/"><meta property="og:image" content="https://laurenhsueh.com/shockwave/shockwave.jpg"><meta property="og:image:alt" content="Shockwave: a dancer in glowing chrome beside big orange letters"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--side:clamp(40px,calc(40px + (100vw - 1440px)*.15),320px);--or:#ff6a2b;--lt:#dfe6f5;--bk:#10121a;--ink:#dfe6f5;--bar:clamp(92px,17.3vh,160px);--r:calc((100dvh - var(--bar) - 40px)/13);--go:cubic-bezier(.2,.85,.2,1);--big:"League Gothic",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0c11;color:var(--ink);font:700 17px/1.35 "Familjen Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}body.light{--ink:#10121a}#title,.link,#top button,#tag,#count{color:var(--ink)}#title{color:var(--pick,var(--ink))}#now :is(#title,.link),#top button,#tag{text-shadow:0 0 14px var(--halo,#0000),0 0 5px var(--halo,#0000)}#tools .link{color:var(--lt);text-shadow:none}.hand{display:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#veil{opacity:0;pointer-events:none}#veil.on{opacity:1}#veil.fade{opacity:0;transition:opacity 1s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* a soft dark edge behind the words, so the list can stay white on every visual */
+#shade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}#shade::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0c11e6,#0b0c11b3 22%,#0b0c1100 48%)}
+[data-s=menu] #shade{opacity:1}.light #shade::before{background:linear-gradient(90deg,#0b0c11f0,#0b0c11e0 24%,#0b0c1100 52%)}
+#dim{position:fixed;inset:0;background:#08090ed9;opacity:0;transition:opacity .45s;pointer-events:none}:is([data-s=ask],[data-s=blocked],[data-s=music],[data-s=record],[data-s=replay],[data-s=saved]) #dim{opacity:1}
+#menu,.nav{--ink:#fff;color:#fff}
+/* the styles, one per line. The chosen one grows and opens its colors */
+#menu{position:fixed;top:0;bottom:var(--bar);left:var(--side);width:min(46vw,620px);display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;pointer-events:none}
+[data-s=menu] #menu{opacity:1;visibility:visible;transition:opacity .3s}[data-s=menu] :is(.name span,.colors){pointer-events:auto}.colors{width:max-content}
+.row{transform:translateX(-46px);opacity:0;transition:transform .5s var(--go),opacity .3s}[data-s=menu] .row{transform:none;opacity:1;transition-delay:calc(var(--i)*28ms)}
+.name{display:block;height:var(--r);font:400 calc(var(--r)*1.98)/1 var(--big);text-transform:uppercase;white-space:nowrap;transition:height .45s var(--go),color .45s}
+.name span{display:block;width:max-content;transform-origin:0 0;transform:scale(.5);opacity:.4;transition:transform .45s var(--go),opacity .25s}
+.name:focus-visible{outline-offset:-2px}
+.row.play .name span{opacity:.65}#menu.over .row:not(.hot):not(.on) .name span{opacity:.34}
+.row.hot:not(.on) .name span{opacity:1}
+.row.on .name span{opacity:1}.row.on:not(.guess) .name{color:var(--pick,#fff)}.name span{position:relative}.name span::after{content:'';position:absolute;left:calc(100% + .2em);top:.25em;width:.5em;height:.5em;pointer-events:none;background:var(--chip);scale:0;transition:scale .35s var(--go)}.row.on:not(.guess):not(.open) .name span::after{scale:1}
+.row.open .name{height:calc(var(--r)*1.86);color:var(--pick,#fff)}.row.open .name span{transform:none}
+.more{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s var(--go),visibility 0s .45s}.more>div{overflow:hidden;min-height:0}.row.open .more{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .45s var(--go)}
+.more{position:relative;z-index:1}.colors{display:flex;gap:4px;padding-bottom:6px}.sw{width:74px;height:calc(var(--r)*.9);min-height:40px;display:flex;align-items:flex-start}.sw i{display:block;width:100%;height:55%;background:var(--c);box-shadow:inset 0 0 0 1px #8b90a066;transform-origin:0 0;transition:height .3s var(--go)}.sw:hover i{height:72%}.sw[aria-pressed=true] i{height:100%}
+.row.on .sw i{animation:drop .5s var(--go) backwards;animation-delay:calc(90ms + var(--n)*45ms)}@keyframes drop{from{transform:scaleY(0)}}
+#cur{position:fixed;left:-54px;top:-54px;z-index:9;width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#10121a00;font-weight:700;font-size:17px;pointer-events:none;scale:0;opacity:0;transition:width .3s var(--go),height .3s var(--go),border-radius .3s var(--go),scale .3s var(--go),left .3s var(--go),top .3s var(--go),opacity .15s,color .15s,background .2s}#cur.dark:not(.big){background:#10121a}#cur.on{scale:.21;opacity:1}#cur.on.press{scale:.33}#cur.on.big{scale:1;left:14px;top:14px;width:116px;height:42px;border-radius:0;background:var(--or);color:#10121a}
+.round,.round *{cursor:none!important}.round :is(.colors,#colors),.round :is(.colors,#colors) *{cursor:pointer!important}:is([data-s=dance],[data-s=rec]).still #cur{opacity:0}
+/* top right */
+#top{position:fixed;top:20px;right:var(--side);display:flex;gap:6px;align-items:center;transition:opacity .4s,top .5s var(--go)}:is([data-s=music],[data-s=record],[data-s=step],[data-s=find]) #top{top:calc(var(--mid) - 22px)}#extras{display:flex;gap:6px;align-items:center}#more{display:none!important}#top button{height:44px;min-width:44px;display:grid;place-items:center;transition:color .4s,transform .3s var(--go)}#top button:hover{transform:scale(1.12)}#credit{font-size:clamp(16px,1.05vw,26px);padding:0 10px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;display:block}
+#about{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:#08090eeb;color:#fff;font-size:clamp(17px,1.5vw,26px);font-weight:500;line-height:1.5;transition:opacity .25s}#about.off{opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 0s 1.1s}#shut{position:absolute;top:14px;right:var(--side);width:56px;height:56px;display:grid;place-items:center;border:2.5px solid #fff;border-radius:50%}#about p{margin:0;max-width:46em}#about a{color:inherit;text-underline-offset:3px}
+/* while dancing */
+#now{position:fixed;top:22px;left:var(--side);opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .35s,transform .45s var(--go),visibility 0s .4s}:is([data-s=ctrl],[data-s=tune]) #now{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s var(--go)}
+#title{margin:0;font:400 min(15.5vh,19vw,140px)/1 var(--big);text-transform:uppercase;transition:color .45s;white-space:nowrap}
+.link{display:block;font-size:19px;text-decoration:underline;text-underline-offset:4px;padding:8px 0;transition:color .4s}.link:hover{text-decoration-thickness:3px}
+#tools{position:fixed;right:0;bottom:calc(min(var(--bar),128px) - 1px);width:calc(440px + var(--side));max-width:100%;background:#08090eeb;color:var(--lt);padding:14px var(--side) 12px 40px;opacity:0;visibility:hidden;transform:translateY(40px);transition:opacity .3s,transform .5s var(--go),visibility 0s .4s}:is([data-s=ctrl],[data-s=tune]) #tools{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .5s var(--go)}
+#open{width:100%;display:flex;align-items:center;justify-content:space-between;font:400 58px/1.25 var(--big);text-transform:uppercase}#open b{display:flex;gap:4px}#open b i{width:16px;height:40px;background:var(--c);transition:transform .3s var(--go)}#open:hover b i{transform:scaleY(1.2)}#open b{transition:opacity .3s}#open[aria-expanded=true] b{opacity:0}
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--go)}.fold>div{overflow:hidden;min-height:0;padding-inline:4px;margin-inline:-4px}.fold.shut{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--go),visibility 0s .5s}
+#tools .sw{height:76px;align-items:flex-end;padding:6px 0}
+.slide{position:relative;display:flex;justify-content:space-between;align-items:center;font:400 46px/62px var(--big);text-transform:uppercase;border-bottom:3px solid;margin-top:8px;padding:0 12px;background:linear-gradient(#ffffff38,#ffffff38) 0 0/calc(var(--v)*1%) 100% no-repeat}.slide output{color:var(--or)}.slide input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.slide:focus-within:has(:focus-visible){outline:3px solid var(--lt);outline-offset:2px}
+#tabs{display:none}#ends{display:flex;justify-content:space-between}
+/* the orange bar says one thing at a time */
+#bar{position:fixed;inset:auto 0 0;height:var(--h,var(--bar));background:var(--or);color:var(--bk);display:flex;transition:height .55s var(--go),transform .5s var(--go);overflow:hidden}
+[data-s=menu]{--h:var(--bar)}:is([data-s=music],[data-s=record],[data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]){--h:min(var(--bar),128px)}:is([data-s=step],[data-s=count],[data-s=find],[data-s=found],[data-s=dance],[data-s=rec].still) #bar{transform:translateY(101%)}
+#main{position:relative;flex:1;min-width:0;display:flex;align-items:center;transition:background .25s}#act{position:absolute;inset:0;width:100%;display:flex;align-items:center;gap:26px;padding:0 var(--side);overflow:hidden}#act:not(:disabled):hover .word span{transform:translateX(12px)}#main:has(#act:not(:disabled):hover){background:#ff7f48}#act:disabled{cursor:default}#act:focus-visible,#alt:focus-visible,#home:focus-visible{outline-offset:-8px}
+.word{position:relative;display:block;font:400 calc(var(--h,var(--bar))*.94)/1.06 var(--big);text-transform:uppercase;white-space:nowrap;transition:font-size .55s var(--go)}.word span{display:block;transition:transform .35s var(--go)}
+.word{overflow:hidden;padding-right:16px;margin-right:-16px}.word .in{animation:rise .42s cubic-bezier(.5,0,.1,1)}.word .out{position:absolute;inset:0 auto auto 0;animation:leave .42s cubic-bezier(.5,0,.1,1) forwards}@keyframes rise{from{transform:translateY(105%)}}@keyframes leave{to{transform:translateY(-105%)}}
+#dot{flex:none;width:.42em;height:.42em;font-size:calc(var(--h,100px)*.94);background:var(--bk);border-radius:50%;transition:border-radius .3s}[data-s=rec] #dot{border-radius:0}
+#cap{position:relative;margin-left:auto;padding-right:var(--side);font-size:clamp(23px,1.6vw,40px);pointer-events:none;text-align:right;display:flex;align-items:center;gap:22px;animation:none}#cap>*{pointer-events:auto}#cap.new{animation:slip .45s var(--go)}@keyframes slip{from{opacity:0;transform:translateX(30px)}}#cap span{pointer-events:none}#cap button{text-decoration:underline;text-underline-offset:4px;padding:10px 0}#cap button[aria-pressed=false]{text-decoration:none;opacity:.6}#cap button[aria-pressed=true]{text-decoration-thickness:3px}
+#alt,#home{width:33.4%;flex:none;background:var(--lt);font:400 min(8vh,60px)/1 var(--big);text-transform:uppercase;text-align:center;white-space:nowrap;transition:background .25s}#alt:hover{background:#fff}#home{background:var(--bk);color:#fff}#home:hover{background:#2a2e3d}[data-s=replay] #alt{width:25%}[data-s=replay] #home{width:18%}
+/* getting set up */
+.panel{position:fixed;top:22px;left:var(--side);color:var(--lt);opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .5s var(--go),visibility 0s .35s}.panel.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .1s,transform .5s var(--go) .1s}.panel h2{margin:0 0 14px;font:400 min(16vh,17vw,140px)/1 var(--big);text-transform:uppercase}.panel ol{margin:0;padding-left:1.2em;font-size:min(27px,5vw);line-height:1.9}.panel p{margin:0;font-size:22px}
+#arrow{position:fixed;top:22px;left:min(230px,30vw);width:84px;height:44vh;stroke:var(--or);stroke-width:12;opacity:0;pointer-events:none;transition:opacity .3s}[data-s=ask] #arrow{opacity:1;animation:nod 1.1s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(16px)}}
+#fit{position:fixed;top:calc(var(--sayt) + var(--say)*1.12 + 14px);bottom:3vh;left:50%;width:min(88vw,62vh);translate:-50%;opacity:0;scale:1.12;transition:opacity .4s,scale .6s var(--go);--b:linear-gradient(var(--or),var(--or));background:var(--b) 0 0/80px 9px,var(--b) 0 0/9px 80px,var(--b) 100% 0/80px 9px,var(--b) 100% 0/9px 80px,var(--b) 0 100%/80px 9px,var(--b) 0 100%/9px 80px,var(--b) 100% 100%/80px 9px,var(--b) 100% 100%/9px 80px;background-repeat:no-repeat;pointer-events:none}[data-s=step] #fit{opacity:1;scale:1}#fit.good{scale:.93!important}
+#count{position:fixed;left:7vw;top:0;height:100dvh;display:grid;place-items:center;font:400 min(72vh,60vw)/1 var(--big);color:var(--ink);text-shadow:0 4px 60px #0006;pointer-events:none}#count span{animation:hit .9s var(--go) both}@keyframes hit{0%{transform:scale(1.7);opacity:0}15%,84%{transform:none;opacity:1}100%{transform:scale(.86);opacity:0}}
+#tag{position:fixed;left:var(--side);bottom:30px;margin:0;font:400 min(15vh,17vw)/1 var(--big);text-transform:uppercase;pointer-events:none;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .5s var(--go)}:is([data-s=dance],[data-s=found],[data-s=rec]) #tag.on{opacity:1;transform:none}
+:root{--sayt:18px;--say:min(11vh,6.7vw,128px);--mid:calc(var(--sayt) + var(--say)*.54)}
+/* words over the picture, big enough to read from across the room */
+#say{position:fixed;inset:0 0 auto;margin:0;padding:var(--sayt) 16px 5vh;text-align:center;text-wrap:balance;font:400 var(--say)/1.08 var(--big);text-transform:uppercase;color:#fff;background:linear-gradient(#0b0c11d9 30%,#0b0c1100);pointer-events:none;opacity:0;transform:translateY(-20px);transition:opacity .35s,transform .5s var(--go)}#say.on{opacity:1;transform:none}
+#back,#setup,#clock,#ears,#look{opacity:0;visibility:hidden;transition:opacity .35s,transform .5s var(--go),visibility 0s .35s}:is([data-s=music],[data-s=record],[data-s=step]) #back,[data-s=record] #setup,[data-s=step] #look,[data-s=music] #ears,[data-s=rec] #clock{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .5s var(--go)}
+#back{position:fixed;top:calc(var(--mid) - 28px);left:var(--side);display:grid;place-items:center;width:56px;height:56px;border:2.5px solid #fff;border-radius:50%;color:#fff}#back:hover svg{transform:translateX(-3px)}#back svg{width:26px;height:26px;transition:transform .25s;stroke-width:2.5}
+#setup{position:fixed;left:50%;top:calc((100dvh - min(var(--bar),128px))/2 + 5vh);translate:-50% -50%;min-width:min(480px,90vw);background:#08090eeb;color:#fff;padding:16px 24px 14px;transform:translateY(20px);font:400 clamp(40px,7.4vh,88px)/1.12 var(--big);text-transform:uppercase}#yes{display:grid;justify-items:start}#setup button{text-transform:inherit;opacity:.72;transition:opacity .2s,color .2s}#setup button:hover,#setup button[aria-pressed=true]{opacity:1}#yes button[aria-pressed=true]{color:var(--or)}
+#yes>button:first-child{display:flex;justify-content:space-between;align-items:center;gap:.5em}#yes>button svg{width:.5em;height:.5em;stroke-width:3;transition:transform .25s}#yes>button[aria-expanded=true] svg{transform:rotate(180deg)}#yes{justify-items:stretch!important}#yes>button:last-child{border-top:2px solid #ffffff40;margin-top:10px;padding-top:10px}
+#ears{position:fixed;left:0;right:0;top:calc((100dvh - min(var(--bar),128px))/2 + 3vh);translate:0 -50%;display:grid;justify-items:center;gap:4vh;color:#fff;pointer-events:none;transform:translateY(20px)}#meter{display:flex;align-items:center;gap:clamp(8px,1vw,18px);height:34vh}#meter i{width:clamp(12px,1.7vw,30px);height:100%;background:var(--or);transform:scaleY(.05)}#hint{margin:0;padding:0 24px;font:500 clamp(20px,1.8vw,36px)/1.35 "Familjen Grotesk",system-ui,sans-serif;text-align:center;text-wrap:balance}#opts{display:grid;gap:8px;padding:2px 0 6px;font:700 clamp(18px,1.3vw,30px)/1.3 "Familjen Grotesk",system-ui,sans-serif;text-transform:none}#opts .pair{display:grid;grid-template-columns:3.6em 1fr;align-items:center}.drop{position:relative}:is(#setup,#look) .drop button{display:block;width:100%;min-height:44px;padding:.3em .7em;font:inherit;color:#fff;opacity:1;background:#262a38}:is(#setup,#look) .drop button:is(:hover,:focus-visible){background:#3a4057}:is(#setup,#look) .drop>button{display:flex;justify-content:space-between;align-items:center}.drop svg{width:1em;height:1em;stroke-width:3;transition:transform .25s}.drop.open svg{transform:rotate(180deg)}
+.drop>div{position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:2;box-shadow:0 0 0 2px #08090e,0 8px 30px #000a;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .25s var(--go),visibility 0s .15s}.drop.open>div{visibility:visible;opacity:1;transform:none;transition:opacity .15s,transform .25s var(--go)}:is(#setup,#look,#now) .drop [aria-selected=true]{color:var(--or)}
+#clock b{position:absolute;top:100%;right:0;background:#08090ecc;padding:0 .6em .4em;font:700 min(4.4vh,5vw,46px)/1.1 "Familjen Grotesk",system-ui,sans-serif;white-space:nowrap}
+#clock{position:fixed;top:14px;right:var(--side);display:flex;flex-wrap:wrap;justify-content:flex-end;width:min-content;min-width:max-content;background:#08090ecc;padding:.04em .12em .06em;align-items:center;gap:.16em;font:400 min(17vh,20vw,190px)/1 var(--big);color:#fff;font-variant-numeric:tabular-nums;pointer-events:none}#clock b:empty{display:none}#clock i{width:.32em;height:.32em;border-radius:50%;background:#e23a2c;animation:blink 1.2s ease-in-out infinite alternate}@keyframes blink{to{opacity:.35}}
+#crop{position:fixed;top:0;bottom:0;left:50%;translate:-50%;aspect-ratio:9/16;box-shadow:0 0 0 100vw #0007;pointer-events:none;opacity:0;transition:opacity .4s}:is([data-s=step],[data-s=rec],[data-s=count]).tall.armed #crop{opacity:1}
+:root{--t:min(16vh,17vw,140px);--cl:calc(var(--side) + var(--t)*3.1 + 32px)}#clip{position:fixed;left:var(--cl);top:76px;width:calc(100vw - var(--cl) - var(--side));height:calc(97dvh - min(var(--bar),128px) - 76px);object-fit:contain;opacity:0;visibility:hidden;scale:.92;transition:opacity .4s,scale .6s var(--go),visibility 0s .4s}[data-s=replay] #clip{opacity:1;visibility:visible;scale:1;transition:opacity .4s,scale .6s var(--go)}
+body:is([data-s=ask],[data-s=blocked],[data-s=replay],[data-s=saved]) #top{color:var(--lt)}
+[data-s=dance] #top,[data-s=rec] #top,[data-s=count] #top{opacity:0;pointer-events:none}[data-s=dance].still{cursor:none}
+.nav{display:none}
+/* phone: one style at a time, swipe for the next */
+@media(max-width:760px),(orientation:portrait){
+:root{--bar:118px}
+#shade::before{background:linear-gradient(0deg,#0b0c11f2 20%,#0b0c11b0 34%,#0b0c1100 52%)}
+#menu{top:auto;bottom:var(--bar);left:0;width:100%;height:42vh;flex-direction:row;justify-content:flex-start;align-items:flex-end;pointer-events:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#menu::-webkit-scrollbar{display:none}
+.row{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;justify-items:center;padding-bottom:34px;transform:none!important;transition-delay:0s!important;opacity:.25;transition:opacity .3s}.row.on{opacity:1!important}
+.name,.row.on .name{height:auto;font-size:min(16.6vw,120px);line-height:1.05}.name span,.row .name span,.row.hot .name span{transform:scale(.8)!important;transform-origin:50% 60%;opacity:1}.row.open .name span{transform:none!important}
+.name span::after{display:none}.colors{width:auto}.more{grid-template-rows:1fr;transition:none}.row:not(.on) .more{grid-template-rows:1fr;visibility:hidden}.more>div{height:58px}.sw{width:15vw;max-width:92px;height:50px;min-height:0;align-items:flex-start}
+[data-s=menu] .nav{display:grid}.nav.arrow{position:fixed;bottom:calc(var(--bar) + 93px);width:52px;height:64px;place-items:center;transition:color .4s,opacity .3s}.nav.arrow:disabled{opacity:.2}#prev{left:2px}#next{right:2px}.nav.arrow svg{width:30px;height:30px;stroke-width:3}
+#ticks{position:fixed;left:24px;right:24px;bottom:calc(var(--bar) + 14px);grid-auto-flow:column;gap:4px;pointer-events:none}#ticks i{height:4px;background:var(--ink);opacity:.28;transition:opacity .3s,background .4s}#ticks i.on{opacity:1}
+#act{padding:0 22px;gap:14px;align-items:flex-start;padding-top:12px}.word{font-size:min(20vw,76px)!important;line-height:1}#cap{position:absolute;left:22px;right:22px;bottom:12px;padding:0;margin:0;justify-content:flex-start;font-size:16px}#cap button{padding:11px 0;margin:-11px 0}
+:is([data-s=record],[data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]){--h:104px}[data-s=music]{--h:118px}:is([data-s=record],[data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]) #act{align-items:center;padding-top:0}:is([data-s=blocked],[data-s=ctrl],[data-s=tune],[data-s=rec],[data-s=replay],[data-s=saved]) .word{font-size:min(14.5vw,62px)!important}
+#dot{font-size:62px}#alt,#home{width:38%;font-size:min(8vw,36px)}[data-s=replay] #alt{width:31%}[data-s=replay] #home{width:22%}[data-s=replay] :is(#alt,#home){font-size:min(7vw,34px)}[data-s=rec] #cap{left:auto}[data-s=rec] [data-s=rec] #cap{top:0;bottom:0}[data-s=ctrl] #cap{display:none}
+#now{top:16px;left:22px}.panel{left:22px;top:70px}#top,:is([data-s=music],[data-s=record],[data-s=step],[data-s=find]) #top{top:8px;right:12px}#more{display:grid!important}#extras{position:absolute;top:48px;right:0;flex-direction:column;align-items:stretch;gap:0;background:#08090ef5;padding:6px 0;min-width:190px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s,transform .3s var(--go),visibility 0s .2s}#top.open #extras{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .3s var(--go)}#top #extras button{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:52px;padding:0 20px;font-size:18px;color:#fff;text-shadow:none;flex-direction:row-reverse;justify-content:flex-end}#full::after{content:attr(aria-label);margin-right:auto}#full svg{width:20px;height:20px}#shut{top:8px;right:12px;width:44px;height:44px}#shut svg{width:20px;height:20px}.desk{display:none}.hand{display:inline}#arrow{display:none}#guess{display:none}#title{font-size:min(15.5vw,72px)}#alt{font-size:min(7.4vw,34px)}[data-s=blocked] #alt{width:44%}.light #shade::before{background:linear-gradient(0deg,#0b0c11f5 24%,#0b0c11d0 38%,#0b0c1100 56%)}#tools{bottom:103px;padding:10px 22px 8px;width:100%}#open{font-size:44px}#open b i{height:30px}.sw{flex:1}.slide{font-size:34px;line-height:46px;margin-top:6px}#count{left:0;right:0}:root{--sayt:58px;--say:min(13.4vw,8vh)}#say{padding-inline:6vw}#fit{top:calc(var(--sayt) + var(--say)*2.2 + 10px);bottom:20px}#back{top:8px;left:16px;width:44px;height:44px}#back svg{width:20px;height:20px}#setup{padding:12px 20px;font-size:min(10.6vw,46px);white-space:nowrap}#setup{width:calc(100% - 40px)}#yes>button{min-height:44px}#yes>button:last-child{margin-top:6px;padding-top:6px}#opts{font-size:17px}#shapes{display:none!important}#hint{font-size:18px}.drop>div{bottom:auto;top:calc(100% + 4px)}#clock{right:16px}#clip{left:4vw;width:92vw;height:calc(100dvh - 228px);top:106px}#tag{left:22px}:is([data-s=replay],[data-s=saved]) .panel{top:16px}
+}
+@media(max-width:760px),(orientation:portrait),(max-height:600px){#tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:4px 0}#tabs button{min-height:44px;font-size:17px;opacity:.72}#tabs button[aria-pressed=true]{opacity:1;color:var(--or);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}#fold .colors,#fold .slide{display:none}#fold[data-tab=color] .colors,#fold[data-tab=intensity] .slide:nth-of-type(1),#fold[data-tab=background] .slide:nth-of-type(2),#fold[data-tab=loud] .slide:nth-of-type(3){display:flex}#fold .slide{height:62px;margin:7px 0}}
+@media(max-height:500px) and (orientation:landscape){:root{--r:44px}#menu{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;pointer-events:auto;padding:12px 0;overscroll-behavior:contain}#setup button{min-height:44px}#setup{top:calc((100dvh - 92px)/2 + 24px);font-size:30px;padding:6px 18px}#meter{height:26vh}#ears{gap:10px}#hint{font-size:17px}[data-s=record] #setup{min-width:min(640px,76vw)}#opts{gap:4px 14px;font-size:16px;grid-template-columns:1fr 1fr}#opts>*{min-width:0}#hint{font-size:15px}#cap{font-size:18px}#open{font-size:40px}#tools{padding-block:6px}}
+#swap{width:max-content}#swap>button{display:flex;align-items:center;gap:.16em;font:inherit;color:inherit;text-transform:inherit;text-shadow:inherit;text-align:left;padding:0;line-height:1}#swap>button svg{width:.42em;height:.42em;stroke-width:3.4;margin-top:.08em;transition:transform .3s var(--go)}#swap>button:hover svg{transform:translateY(.07em)}#swap.open>button svg{transform:rotate(180deg)}
+#swap>div{bottom:auto;top:calc(100% + 10px);right:auto;width:270px;max-height:min(520px,58dvh);overflow-y:auto;overscroll-behavior:contain;font:700 19px/1.2 'Familjen Grotesk',sans-serif;text-transform:none;text-shadow:none}#swap>div button{display:block;width:100%;min-height:44px;padding:.3em .8em;font:inherit;text-align:left;color:#fff;background:#262a38}#swap>div button:is(:hover,:focus-visible){background:#3a4057}
+#look .drop>div,#swap>div{scrollbar-width:thin;scrollbar-color:#6b7288 #262a38}
+#look{position:fixed;left:var(--side);bottom:max(28px,env(safe-area-inset-bottom));z-index:6;width:270px;color:#fff;font:700 19px/1.2 'Familjen Grotesk',sans-serif;transform:translateY(16px)}
+#look .drop button{text-align:left}#look .drop>div{bottom:calc(100% + 4px);top:auto;max-height:min(560px,64dvh);overflow-y:auto;overscroll-behavior:contain}#look #stylelabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#look .drop>button::before{content:'Style';opacity:.65;margin-right:.7em;font-weight:500}#look .drop>button span{flex:1}
+@media(max-width:760px),(orientation:portrait){#look{left:20px;right:20px;width:auto}[data-s=step] #fit,#fit{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 62px)}}
+@media(max-height:500px) and (orientation:landscape){#look{bottom:14px;width:220px;font-size:17px}}
+#cap button{min-width:44px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}#count span{animation:none}}
+</style>
+</head>
+<body data-s="menu">
+<h1 class="sr">Shockwave: a live visualizer for freestylers</h1>
+<canvas id="stage" role="img" aria-label="A silhouette dancing with live graphics"></canvas><canvas id="veil" aria-hidden="true"></canvas>
+<div id="shade"></div><div id="dim"></div><div id="crop"></div><div id="fit"></div>
+<svg id="arrow" viewBox="0 0 84 360" preserveAspectRatio="none" aria-hidden="true"><path d="M42 356V14M8 56 42 12 76 56" vector-effect="non-scaling-stroke"/></svg>
+<div id="count" aria-hidden="true"></div><p id="tag" aria-hidden="true"></p>
+<p id="say" aria-hidden="true"></p><div id="clock" aria-hidden="true"><i></i><span></span><b></b></div>
+<div id="cur" aria-hidden="true">Customize</div>
+<button id="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<section id="setup" aria-label="Recording"><div id="yes" role="group" aria-label="Record this dance or not"></div><div id="opts" hidden><div class="pair"><span id="lenslabel">Stop</span><div class="drop" id="lens"></div></div><div class="pair" id="shapes"><span id="shapelabel">Shape</span><div class="drop" id="shape"></div></div></div></section>
+<section id="look" aria-label="Style"><span id="stylelabel">Style</span><div class="drop" id="style"></div></section>
+<section id="ears" aria-label="Sound check"><b id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></b><p id="hint"></p></section>
+<nav id="menu" aria-label="Dance styles"></nav>
+<button class="nav arrow" id="prev" aria-label="Previous style"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="nav arrow" id="next" aria-label="Next style"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><div class="nav" id="ticks" aria-hidden="true"></div>
+<section id="now"><h2 id="title"><span class="sr" id="swaplabel">Change style</span><div class="drop" id="swap"></div></h2><button id="guess" hidden></button></section>
+<section class="panel" id="blocked"><h2>Camera blocked</h2><ol><li><span class="desk">Click the camera icon in your address bar.</span><span class="hand">Tap the icon next to the web address.</span></li><li>Allow the camera.</li><li>Come back here and try again.</li></ol></section>
+<section class="panel" id="yours"><h2 id="yourstitle">Your clip</h2><p id="yourstext"></p></section>
+<video id="clip" controls playsinline loop></video>
+<section id="tools" aria-label="Customize">
+  <button id="open" aria-expanded="false"><span>Customize</span><b aria-hidden="true"></b></button>
+  <div class="fold shut" id="fold" data-tab="color"><div><div id="tabs" role="group" aria-label="Setting"></div><div class="colors" id="colors" role="group" aria-label="Color"></div>
+  <label class="slide">Intensity<output>50</output><input type="range" id="intensity" value="50"></label><label class="slide">Background<output>50</output><input type="range" id="background" value="50"></label><label class="slide">Music<output>50</output><input type="range" id="loud" value="50"></label>
+  <div id="ends"><button class="link" id="reset">Reset</button><button class="link" id="done">Done</button></div></div></div>
+</section>
+<div id="top"><button id="more" aria-label="More" aria-expanded="false" aria-controls="extras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="extras"><button id="credit" aria-expanded="false" aria-controls="about">Credits</button><button id="full"></button></div></div>
+<aside id="about" class="off"><button id="shut" aria-label="Close credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><p>Designed by <a href="https://laurenhsueh.com">Lauren Hsueh</a>.</p><p>Dance data: AIST++ (Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), adapted.</p><p>Built from the <a href="https://aistdancedb.ongaaccel.jp">AIST Dance Video Database</a>.</p></aside>
+<footer id="bar"><div id="main"><button id="act"><i id="dot" hidden></i><span class="word" id="word"></span></button><div id="cap"></div></div><button id="alt" hidden></button><button id="home" hidden>Home</button></footer>
+<p class="sr" role="status" id="live"></p>
+<video id="video" playsinline muted hidden></video>
+<script>
+// If the page's own code can't load or start, say so instead of leaving an empty bar.
+addEventListener('error', function (e) {
+  if (window.started || (e.target !== window && e.target.tagName !== 'SCRIPT')) return;
+  document.getElementById('word').innerHTML = '<span>Reload</span>'; document.getElementById('cap').textContent = "Something didn't load"; var a = document.getElementById('act'); a.disabled = false; a.onclick = function () { location.reload(); };
+}, true);
+</script>
+<script type="module">
+import { VISUALS, SCHEMES, WAITING, settings, Show, Body, place, setWidth, W, H } from './visuals.js?v=28';
+import { Take } from './filters.js?v=11';
+import { Music } from './music.js?v=11';
+const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const POSE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+const $ = (id) => document.getElementById(id), stage = $('stage'), ctx = stage.getContext('2d'), video = $('video'), music = new Music(), query = new URLSearchParams(location.search);
+const find = (s) => VISUALS.find((v) => v.style === s), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), clock = () => performance.now(), phone = matchMedia('(max-width:760px),(orientation:portrait)');
+const STYLES = ['Popping', 'Locking', 'Waacking', 'Krump', 'House', 'Breaking', 'Middle hip-hop', 'LA hip-hop', 'Street jazz', 'Ballet jazz'];
+// While nothing is chosen, the dancer goes through every style in an order where neighbors look different.
+const TOUR = ['LA hip-hop', 'Popping', 'Waacking', 'Krump', 'Ballet jazz', 'House', 'Middle hip-hop', 'Street jazz', 'Breaking', 'Locking'];
+const LIGHT = ['Locking', 'Street jazz'];
+// What "Intensity" turns up in each visual. 50 is always Lauren's own setting.
+const MORE = { Popping: ['reach', 'thick'], Locking: ['burst', 'spread'], Waacking: ['width', 'glow'], Krump: ['size', 'crack'], House: ['force', 'splash'], Breaking: ['spread', 'flow'], 'Middle hip-hop': ['pulse', 'star'], 'LA hip-hop': ['trail', 'liquid'], 'Street jazz': ['fan', 'shadow'], 'Ballet jazz': ['dense', 'glow'] };
+const mine = {}; for (const s of STYLES) { const { accent, tones } = SCHEMES[s][0], base = { ...settings({}, find(s)), accent, tones }; mine[s] = { intensity: 50, background: 50, loud: 50, base, now: { ...base } }; }
+function mixIn(s) {
+  const m = mine[s], v = find(s), k = m.intensity / 50, toward = (x, n) => n <= 50 ? x * n / 50 : x + (1 - x) * (n - 50) / 50;
+  for (const key of MORE[s]) { const q = v.params.find((p) => p.key === key); m.now[key] = clamp(m.base[key] * (k <= 1 ? 0.25 + 0.75 * k : 1 + (k - 1) * 0.8), q.min, q.max); }
+  m.now.you = toward(m.base.you, m.intensity); m.now.back = toward(m.base.back, m.background);
+}
+const values = (v) => mine[v.style]?.now ?? {};
+// Guessing uses the trained model. Without it (data-noguess on <html>, or it didn't load) the first choice picks a style at random instead.
+let guessing = !('noguess' in document.documentElement.dataset), unguessed = false;
+// On the site the link names the file, so tidy the address.
+if (location.pathname.endsWith('/shockwave/index.html')) history.replaceState(null, '', location.pathname.replace('index.html', '') + location.search);
+let state = 'menu', picked = null, hover = null, live = false, opening = false, paused = false;
+
+// ---- the silhouette dancer: joint positions only, no video ----
+let clips = {}, joints, run = null, from = null, tour = 0;
+const FPS = 30, BLEND = 0.7; let SIZE = 0.19, FLOOR = 0.79, SPOT = 0.6;
+async function load() {
+  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r; }, [list, bin] = await Promise.all([get('data/preview.json').then((r) => r.json()), get('data/preview.bin').then((r) => r.arrayBuffer())]);
+  joints = new Int16Array(bin); for (const d of list) if (STYLES.includes(d.style) && d.kind === 'advanced') (clips[d.style] ??= []).push(d);
+}
+function at(clip, t) {
+  const f = Math.min(clip.frames - 1.001, t * FPS), i = Math.floor(f), k = f - i, u = H * SIZE, n = (j, a) => { const o = clip.offset + i * 51 + j * 3 + a; return (joints[o] + (joints[o + 51] - joints[o]) * k) / 1000; };
+  return Array.from({ length: 17 }, (_, j) => [W * SPOT + (n(j, 0) - clip.mid) * u, H * FLOOR - (n(j, 1) - clip.low) * u, n(j, 2) * u]);
+}
+function begin(style) {
+  const list = clips[style], turn = list.turn = ((list.turn ?? -1) + 1) % list.length, c = list[turn];
+  if (c.low == null) { const xs = [], ys = []; for (let i = 0; i < c.frames; i += 3) { const o = c.offset + i * 51; xs.push((joints[o + 33] + joints[o + 36]) / 2000); ys.push(Math.min(joints[o + 46], joints[o + 49]) / 1000); } c.mid = xs.reduce((a, b) => a + b) / xs.length; c.low = ys.sort((a, b) => a - b)[Math.floor(ys.length * 0.2)]; }
+  from = body.P; run = { style, clip: c, t: 0 };
+}
+const ghostStyle = () => hover ?? picked ?? TOUR[tour];
+/** Ease from one dance into the next, so the body never jumps across the screen. */
+function pose(dt) {
+  if (run.style !== ghostStyle()) begin(ghostStyle());
+  run.t += dt; const over = run.t * FPS >= run.clip.frames - 1; if (over || (!hover && !picked && run.t > 5)) { if (!picked && !hover) tour = (tour + 1) % TOUR.length; begin(ghostStyle()); }
+  const P = at(run.clip, run.t); if (!from || run.t >= BLEND) return P;
+  const x = run.t / BLEND, k = x * x * (3 - 2 * x); return P.map((p, j) => p.map((n, a) => from[j][a] + (n - from[j][a]) * k));
+}
+// The silhouette's shading eases between styles too, so it never flips from pale to black in one frame.
+const mix = { ink: 0, krump: 0, page: 0 };
+function blend(dt) { const s = show.visual.style, k = 1 - Math.exp(-dt / 0.16), to = { ink: +['Krump', 'Locking', 'Middle hip-hop', 'Street jazz'].includes(s), krump: +(s === 'Krump'), page: +(s === 'Street jazz') }; for (const n in mix) mix[n] += (to[n] - mix[n]) * k; }
+/** An empty, softly lit room with a shadow under each foot. */
+function emptyRoom(P) {
+  const g = take.sceneG, r = take.res, fl = H * (FLOOR - 0.03); g.setTransform(r, 0, 0, r, 0, 0);
+  let q = g.createLinearGradient(0, 0, 0, fl); q.addColorStop(0, '#17171b'); q.addColorStop(1, '#4a4a52'); g.fillStyle = q; g.fillRect(0, 0, W, fl + 1);
+  q = g.createLinearGradient(0, fl, 0, H); q.addColorStop(0, '#4a4a52'); q.addColorStop(0.12, '#3c3c43'); q.addColorStop(1, '#1b1b1f'); g.fillStyle = q; g.fillRect(0, fl, W, H - fl);
+  g.save(); g.translate(W * SPOT, H * 0.5); g.scale(1.5, 1); q = g.createRadialGradient(0, 0, 0, 0, 0, H * 0.5); q.addColorStop(0, '#d8d4cc55'); q.addColorStop(1, '#d8d4cc00'); g.fillStyle = q; g.fillRect(-W, -H, W * 2, H * 2); g.restore();
+  if (mix.page > 0.01) { g.fillStyle = `rgba(241,234,217,${0.9 * mix.page})`; g.fillRect(0, 0, W, H); }
+  for (const j of [15, 16]) { const up = Math.max(0, body.floor - P[j][1]) / 100, w = 34 + up * 40; g.save(); g.translate(P[j][0], body.floor); g.scale(1, 0.2); q = g.createRadialGradient(0, 0, 0, 0, 0, w); q.addColorStop(0, `rgba(0,0,0,${Math.max(0, 0.55 - up * 0.6)})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-w, -w, w * 2, w * 2); g.restore(); }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+/** A human shape built in pieces around the joints: hair, head, hoodie, sleeves, hands, trousers and sneakers.
+    Proportions and clothes were measured from Lauren's own studio clip. Pieces further away are drawn first and a little darker. */
+const cast = document.createElement('canvas'), cg = cast.getContext('2d'), soft = document.createElement('canvas'), bg = soft.getContext('2d'), hair = {};
+function silhouette(P) {
+  const { ink, krump } = mix, two = (a, c) => a + (c - a) * ink;   // on light or colorful pages, a solid black cutout
+  const g = take.bodyG, r = Math.min(1.2, take.res), u = H * SIZE, cw = Math.round(W * r), ch = Math.round(H * r); if (cast.width !== cw || cast.height !== ch) { cast.width = soft.width = cw; cast.height = soft.height = ch; }
+  cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cast.width, cast.height); cg.setTransform(r, 0, 0, r, 0, 0);
+  const mid = (a, b, k = 0.5) => a.map((n, i) => n + (b[i] - n) * k), neck = mid(P[5], P[6]), hip = mid(P[11], P[12]), ear = mid(P[3], P[4]), up = [neck[0] - hip[0], neck[1] - hip[1]], L = Math.hypot(...up) || 1; up[0] /= L; up[1] /= L;
+  // Skin, shirt and trousers are slightly different shades, and nearer parts are lighter, so crossed limbs stay readable.
+  const tone = (z, what) => { const k = clamp((z - hip[2]) / u * 1.6, -1, 1), n = Math.round(two(...{ skin: [172, 64], shirt: [128, 30], legs: [104, 44], shoe: [190, 92], hair: [70, 18] }[what]) + k * two(20, 9)); return `rgb(${n + 2},${n - 2},${n})`; };
+  const slim = ['Ballet jazz', 'Street jazz'].includes(show.visual.style), fold = (i, seed, k) => 1 + k * Math.sin(i * 0.9 + seed) * Math.sin(i * 0.37 + seed * 2);   // creases in loose cloth
+  const sides = Math.sign(P[5][0] - P[6][0]) || 1, wide = Math.abs(P[5][0] - P[6][0]) / u, turned = clamp(1 - wide / 0.7, 0, 1), face = clamp((P[0][0] - ear[0]) / (u * 0.2), -1, 1);   // turned: 0 facing us, 1 side on
+  // One smooth line through the joints with a changing width, so elbows and knees bend instead of hinging.
+  const tube = (joints, widths, color, crease = 0, seed = 0, flat = false) => {
+    const n = 12, c = [], get = (i) => joints[clamp(i, 0, joints.length - 1)]; for (let i = 0; i < joints.length - 1; i++) for (let k = 0; k < n + (i === joints.length - 2 ? 1 : 0); k++) { const t = k / n, [a, b, d, e] = [get(i - 1), get(i), get(i + 1), get(i + 2)], f = (q) => { const m1 = (d[q] - a[q]) * 0.28, m2 = (e[q] - b[q]) * 0.28, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[q] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * d[q] + (t3 - t2) * m2; }; c.push([f(0), f(1)]); }
+    const w = (i) => { const x = i / (c.length - 1) * (widths.length - 1), a = Math.min(widths.length - 2, Math.floor(x)), t = x - a, e = t * t * (3 - 2 * t); return (widths[a] + (widths[a + 1] - widths[a]) * e) * u; }, L1 = [], R1 = [];
+    c.forEach((q, i) => { const a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * w(i), y = (b[0] - a[0]) / l * w(i); const e1 = fold(i, seed, crease), e2 = fold(i, seed + 2.4, crease); L1.push([q[0] + x * e1, q[1] + y * e1]); R1.unshift([q[0] - x * e2, q[1] - y * e2]); });
+    cg.fillStyle = color; cg.beginPath(); [...L1, ...R1].forEach((q, i) => cg[i ? 'lineTo' : 'moveTo'](...q)); cg.closePath(); cg.fill(); c.forEach((q, i) => { if (i % 2 === 0 && !(flat && i > c.length - 9)) { cg.beginPath(); cg.arc(q[0], q[1], w(i) * (0.98 - crease), 0, 7); cg.fill(); } });
+  };
+  const blob = (pts, color) => { cg.fillStyle = color; cg.beginPath(); const n = pts.length; for (let i = 0; i < n; i++) { const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], d = pts[(i + 2) % n]; if (!i) cg.moveTo(...b); cg.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); } cg.fill(); };
+  const parts = [];
+  for (const [a, b, c, side] of [[5, 7, 9, 1], [6, 8, 10, -1]]) {
+    const A = P[a], E = P[b], N = P[c], z = tone(N[2], 'skin');
+    parts.push([(A[2] + N[2]) / 2 + 0.01, () => {
+      tube([A, E, N], [0.085, 0.082, 0.07, 0.062, 0.066, 0.052, 0.036], z); tube([A, E, mid(E, N, 0.93)], slim ? [0.092, 0.088, 0.076, 0.07, 0.07, 0.058, 0.05] : [0.115, 0.122, 0.112, 0.106, 0.118, 0.112, 0.078], tone((E[2] + N[2]) / 2, 'shirt'), slim ? 0.02 : 0.09, a);   // long, loose sleeve
+      // Hand: a palm, four fingers and a thumb, following the forearm.
+      const dx = N[0] - E[0], dy = N[1] - E[1], l = Math.hypot(dx, dy) || 1, full = clamp(l / (u * 0.42), 0.45, 1), an = Math.atan2(dy, dx), at = (f, o) => [N[0] + Math.cos(an) * f * u * full - Math.sin(an) * o * u, N[1] + Math.sin(an) * f * u * full + Math.cos(an) * o * u], th = side * sides * (dy > 0 ? -1 : 1);
+      tube([N, at(0.09, 0), at(0.15, 0)], [0.036, 0.052, 0.05], z); cg.strokeStyle = z; cg.lineCap = 'round'; [[-0.036, 0.27, -0.056], [-0.012, 0.3, -0.018], [0.013, 0.29, 0.02], [0.036, 0.25, 0.054]].forEach(([o, f, e]) => { cg.lineWidth = 0.026 * u; cg.beginPath(); cg.moveTo(...at(0.13, o)); cg.lineTo(...at(f, e)); cg.stroke(); }); cg.lineWidth = 0.03 * u; cg.beginPath(); cg.moveTo(...at(0.05, th * 0.03)); cg.quadraticCurveTo(...at(0.1, th * 0.085), ...at(0.17, th * 0.095)); cg.stroke();
+    }]);
+  }
+  for (const [h, k, a, side] of [[11, 13, 15, 1], [12, 14, 16, -1]]) {
+    const A = mid(P[h], hip, -0.06), K = P[k], N = P[a], out = side * sides, way = turned > 0.45 && Math.abs(face) > 0.2 ? Math.sign(face) : out, long = 0.27 + turned * 0.17;
+    parts.push([(P[h][2] + K[2]) / 2, () => {
+      // Sneaker: heel, ankle, laces, rounded toe, flat sole. It tips with the shin.
+      const shin = clamp(Math.atan2(N[0] - K[0], N[1] - K[1]) * -0.45, -0.7, 0.7), cs = Math.cos(shin), sn = Math.sin(shin), q = (x, y) => { const X = x * way * u, Y = y * u; return [N[0] + X * cs - Y * sn, N[1] + X * sn + Y * cs]; };
+      blob([q(-0.075, -0.06), q(0.06, -0.06), q(0.1, 0.02), q(long * 0.8, 0.05), q(long + 0.03, 0.1), q(long, 0.142), q(0.05, 0.146), q(-0.1, 0.142), q(-0.115, 0.06)], tone(N[2], 'shoe'));
+      tube([A, K, mid(K, N, slim ? 0.99 : 1.1)], slim ? [0.17, 0.172, 0.142, 0.112, 0.115, 0.108, 0.096] : [0.195, 0.208, 0.19, 0.168, 0.176, 0.172, 0.17, 0.16], tone(K[2], 'legs'), slim ? 0.02 : 0.07, h, true);   // wide trousers that bunch over the shoe
+    }]);
+  }
+  parts.push([hip[2], () => {
+    // Shirt: shoulders slope from the neck, the sides draw in at the waist, and the hem hangs over the hips.
+    const px = -up[1], py = up[0], s1 = Math.sign((P[5][0] - P[6][0]) * px + (P[5][1] - P[6][1]) * py) || 1, on = (f, x) => [hip[0] + up[0] * L * f + px * s1 * x * u, hip[1] + up[1] * L * f + py * s1 * x * u], off = (q) => ((q[0] - hip[0]) * px + (q[1] - hip[1]) * py) * s1 / u, top = (q) => ((q[0] - hip[0]) * up[0] + (q[1] - hip[1]) * up[1]) / L, lo = Math.max(0.17, Math.abs(P[11][0] - P[12][0]) / u * 0.5 + 0.13);
+    const l = Math.max(off(P[5]), 0.14), r2 = Math.min(off(P[6]), -0.14), lt = top(P[5]), rt = top(P[6]);
+    blob([on(0.45, lo - 0.05), on(0.2, lo - 0.045), on(0.1, lo), on(0.1, -lo), on(0.2, -lo + 0.045), on(0.45, -lo + 0.05)], tone(hip[2], 'skin'));
+    blob([on(0.17, lo - 0.02), on(0.02, lo + 0.035), on(-0.14, lo + 0.02), on(-0.2, 0), on(-0.14, -lo - 0.02), on(0.02, -lo - 0.035), on(0.17, -lo + 0.02), on(0.15, 0)], tone(hip[2], 'legs'));
+    blob([on(1.13, 0.085), on(lt + 0.095, l * 0.72), on(lt + 0.045, l + 0.055), on(lt - 0.1, l + 0.075), on(0.66, l * 0.86 + 0.05), on(0.44, Math.max(lo + 0.02, l * 0.74)), on(0.3, Math.max(lo - 0.01, l * 0.62)), on(0.265, 0), on(0.3, Math.min(-lo + 0.01, r2 * 0.62)), on(0.44, Math.min(-lo - 0.02, r2 * 0.74)), on(0.66, r2 * 0.86 - 0.05), on(rt - 0.1, r2 - 0.075), on(rt + 0.045, r2 - 0.055), on(rt + 0.095, r2 * 0.72), on(1.13, -0.085)], tone(hip[2], 'shirt'));
+  }]);
+  parts.push([Math.max(ear[2], hip[2]) + 0.02, () => {
+    const c = [ear[0] + face * u * 0.035, ear[1] - u * 0.03], lean = clamp(Math.atan2(c[0] - neck[0], neck[1] - c[1]), -1.2, 1.2), cs = Math.cos(lean), sn = Math.sin(lean), f = face, a = Math.abs(f), d = Math.sign(f) || 1, w = 0.13, q = (x, y) => [c[0] + (x * cs - y * sn) * u, c[1] + (x * sn + y * cs) * u];
+    tube([[neck[0], neck[1] + u * 0.02], mid(neck, c, 0.5), c], [0.105, 0.076, 0.076], tone(neck[2], 'skin'));
+    const old = hair.at && Math.hypot(hair.at[0] - c[0], hair.at[1] - c[1]) < u ? hair.at : c; hair.at = [old[0] + (c[0] - old[0]) * 0.16, old[1] + (c[1] - old[1]) * 0.16]; const sx = clamp((hair.at[0] - c[0]) / u, -0.3, 0.3) * 1.1, sy = clamp((hair.at[1] - c[1]) / u, -0.3, 0.2) * 0.9;
+    const tip = (x, y, k) => { const o = q(x, y); return [o[0] + sx * k * u, o[1] + sy * k * u]; }, lock = (e, out) => blob([q(e * 0.06, -0.19), q(e * (0.135 + out * 0.7), -0.1), tip(e * (0.135 + out), 0.05, 0.45), tip(e * (0.13 + out), 0.17, 1), tip(e * 0.085, 0.19, 1), tip(e * 0.098, 0.06, 0.4)], tone(ear[2], 'hair'));
+    blob([q(-0.13, -0.14), q(0, -0.2), q(0.13, -0.14), tip(0.165, 0.04, 0.4), tip(0.15, 0.165, 1), tip(0, 0.15, 1), tip(-0.15, 0.165, 1), tip(-0.165, 0.04, 0.4)], tone(ear[2] - u * 0.2, 'hair'));
+    tube([[neck[0] + up[0] * u * 0.09, neck[1] + up[1] * u * 0.09], mid(neck, c, 0.55), c], [0.082, 0.066, 0.068], tone(neck[2], 'skin'));
+    // Face: brow, nose, lips and chin push forward as the head turns to the side.
+    blob([q(0, -0.2), q(d * (w * 0.8), -0.15), q(d * (w + a * 0.012), -0.05), q(d * (w + a * 0.045), 0.03), q(d * (w - 0.012 + a * 0.012), 0.075), q(d * (0.085 + a * 0.04), 0.155), q(d * a * 0.05, 0.195), q(-d * (0.085 - a * 0.05), 0.15), q(-d * (w - 0.01), 0.06), q(-d * (w + a * 0.03), -0.05), q(-d * w * 0.8, -0.15)], tone(ear[2], 'skin'));
+    // A bob: a cap over the crown, and ends that swing a beat behind the head.
+    blob([q(d * (w * 0.95), -0.07), q(d * w * 0.9, -0.18), q(0, -0.245), q(-d * w, -0.2), q(-d * (w + 0.045 + a * 0.03), -0.05), q(-d * (w - 0.01), -0.02), q(-d * w * 0.4, -0.11), q(d * w * 0.35, -0.12)], tone(ear[2], 'hair'));
+    lock(-d, 0.055 + a * 0.03); if (a < 0.6) lock(d, 0.05);
+  }]);
+  parts.sort((a, b) => a[0] - b[0]).forEach(([, d]) => d());
+  cg.globalCompositeOperation = 'source-atop'; const q = cg.createLinearGradient(hip[0] - u * 1.4, hip[1] - u * 2, hip[0] + u * 1.2, hip[1] + u * 1.8); q.addColorStop(0, `rgba(255,248,234,${two(0.6, 0.18) + krump * 0.37})`); q.addColorStop(0.45, `rgba(255,248,234,${two(0.133, 0.04) + krump * 0.03})`); q.addColorStop(0.55, '#00000011'); q.addColorStop(1, '#00000088'); cg.fillStyle = q; cg.fillRect(0, 0, W, H); cg.globalCompositeOperation = 'source-over';
+  // Blur, then pile it up, which rounds every joint into one body with a clean edge.
+  bg.clearRect(0, 0, cw, ch); bg.filter = `blur(${(u * 0.009 * r).toFixed(2)}px)`; bg.drawImage(cast, 0, 0); bg.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, take.body.width, take.body.height); for (let i = 0; i < 2; i++) g.drawImage(soft, 0, 0, take.body.width, take.body.height);
+}
+// A beat that is seen but not heard, so the music parts of each visual move too.
+let beat = 0; function pulse(dt) { const was = beat; beat += dt * 1.8; const f = beat % 1, kick = Math.exp(-f * 6), snare = Math.floor(beat) % 2 ? Math.exp(-f * 8) : 0, hat = Math.exp(-(beat * 2 % 1) * 7), q = (n) => Math.max(0, Math.min(1, n)); return { bars: Array.from({ length: 24 }, (_, i) => q((i < 7 ? kick * (1 - i * 0.07) : i < 16 ? 0.25 + snare * 0.5 + 0.22 * Math.sin(beat * 2.2 + i * 0.9) : 0.12 + hat * 0.5) * 0.9)), level: q(0.3 + kick * 0.4), bass: q(kick), mid: q(0.25 + snare * 0.5), high: q(hat * 0.6), hit: Math.floor(was) !== Math.floor(beat) }; }
+
+
+// ---- the stage ----
+let show, body, take, stageW = 0, resizing, quality = 1, heavy = 0;
+function fit() {
+  SPOT = phone.matches ? 0.5 : 0.6; SIZE = phone.matches ? 0.14 : 0.19; FLOOR = phone.matches ? 0.6 : 0.79;
+  const w = Math.round(clamp(H * innerWidth / innerHeight, 220, 1100)), dpr = Math.min(2, devicePixelRatio || 1) * quality;
+  stage.width = Math.round(innerWidth * dpr); stage.height = Math.round(innerHeight * dpr); lay(); if (w === stageW) return; stageW = w; setWidth(w);
+  const now = show?.visual ?? find(ghostStyle()); body = new Body(); from = target = shown = null; const res = Math.min(1.8, Math.max(1, stage.height / H)); take = new Take(w, H, res); show = new Show(res, now, values(now));
+}
+/** Keeps the last picture on top and fades it, so a rebuild underneath never flashes. */
+function veil() { const v = $('veil'); v.width = stage.width; v.height = stage.height; v.getContext('2d').drawImage(stage, 0, 0); v.className = 'on'; v.offsetWidth; v.className = 'fade'; }
+/** A computer that can't keep up gets a slightly softer picture instead of a choppy one. Never during a recording. */
+function ease(dt) { heavy = clamp(heavy + (dt > 1 / 38 ? dt : -dt * 0.7), 0, 3); if (heavy < 2 || quality < 1 || state === 'rec' || state === 'count') return; quality *= 0.75; heavy = 0; veil(); stageW = 0; fit(); }
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(fit, 200); });
+
+// ---- camera, body tracking and the style model ----
+let worker, ready = false, answer = { state: 'nobody' }, session = 0, tracking, target = null, shown = null, fresh = false, cutout = null, lost = 0;
+const canvas = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; }, [small, mg] = canvas(); let [still, sg] = canvas(), [coming, comingG] = canvas();
+function startWorker() {
+  if (worker || !guessing) return; try { worker = new Worker(`style-worker.js?${query}`, { type: 'module' }); } catch (e) { noGuess(e.message); return; }
+  worker.onerror = (e) => noGuess(e.message); worker.onmessage = ({ data }) => { if (data.ready) ready = true; else if (data.error) noGuess(data.error); else if (data.id === session) answer = data; };
+}
+/** The style model didn't load. Everything else still works, so carry on and pick styles at random. */
+function noGuess(why) { if (!guessing) return; console.warn('Style guessing is off:', why); guessing = ready = false; unguessed = true; worker?.terminate(); worker = null; naming(); if (state === 'menu') { refresh(); caption(STEPS[state].cap?.() ?? ''); } }
+const naming = () => { const t = guessing ? 'Guess my style' : 'Surprise me'; rows[0].b.firstChild.textContent = t; $('guess').textContent = t; styler.rename(0, t); swapper.rename(0, t); };
+let luck = null; const lucky = () => { const left = STYLES.filter((s) => s !== luck); luck = left[Math.floor(Math.random() * left.length)]; return find(luck); };
+/** Head to ankles in the picture? Checked here, so stepping back works even without the style model. */
+const whole = (m) => !!m && [[11, 12], [23, 24], [25, 26], [27, 28]].every((pair) => pair.some((i) => (m[i].visibility ?? 1) > 0.3 && m[i].y < 1.02 && m[i].y > -0.02));
+let framed = -1e9, stall = 0, misses = 0;   // stall: seconds the page has been running without a new camera picture
+/** Calls back on the next new camera picture. Older browsers can't say when that is, so they check on every screen refresh. */
+function nextPicture(run) { if (video.requestVideoFrameCallback) { video.requestVideoFrameCallback((n, m) => run(m)); return; } const was = video.currentTime, look = () => { if (!video.srcObject) return; if (video.currentTime !== was) run({ mediaTime: video.currentTime }); else requestAnimationFrame(look); }; requestAnimationFrame(look); }
+const within = (ms, job, name) => Promise.race([job, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error(name), { name })), ms))]);
+/** The camera or the tracking stopped partway. A clip that was being recorded is kept. */
+function stopped(text) { if (recorder) { halt(); return; } leave(); caption(text); }
+/** Body tracking, as { find(picture, time) }. It runs on its own thread, or on this one in browsers that can't do that. */
+async function tracker() {
+  try { return await within(45000, trackThread(), 'TrackerThread'); } catch (e) { console.warn('Tracking on the main thread:', e.message); }
+  const { FilesetResolver, PoseLandmarker } = await import(`${CDN}/vision_bundle.mjs`), files = await FilesetResolver.forVisionTasks(`${CDN}/wasm`);
+  const make = (delegate) => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: POSE, delegate }, runningMode: 'VIDEO', numPoses: 1, outputSegmentationMasks: true });
+  let p; try { p = await make('GPU'); } catch { p = await make('CPU'); }
+  return { find: async (picture, t) => { const f = p.detectForVideo(picture, t), marks = f.landmarks[0], m = f.segmentationMasks?.[0], mask = marks && m ? { data: m.getAsUint8Array().slice(), width: m.width, height: m.height } : null; f.close?.(); return { marks, mask }; } };
+}
+async function trackThread() {
+  if (!window.OffscreenCanvas?.prototype.transferToImageBitmap) throw new Error('not supported');
+  const w = new Worker('track-worker.js?v=1'), asked = new Map(); let id = 0;
+  const ask = (m, move) => new Promise((yes, no) => { asked.set(++id, { yes, no }); w.postMessage({ ...m, id }, move ?? []); }), fail = (e) => { asked.forEach((a) => a.no(e)); asked.clear(); };
+  w.onmessage = ({ data: d }) => { const a = asked.get(d.id); asked.delete(d.id); if (d.error) a?.no(new Error(d.error)); else a?.yes(d); }; w.onerror = (e) => fail(new Error(e.message || 'thread failed'));
+  try { await ask({ start: true, cdn: CDN, model: POSE }); } catch (e) { w.terminate(); throw e; }
+  const hand = new OffscreenCanvas(1, 1), hg = hand.getContext('2d');   // hands the picture over without copying it through memory
+  return { find: (picture, t) => { if (hand.width !== picture.width || hand.height !== picture.height) { hand.width = picture.width; hand.height = picture.height; } hg.drawImage(picture, 0, 0); const b = hand.transferToImageBitmap(); return ask({ picture: b, t }, [b]); } };
+}
+function closeCamera() { session++; video.pause(); video.srcObject?.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
+const permission = (name) => navigator.permissions?.query({ name }).then((p) => p.state).catch(() => null) ?? null;
+/** Ask for camera and microphone together, so people answer once. The camera still works without a microphone. */
+async function openCamera(allowed) {
+  if (query.has('debug') && window.fakeCamera) return [await window.fakeCamera(), false];
+  const v = { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, media = navigator.mediaDevices; if (!media?.getUserMedia) throw Object.assign(new Error('No camera access'), { name: 'NoCameraAccess' });
+  if (allowed) return [await media.getUserMedia({ video: v }), await permission('microphone') !== 'denied'];   // already said yes: open the camera at once and let the microphone catch up
+  try { const s = await media.getUserMedia({ video: v, audio: true }); s.getAudioTracks().forEach((t) => { t.stop(); s.removeTrack(t); }); return [s, true]; }
+  catch (e) { const asked = await navigator.permissions?.query({ name: 'camera' }).catch(() => null); if (e.name === 'NotAllowedError' && asked?.state !== 'granted') throw e; return [await media.getUserMedia({ video: v }), false]; }
+}
+async function stepIn() {
+  if (opening || live) return; opening = true; hover = null; danced = false; music.open().catch(() => {}); const me = ++session, may = await permission('camera'); if (me !== session) return; go(may === 'granted' || may === 'denied' ? 'warm' : 'ask');   // only explain the Allow box when the browser is going to show it
+  try {
+    const [stream, ears] = await openCamera(may === 'granted'); if (me !== session) { stream.getTracks().forEach((t) => t.stop()); return; }
+    video.srcObject = stream; stream.getVideoTracks()[0].onended = () => { if (me === session) stopped('Your camera stopped'); }; sound = 0; gap = 9; hears = false; go('music'); startWorker(); deaf = !ears; music.lost = () => { deaf = true; }; if (ears) music.microphone().catch(() => { deaf = true; });
+    try { await within(60000, tracking ??= tracker(), 'NoTracker'); } catch (e) { tracking = null; console.error(e); throw Object.assign(new Error('Tracker'), { name: 'NoTracker' }); }
+    if (me !== session) return; await video.play(); const p = await tracking; worker?.postMessage({ reset: true }); answer = { state: 'nobody' }; framed = -1e9; misses = 0; stall = 0; nextPicture((m) => watch(me, p, m));
+  } catch (e) {
+    if (me !== session) return; closeCamera(); music.stop(); opening = false;
+    if (e.name === 'NotAllowedError') go('blocked'); else { go('menu'); caption({ NotFoundError: 'No camera found on this device', NotReadableError: 'Another app is using your camera', NoCameraAccess: 'Open this page in Chrome or Safari', NoTracker: "Body tracking didn't load. Try again." }[e.name] ?? 'That did not work. Try again.'); }
+  }
+}
+function leave() { rec = again = false; if (recorder) { drop = true; halt(); } clearInterval(counting); counting = null; closeCamera(); music.stop(); opening = false; if (live) swap(false); go('menu'); }
+async function watch(me, p, meta) {
+  if (me !== session) return; const w = video.videoWidth, h = video.videoHeight, next = new Promise(nextPicture); stall = 0;   // start waiting for the next picture now, so none is missed while this one is being read
+  for (const [c, q, max] of [[coming, comingG, 1280], [small, mg, 640]]) { const k = Math.min(1, max / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } q.drawImage(video, 0, 0, a, b); }
+  let found; try { found = await p.find(small, clock()); misses = 0; } catch (e) { if (me !== session) return; if (++misses > 30) { console.error(e); tracking = null; stopped('Body tracking stopped. Try again.'); return; } next.then((m) => watch(me, p, m)); return; }
+  if (me !== session) return; stall = 0; [still, sg, coming, comingG] = [coming, comingG, still, sg];   // show the picture this cutout was made from
+  const { marks } = found; cutout = found.mask; if (whole(marks)) framed = clock();
+  const first = !live; if (first) swap(true); if (marks || first || lost > 8) fresh = true;   // a brief miss holds the last good picture, so the dancer never blinks out
+  if (marks) { target = place(marks, w, h, true); if (lost > 8) { shown = null; body.jump(); } lost = 0; } else lost++;
+  if (ready) worker.postMessage({ id: me, t: meta.mediaTime, w, h, marks: marks?.map(({ x, y, visibility }) => ({ x, y, visibility })) });
+  next.then((m) => watch(me, p, m));
+}
+/** Trade places with the silhouette: the last picture stays on top and fades, so there is no hard cut. */
+function swap(on) {
+  veil(); heavy = 0;
+  live = on; opening = false; paused = false; target = shown = from = null; cutout = null; wanted = WAITING; quiet = 0; since = 9; moved = clock();
+  take.outline = undefined; take.bodyG.clearRect(0, 0, take.body.width, take.body.height); body = new Body(); const first = on ? (picked ? find(picked) : WAITING) : find(ghostStyle()); show = new Show(take.res, first, values(first)); if (!on) begin(ghostStyle());
+  stage.setAttribute('aria-label', on ? 'You, with live dance graphics' : 'A silhouette dancing with live graphics');
+}
+let since = 9, wanted = WAITING, quiet = 0;
+function direct(dt) {
+  if (hover ?? picked) return find(hover ?? picked); if (!guessing) { if (wanted === WAITING) wanted = lucky(); return wanted; } since += dt;
+  if (answer.state === 'sure') { quiet = 0; const v = find(answer.style); if (v !== wanted && since > 1.2) { wanted = v; since = 0; } } else { quiet += dt; if (quiet > (answer.state === 'unsure' || answer.state === 'warming' ? 8 : 3) && wanted !== WAITING) { wanted = WAITING; since = 0; } }
+  return wanted;
+}
+
+// ---- the flow. Each step says one thing in the orange bar ----
+const startsWith = () => picked ? `You'll start with ${picked}` : guessing ? "We'll guess your style" : "We'll pick a style for you";
+const STEPS = {
+  menu: { act: 'Use my camera', cap: startsWith, run: stepIn },
+  warm: { act: 'Starting camera' },
+  ask: { act: () => matchMedia('(pointer:coarse)').matches ? 'Tap allow' : 'Click allow', cap: () => link('Not now', leave) },
+  blocked: { act: 'Try again', run: stepIn, alt: ['Keep exploring', () => go('menu')] },
+  // One question per screen. Everything that needs the laptop comes first, so stepping back is the last thing to do.
+  music: { say: 'Play your music out loud', act: 'Listening', cap: () => link('Skip', toRecord) },
+  record: { say: 'Want to record it?', act: 'Next', run: () => go('step') },
+  step: { say: 'Step back until your feet show' },
+  count: { say: () => armed() ? 'Recording starts in' : 'Get ready' },
+  find: { say: 'Keep dancing. Finding your style.' },
+  found: { say: () => unguessed ? "Can't guess right now. Try this" : '' },
+  dance: {},
+  ctrl: { act: 'Record', dot: true, run: arm, alt: ['Stop camera', leave] },
+  tune: { act: 'Record', dot: true, run: arm, alt: ['Stop camera', leave] },
+  rec: { act: 'Stop', dot: true, run: () => halt() },
+  replay: { act: 'Download', run: download, alt: ['Try again', () => { closeClip(); rec = true; again = true; go('step'); }], home: true },
+  saved: { act: 'Dance again', run: () => { closeClip(); go('dance'); }, home: true },
+};
+const link = (text, run) => { const b = document.createElement('button'); b.textContent = text; b.onclick = run; return b; };
+// Recording is always off until someone picks Record, and it switches off again after every clip.
+let folded = false, tall = false, rec = false, seconds = 0, danced = false, again = false; const armed = () => rec, LONGEST = 300;   // seconds 0 means "until I stop"
+const LENS = [['Until I stop', 0], ['15 sec', 15], ['30 sec', 30], ['1 min', 60]], SHAPES = [['Wide', false], ['Vertical', true]], YES = [['Record this dance', true], ["Don't record", false]];
+function setup() { $('yes').querySelectorAll(':scope>button').forEach((b, i) => b.setAttribute('aria-pressed', YES[i][1] === rec)); drops.forEach((d) => d.show()); $('opts').hidden = !rec || folded; $('yes').firstChild.setAttribute('aria-expanded', rec && !folded); document.body.classList.toggle('armed', rec); document.body.classList.toggle('tall', tall && !phone.matches); }
+$('yes').append(...YES.map(([t, on]) => link(t, () => { folded = on && rec && !folded; rec = on; setup(); }))); $('yes').firstChild.after($('opts')); $('yes').firstChild.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>');
+/** A small dropdown. It's built here, not the browser's own, so the countdown can tell when one is open and wait. */
+function dropdown(id, list, get, set, label) {
+  const box = $(id), top = document.createElement('button'), name = document.createElement('span'), menu = document.createElement('div'); let opened = 0;
+  const open = (on, back) => { box.classList.toggle('open', on); top.setAttribute('aria-expanded', on); opened = on ? clock() : 0; if (on) [...menu.children].find((b) => b.getAttribute('aria-selected') === 'true')?.focus({ preventScroll: true }); else if (back) top.focus({ preventScroll: true }); };
+  name.id = `${id}now`; top.append(name); top.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>'); top.setAttribute('aria-haspopup', 'listbox'); top.setAttribute('aria-labelledby', `${id}label ${id}now`); menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-labelledby', `${id}label`);
+  menu.append(...list.map(([t, v]) => { const b = link(t, () => { set(v); open(false, true); setup(); }); b.setAttribute('role', 'option'); return b; })); box.append(top, menu); top.onclick = () => { drops.forEach((d) => d.box !== box && d.close()); open(!box.classList.contains('open')); };
+  box.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && box.classList.contains('open')) { e.preventDefault(); const i = [...menu.children].indexOf(document.activeElement); menu.children[clamp(i + d, 0, list.length - 1)].focus(); } else if (e.key === 'Escape' && box.classList.contains('open')) { e.stopPropagation(); open(false, true); } };
+  open(false); return { box, open: () => open(true), close: () => open(false), rename: (i, t) => { list[i][0] = t; menu.children[i].textContent = t; }, show: () => { name.textContent = label?.() ?? list.find((x) => x[1] === get())[0]; [...menu.children].forEach((b, i) => b.setAttribute('aria-selected', list[i][1] === get())); }, busy: () => { if (opened && clock() - Math.max(opened, moved) > 10000) open(false); return opened > 0; } };
+}
+const drops = []; drops.push(dropdown('lens', LENS, () => seconds, (v) => { seconds = v; }), dropdown('shape', SHAPES, () => tall, (v) => { tall = v; }));
+addEventListener('pointerdown', (e) => { for (const d of drops) if (!d.box.contains(e.target)) d.close(); });
+/** On the step back screen, so the next dance can have a different style without going home. */
+const styler = dropdown('style', [['Guess my style', null], ...STYLES.map((s) => [s, s])], () => picked, (v) => { picked = v; tucked = false; hover = null; since = 9; if (!v) { wanted = guessing ? WAITING : lucky(); worker?.postMessage({ reset: true }); answer = { state: 'warming' }; } }); drops.push(styler);
+/** The big title while dancing is the same menu: click the style's name to change it. */
+const swapper = dropdown('swap', [['Guess my style', null], ...STYLES.map((s) => [s, s])], () => picked, (v) => { if (!v) { $('guess').click(); return; } picked = v; hover = null; since = 9; panel(); }, () => direct(0).style || 'Watching'); drops.push(swapper);
+const choosing = () => drops.map((d) => d.busy()).some(Boolean);
+/** The Record button goes back to "step back", so the clip starts when the person is in place and not when they are at the mouse. */
+function arm() { if (KIND === undefined) { caption("This browser can't record"); return; } rec = true; again = false; go(KIND === undefined ? 'step' : 'record'); }
+function toRecord() { go(KIND === undefined ? 'step' : 'record'); }
+$('back').onclick = () => { if (!['music', 'record', 'step'].includes(state)) return; if (state === 'step' && KIND !== undefined && (rec || !danced || again)) { go('record'); return; } rec = false; if (danced && !again) go('ctrl'); else leave(); };   // after a clip, Back leads home
+function caption(x) { const c = $('cap'); c.replaceChildren(...(x ? [typeof x === 'string' ? Object.assign(document.createElement('span'), { textContent: x }) : x] : [])); c.classList.remove('new'); c.offsetWidth; c.classList.add('new'); fitWord(); }
+/** The old word rolls up and out while the new one rolls in under it. */
+function word(text) {
+  const w = $('word'), old = w.lastElementChild; if (old?.textContent === text && !old.classList.contains('out')) return; [...w.children].forEach((c) => { if (c !== old) c.remove(); });
+  if (old) { old.className = 'out'; old.setAttribute('aria-hidden', true); setTimeout(() => old.remove(), 440); } const n = document.createElement('span'); n.textContent = text; n.className = 'in'; w.append(n); $('live').textContent = text;
+}
+function fitWord() { const w = $('word'), n = w.lastElementChild; w.style.zoom = 1; if (!n) return; const room = $('act').clientWidth - (phone.matches ? 44 : parseFloat(getComputedStyle($('act')).paddingLeft) * 2) - ($('dot').hidden ? 0 : $('dot').offsetWidth + 26) - (phone.matches && state !== 'rec' ? 0 : $('cap').childElementCount ? $('cap').offsetWidth + 10 : 0), wide = n.scrollWidth; if (wide > room && room > 0) w.style.zoom = Math.max(0.4, room / wide); }
+let entered = 0;
+function go(next) {
+  const was = state; state = next; entered = clock(); const s = STEPS[next]; document.body.dataset.s = next; if (next !== 'menu') { hover = null; cursor(null); }
+  if (s.act) word(typeof s.act === 'function' ? s.act() : s.act); const a = $('act'); a.disabled = !s.run; $('dot').hidden = !s.dot;
+  $('alt').hidden = !s.alt; $('home').hidden = !s.home; if (s.alt) $('alt').textContent = s.alt[0]; if (s.act && !(was === 'ctrl' && next === 'tune') && !(was === 'tune' && next === 'ctrl')) caption(s.cap?.() ?? ''); fitWord(); setTimeout(fitWord, 580);
+  const say = typeof s.say === 'function' ? s.say() : s.say; $('say').classList.toggle('on', !!say); if (say) { $('say').textContent = say; $('live').textContent = say; } drops.forEach((d) => d.close()); if (next === 'record') folded = false; if (next === 'step' || next === 'record') setup(); if (next === 'music') { heardAt = 0; told = ''; } if (next === 'dance' || next === 'rec') { danced = true; again = false; } $('tag').classList.toggle('on', next === 'found'); if (next === 'found') $('tag').textContent = wanted.style;
+  $('blocked').classList.toggle('on', next === 'blocked'); $('yours').classList.toggle('on', next === 'replay' || next === 'saved'); extras(false); tinted = 0;
+  $('fold').classList.toggle('shut', next !== 'tune'); $('open').setAttribute('aria-expanded', next === 'tune'); $('fit').classList.remove('good');
+  if (next === 'menu') { refresh(); if (phone.matches) toRow(false); } if (next === 'ctrl' || next === 'tune' || next === 'dance') { moved = clock(); panel(); }
+}
+$('act').onclick = () => state === 'music' ? toRecord() : STEPS[state].run?.(); $('home').onclick = () => { closeClip(); leave(); }; $('alt').onclick = () => STEPS[state].alt?.[1]();
+$('guess').onclick = () => { picked = null; wanted = guessing ? WAITING : lucky(); since = 9; worker?.postMessage({ reset: true }); answer = { state: 'warming' }; go(guessing ? 'find' : 'found'); };
+const ICON = { full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', small: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>' };
+const icon = (id, kind, text) => { $(id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[kind]}</svg>`; $(id).setAttribute('aria-label', text); $(id).title = text; };
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+const fullIcon = () => document.fullscreenElement ? icon('full', 'small', 'Exit full screen') : icon('full', 'full', 'Full screen'); document.addEventListener('fullscreenchange', fullIcon); fullIcon(); $('full').hidden = !document.documentElement.requestFullscreen;
+const credits = (on) => { $('about').classList.toggle('off', !on); $('credit').setAttribute('aria-expanded', on); if (on) $('shut').focus({ preventScroll: true }); };
+const extras = (on) => { $('top').classList.toggle('open', on); $('more').setAttribute('aria-expanded', on); }; $('more').onclick = () => extras(!$('top').classList.contains('open')); addEventListener('click', (e) => { if (!$('more').contains(e.target)) extras(false); });
+$('credit').onclick = () => credits(true); $('about').onclick = (e) => { if (e.target.tagName !== 'A') credits(false); };
+
+// ---- the style menu: point to preview, click to choose ----
+const menu = $('menu'), GUESS = 'Guess my style', rows = [GUESS, ...STYLES].map((s, i) => {
+  const r = document.createElement('div'), b = document.createElement('button'), t = document.createElement('span'), more = document.createElement('div'), inner = document.createElement('div'); r.className = 'row'; r.style.setProperty('--i', i); r.style.setProperty('--n', i); b.className = 'name'; t.textContent = s; b.append(t); more.className = 'more'; more.append(inner); r.append(b, more); menu.append(r); $('ticks').append(document.createElement('i'));
+  const style = i ? s : null; if (!i) r.classList.add('guess'); else { const c = document.createElement('div'); c.className = 'colors'; inner.append(c); }
+  b.onclick = (e) => { if (e.detail) rest = [e.clientX, e.clientY]; choose(style); }; b.onfocus = () => { if (b.matches(':focus-visible') && !phone.matches) peek(style, r); }; b.onblur = () => peek(null);
+  t.onpointerleave = () => { cursor(null); if (!phone.matches) peek(null); };
+  t.onpointermove = (e) => { if (e.pointerType === 'mouse') cursor(style); if (e.pointerType === 'mouse' && !phone.matches && !r.classList.contains('hot') && Math.hypot(e.clientX - rest[0], e.clientY - rest[1]) > 8) { rest = [-99, -99]; peek(style, r); } };
+  return { r, b, style, inner };
+});
+/** The pointer is a circle. Over a style it grows and says what a click does. Over the color choices it steps aside. */
+function cursor(style) { $('cur').classList.toggle('big', !!style && !phone.matches && (style !== picked || tucked)); }
+addEventListener('pointermove', (e) => { const mouse = e.pointerType === 'mouse', c = $('cur'); document.documentElement.classList.toggle('round', mouse); c.classList.toggle('on', mouse && !e.target.closest?.('.colors,#colors')); c.classList.toggle('press', !!e.target.closest?.('button,a,input')); c.style.translate = `${e.clientX}px ${e.clientY}px`; spot = mouse ? { x: e.clientX, y: e.clientY, on: e.target } : null; });
+document.documentElement.addEventListener('pointerleave', () => { $('cur').classList.remove('on'); spot = null; });
+let spot = null, looked = 0; const dab = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+/** How bright the page is under the pointer, from 0 to 1. The panels and dark fades are known, so only the picture has to be looked at. */
+function bright({ x, y, on }) {
+  if (on.closest?.('#alt')) return 1; if (on.closest?.('#bar,#setup,#tools,#clock,#about')) return 0;
+  let from = stage, box = { left: 0, top: 0, width: innerWidth, height: innerHeight }, w = stage.width, h = stage.height, cover = 0;
+  if (on === $('clip')) { from = on; w = on.videoWidth; h = on.videoHeight; const b = on.getBoundingClientRect(), k = Math.min(b.width / w, b.height / h); box = { left: b.left + (b.width - w * k) / 2, top: b.top + (b.height - h * k) / 2, width: w * k, height: h * k }; if (!w || x < box.left || x > box.left + box.width || y < box.top || y > box.top + box.height) return 0; }
+  else if (['ask', 'blocked', 'music', 'record', 'replay', 'saved'].includes(state)) return 0;
+  else if (state === 'menu') { const f = x / innerWidth; cover = f < 0.22 ? 0.9 - f * 0.9 : Math.max(0, 0.7 * (0.48 - f) / 0.26); }
+  else if ($('say').classList.contains('on')) { const f = y / $('say').offsetHeight; cover = f < 0.3 ? 0.85 : Math.max(0, 0.85 * (1 - f) / 0.7); }
+  const kx = w / box.width, ky = h / box.height; dab.fillRect(0, 0, 1, 1); dab.drawImage(from, clamp((x - box.left - 14) * kx, 0, w - 28 * kx), clamp((y - box.top - 14) * ky, 0, h - 28 * ky), 28 * kx, 28 * ky, 0, 0, 1, 1);
+  const [a, b, c] = dab.getImageData(0, 0, 1, 1).data; return (0.299 * a + 0.587 * b + 0.114 * c) / 255 * (1 - cover);
+}
+/** The circle turns dark on light pictures. The gap between the two limits keeps it from flickering at an edge. */
+function tint(t) { const c = $('cur'); if (!spot || t - looked < 120 || !c.classList.contains('on') || c.classList.contains('big') || document.body.classList.contains('still') && (state === 'dance' || state === 'rec')) return; looked = t; const b = bright(spot); if (b > 0.68) c.classList.add('dark'); else if (b < 0.56) c.classList.remove('dark'); }
+// The list moves when a style opens, so a mouse that is resting must not count as pointing at whatever slid under it.
+let tucked = false, aim = null, rest = [-99, -99];
+/** Waits a moment before changing, so sweeping the mouse down the list doesn't set off every style on the way. */
+function peek(style, row) { clearTimeout(aim); rows.forEach((x) => x.r.classList.toggle('hot', x.r === row)); menu.classList.toggle('over', !!row); if (state !== 'menu') return; aim = setTimeout(() => { hover = style; refresh(); }, style ? 70 : 260); }
+function choose(style, slid) {
+  // Clicking the picked style again only closes its colors. It stays picked until another style or Guess my style is clicked.
+  if (!slid && !phone.matches && style && picked === style) { tucked = !tucked; hover = null; clearTimeout(aim); cursor(null); refresh(); return; }
+  tucked = false; cursor(null);
+  const change = picked !== style; picked = style; hover = null; clearTimeout(aim); rows.forEach((x) => x.r.classList.remove('hot')); menu.classList.remove('over'); since = 9; if (change && !slid || state === 'menu') caption(startsWith()); refresh(); if (phone.matches && !slid) toRow(true);
+}
+const paint = (o) => o.show.length > 1 ? `linear-gradient(90deg, ${o.show.map((c, i, l) => `${c} ${i / l.length * 100}% ${(i + 1) / l.length * 100}%`).join(', ')})` : o.show[0];
+const swatches = (style, box) => { const m = mine[style], list = SCHEMES[style]; if (box.dataset.v !== style) { box.dataset.v = style; box.replaceChildren(...list.map((o, i) => { const b = document.createElement('button'), bar = document.createElement('i'); b.className = 'sw'; b.style.setProperty('--n', i); bar.style.setProperty('--c', paint(o)); b.append(bar); b.setAttribute('aria-label', o.name); b.title = o.name; b.onclick = () => { m.now.accent = o.accent; m.now.tones = o.tones; refresh(); panel(); }; return b; })); } [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', list[i].accent === m.now.accent)); };
+const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= 0.04 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const readable = (c, light) => { const a = lum(c), b = light ? 0.75 : 0.02; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3 ? c : 'var(--ink)'; };
+// Words that sit straight on the picture take their color from what is behind them, not from which style is playing.
+const mini = Object.assign(document.createElement('canvas'), { width: 48, height: 30 }), tiny = mini.getContext('2d', { willReadFrequently: true }), PLAIN = ['ask', 'blocked', 'music', 'record', 'replay', 'saved', 'step', 'find']; let tinted = 0;
+const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+function inks(t) {
+  if (t - tinted < (state === 'menu' ? 250 : 400) || (state === 'dance' || state === 'rec') && !$('tag').classList.contains('on')) return; tinted = t; const linear = (x) => { x /= 255; return x <= 0.04 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; let d = null;
+  for (const id of ['title', 'credit', 'full', 'more', 'tag', 'count']) {
+    const el = $(id), b = el.getBoundingClientRect(); if (!b.width || !b.height) continue; let L = 0;
+    if (!PLAIN.includes(state) || id === 'tag') {
+      if (!d) { tiny.drawImage(stage, 0, 0, 48, 30); d = tiny.getImageData(0, 0, 48, 30).data; }
+      const x0 = clamp(Math.floor(b.left / innerWidth * 48), 0, 47), x1 = clamp(Math.ceil(b.right / innerWidth * 48), x0 + 1, 48), y0 = clamp(Math.floor(b.top / innerHeight * 30), 0, 29), y1 = clamp(Math.ceil(b.bottom / innerHeight * 30), y0 + 1, 30); let n = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * 48 + x) * 4; L += 0.2126 * linear(d[i]) + 0.7152 * linear(d[i + 1]) + 0.0722 * linear(d[i + 2]); n++; } L /= n;
+    }
+    const was = el.dataset.on === 'light', light = L > (was ? 0.145 : 0.19); if (el.dataset.on !== (light ? 'light' : 'dark')) { el.dataset.on = light ? 'light' : 'dark'; el.style.setProperty('--ink', light ? '#10121a' : '#fff'); el.style.setProperty('--halo', light ? '#ffffffa6' : '#08090ea6'); }
+    if (id === 'title') { const m = mine[before?.style], c = m?.now.accent; el.style.setProperty('--pick', c && ratio(lum(c), L) >= (el.dataset.pick ? 3.2 : 3.6) ? c : 'var(--ink)'); el.dataset.pick = c && ratio(lum(c), L) >= (el.dataset.pick ? 3.2 : 3.6) ? 1 : ''; }
+  }
+}
+let page = null;
+function refresh() {
+  const style = live ? direct(0).style : ghostStyle(), light = LIGHT.includes(style); document.body.classList.toggle('light', light); page = style;
+  rows.forEach((x, i) => { const on = x.style === picked; x.r.classList.toggle('on', on); x.r.classList.toggle('open', on && !!x.style && (!tucked || phone.matches)); x.r.classList.toggle('play', x.style === style); x.b.setAttribute('aria-pressed', on); $('ticks').children[i].classList.toggle('on', on); if (x.style) { swatches(x.style, x.inner.firstChild); x.r.style.setProperty('--chip', paint(SCHEMES[x.style].find((o) => o.accent === mine[x.style].now.accent) ?? SCHEMES[x.style][0])); x.r.style.setProperty('--pick', x.style === style ? readable(mine[x.style].now.accent, false) : '#fff'); } });
+  const i = rows.findIndex((x) => x.style === picked); $('prev').disabled = i <= 0; $('next').disabled = i === rows.length - 1;
+}
+/** On a phone the same list becomes a carousel: one big name at a time, and swiping changes the visual. */
+let gliding = 0; const toRow = (smooth) => { const i = rows.findIndex((x) => x.style === picked); gliding = clock() + (smooth ? 700 : 120); menu.scrollTo({ left: i * menu.clientWidth, behavior: smooth ? 'smooth' : 'instant' }); };
+menu.onscroll = () => { if (!phone.matches || clock() < gliding) return; const x = rows[clamp(Math.round(menu.scrollLeft / menu.clientWidth), 0, rows.length - 1)]; if (x.style !== picked) choose(x.style, true); };
+const move = (d) => { const i = rows.findIndex((x) => x.style === picked) + d; if (rows[i]) { choose(rows[i].style, true); toRow(true); } }; $('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+menu.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = rows.findIndex((x) => x.b === document.activeElement); if (i < 0) return; e.preventDefault(); if (phone.matches) move(d); rows[clamp(i + d, 0, rows.length - 1)].b.focus({ preventScroll: phone.matches }); };
+function lay() { if (phone.matches && (state === 'menu')) toRow(false); fitWord(); }
+
+// ---- customizing ----
+function panel() {
+  const v = direct(0), s = v.style, light = LIGHT.includes(s); swapper.show(); document.body.classList.toggle('light', light); $('tools').hidden = !s; if (!s) return; const m = mine[s];
+  swatches(s, $('colors')); tinted = 0; $('open').lastElementChild.replaceChildren(...SCHEMES[s].map((o) => { const i = document.createElement('i'); i.style.setProperty('--c', paint(o)); return i; }));
+  for (const k of ['intensity', 'background', 'loud']) { $(k).value = m[k]; $(k).parentElement.style.setProperty('--v', m[k]); $(k).previousElementSibling.textContent = m[k]; }
+}
+for (const k of ['intensity', 'background', 'loud']) $(k).oninput = (e) => { const s = direct(0).style; if (!s) return; mine[s][k] = +e.target.value; mixIn(s); panel(); };
+$('tabs').append(...[['Color', 'color'], ['Intensity', 'intensity'], ['Room', 'background'], ['Music', 'loud']].map(([t, k]) => { const b = link(t, () => { $('fold').dataset.tab = k; [...$('tabs').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); }); b.setAttribute('aria-pressed', k === 'color'); return b; }));
+$('open').onclick = () => go(state === 'tune' ? 'ctrl' : 'tune'); $('done').onclick = () => { go('ctrl'); $('open').focus({ preventScroll: true }); };
+$('reset').onclick = () => { const s = direct(0).style; if (!s) return; Object.assign(mine[s], { intensity: 50, background: 50, loud: 50, now: { ...mine[s].base } }); panel(); };
+
+// ---- recording: a second canvas gets the finished picture and never the controls ----
+const film = document.createElement('canvas'), fg = film.getContext('2d'); let recorder = null, counting = null, began = 0, clip = null, taken = null, drop = false, named = '';
+const KIND = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((t) => window.MediaRecorder?.isTypeSupported(t));
+function expose() { const s = Math.max(film.width / stage.width, film.height / stage.height), w = stage.width * s, h = stage.height * s; fg.drawImage(stage, (film.width - w) / 2, (film.height - h) / 2, w, h); }
+function countdown(then) { clearInterval(counting); let n = 3; const put = () => { const s = document.createElement('span'); s.textContent = n; $('count').replaceChildren(s); }; put(); go('count'); counting = setInterval(() => { if (--n > 0) { put(); return; } clearInterval(counting); counting = null; $('count').replaceChildren(); then(); }, 900); }
+/** Everyone is in place: count down, then either record or just dance. */
+function start() { if (!armed()) { countdown(() => { if (picked) { go('dance'); return; } if (guessing) { go('find'); return; } direct(0); go('found'); }); return; } const sound = within(1500, Promise.resolve().then(() => music.track()), 'NoSound').catch(() => null); countdown(async () => { const me = session, x = await sound; if (me === session) roll(x); }); }
+const halt = () => { if (recorder?.state === 'recording') recorder.stop(); };
+const time = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+function roll(sound) {
+  const k = Math.min(1, 1920 / Math.max(stage.width, stage.height)), even = (x) => Math.round(x / 2) * 2; const up = tall && !phone.matches; film.width = up ? 1080 : even(stage.width * k); film.height = up ? 1920 : even(stage.height * k); expose();
+  const stream = film.captureStream(60), parts = []; if (sound) stream.addTrack(sound.clone()); drop = false;
+  try { recorder = new MediaRecorder(stream, { mimeType: KIND, videoBitsPerSecond: phone.matches ? 8e6 : 12e6, audioBitsPerSecond: 192e3 }); } catch (e) { go('ctrl'); caption('Could not record'); console.error(e); rec = false; return; }
+  recorder.onerror = halt; recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach((t) => t.stop()); recorder = null; rec = false; if (drop) return; const blob = new Blob(parts, { type: KIND.split(';')[0] }); if (!blob.size) { go('ctrl'); return; }
+    if (clip) URL.revokeObjectURL(clip); taken = blob; clip = URL.createObjectURL(blob); const d = new Date(), z = (x) => String(x).padStart(2, '0'); named = `dance-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${KIND.includes('mp4') ? 'mp4' : 'webm'}`;
+    $('yourstitle').textContent = 'Your clip'; $('yourstext').textContent = ''; $('clip').src = clip; $('clip').play().catch(() => {}); go('replay');
+  };
+  recorder.start(1000); began = clock(); tagged = ''; tagAt = 0; $('clock').children[1].textContent = time(seconds); $('clock').lastElementChild.textContent = seconds ? '' : matchMedia('(pointer:coarse)').matches ? 'Tap to stop' : 'Move the mouse to stop'; go('rec');
+}
+/** Phones get the share sheet, which can save straight to Photos. Everything else gets a normal download. */
+async function download() {
+  if (matchMedia('(pointer:coarse)').matches) { const file = new File([taken], named, { type: taken.type }); if (navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); if (state === 'replay') { $('clip').pause(); $('yourstitle').textContent = 'All set'; $('yourstext').textContent = ''; go('saved'); } return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = clip; a.download = named; a.click(); $('clip').pause(); $('yourstitle').textContent = 'Saved'; $('yourstext').textContent = "It's in your downloads."; go('saved'); }
+function closeClip() { $('clip').pause(); $('clip').removeAttribute('src'); if (clip) URL.revokeObjectURL(clip); clip = taken = null; }
+// Leaving the tab freezes the picture, so a recording ends there (and is kept) and a countdown starts over.
+document.addEventListener('visibilitychange', () => { if (document.hidden) { halt(); if (counting) { clearInterval(counting); counting = null; $('count').replaceChildren(); go('step'); } } else { stall = 0; if (live) { video.play().catch(() => {}); music.audio?.resume(); } } });
+addEventListener('pagehide', () => { if (live || opening) leave(); });
+addEventListener('beforeunload', (e) => { if (recorder) e.preventDefault(); });
+
+// ---- the sound check ----
+let deaf = false, sound = 0, gap = 9, hears = false, heardAt = 0, told = '';
+/** Music has to last a moment, so a cough or a door doesn't pass. */
+function listen(dt, A, t) {
+  gap = music.source !== 'off' && (music.hearing?.loud ?? 0) > 0.004 ? 0 : gap + dt; const on = gap < 0.5; sound = clamp(sound + (on ? dt : -dt * 0.35), 0, 2.2); hears = hears ? sound > 0.1 : sound > 1.2; if (state !== 'music') return;
+  [...$('meter').children].forEach((b, i) => { b.style.transform = `scaleY(${on ? Math.max(0.05, Math.min(1, Math.max(A.bars[i * 2], A.bars[i * 2 + 1]))) : 0.05})`; });
+  const off = deaf && music.source === 'off', now = off ? 'off' : hears || heardAt ? 'heard' : 'waiting';
+  if (now !== told) {
+    told = now; $('meter').hidden = off; $('hint').textContent = off ? "You can still dance. The visuals just won't move to your music." : now === 'heard' ? '' : "Start a song on a speaker or this device. Headphones won't work.";
+    if (off) { $('say').textContent = 'Your microphone is off'; $('act').disabled = false; word('Keep going'); caption(''); } else if (now === 'heard') { heardAt = t; word('I hear it'); caption(''); } else { $('say').textContent = STEPS.music.say; $('act').disabled = true; word('Listening'); caption(STEPS.music.cap()); }
+  }
+  if (heardAt && t - heardAt > 1300) toRecord();
+}
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+// ---- moves the flow along by itself ----
+let held = 0, away = 0, tagged = '', tagAt = 0;
+function coach(dt, t) {
+  const fits = clock() - framed < 500, busy = t - moved < 1500 || choosing();   // someone still at the mouse isn't ready, even if their feet show
+  if (state === 'step') { held = fits && !busy ? held + dt : 0; $('fit').classList.toggle('good', held > 0.15); put($('say'), fits ? "You're all set" : 'Step back until your feet show'); if (held > 0.9) { held = 0; start(); } }
+  else if (state === 'find') { if (guessing && !ready && t - entered > 12000) noGuess('it took too long'); if (wanted !== WAITING) { tagged = wanted.style; go('found'); } }
+  else if (state === 'found') { if (t - entered > 2600) go('dance'); }
+  else if (state === 'dance') { away = fits ? 0 : away + dt; if (away > 3) { away = 0; go('step'); } }
+  if (state === 'dance' || state === 'rec') { if (!picked && wanted.style && wanted.style !== tagged) { tagged = wanted.style; $('tag').textContent = tagged; tagAt = t; } $('tag').classList.toggle('on', t - tagAt < 2600 && tagAt > 0); }
+  if ((state === 'ctrl' || state === 'tune') && !choosing() && t - moved > (state === 'ctrl' ? 3500 : 8000) && !document.querySelector(':is(#now,#tools,#bar) :focus-visible')) go('dance');
+  document.body.classList.toggle('still', t - moved > 1500);
+}
+let last = null, moved = clock(), broken = false, before = null;
+for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, (x) => { moved = clock(); if (state === 'dance' && moved - entered > 500 && !(e === 'pointermove' && Math.abs(x.movementX) + Math.abs(x.movementY) < 2)) go('ctrl'); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('about').classList.contains('off') || $('top').classList.contains('open')) { credits(false); extras(false); return; } if (state === 'tune') go('ctrl'); else if (['music', 'record', 'step'].includes(state)) $('back').click(); credits(false); extras(false); } });
+function tick(t) { requestAnimationFrame(tick); const dt = last == null ? 1 / 60 : Math.min(0.05, (t - last) / 1000); last = t; if (!paused || live || state === 'music') frame(dt, t); try { tint(t); inks(t); } catch {} }
+function frame(dt, t = clock()) {
+  try {
+    if (state === 'replay') return; const v = live ? direct(dt) : find(ghostStyle());
+    // Pointing through the list needs quick answers. A style that was just recognized gets a slower reveal.
+    show.time = show.queue ? 0.3 : state === 'menu' ? 0.75 : 1.3; show.set(v, values(v)); if (show.queue && show.queue.visual !== v) show.queue = v === show.visual ? null : { visual: v, values: values(v) };
+    if (v !== before) { before = v; if (state === 'menu') refresh(); else panel(); }
+    const A = live || state === 'music' && music.source !== 'off' ? music.update(dt, (mine[v.style]?.loud ?? 50) / 50) : pulse(dt); if (live || state === 'music') listen(dt, A, t);
+    if (live) {
+      if (target) { shown = shown ? shown.map((q, j) => q.map((n, k) => n + (target[j][k] - n) * (1 - Math.exp(-dt / 0.035)))) : target.map((q) => [...q]); body.update(shown, dt); }
+      if (fresh) { take.put(still, still.width, still.height, cutout, true); fresh = false; }
+    } else { const P = pose(dt); body.update(P, dt); blend(dt); emptyRoom(P); silhouette(P); }
+    if (body.P || (show.visual === WAITING && !show.next)) ctx.drawImage(show.frame(body, dt, A, take), 0, 0, stage.width, stage.height); else ctx.drawImage(take.scene, 0, 0, stage.width, stage.height);
+    if (recorder) { expose(); const gone = (clock() - began) / 1000, el = $('clock').children[1], x = time(seconds ? Math.max(0, Math.ceil(seconds - gone)) : Math.floor(gone)); if (el.textContent !== x) el.textContent = x; if (gone >= (seconds || LONGEST) && recorder.state === 'recording') recorder.stop(); }
+    if (live) { coach(dt, t); ease(dt); stall += dt; if (stall > 6) stopped('Your camera stopped'); } else if (state === 'step') put($('say'), 'Almost ready. Loading body tracking.');
+  } catch (e) { if (!broken) { broken = true; console.error(e); } }
+}
+try { if (!document.createElement('canvas').getContext('webgl')) throw new Error('no graphics'); naming(); await load(); fit(); begin(ghostStyle()); go('menu'); window.started = true; document.fonts.ready.then(fitWord); if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => { if (!live) paused = true; }, 4000); requestAnimationFrame(tick); }
+catch (e) { console.error(e); word('Reload'); caption(e.message === 'no graphics' ? 'Turn on graphics acceleration' : 'Something did not load'); $('act').disabled = false; $('act').onclick = () => location.reload(); }
+if (query.has('debug')) window.lab = { go, music, frame, mine, get show() { return show; }, get state() { return state; }, get picked() { return picked; }, get hover() { return hover; }, get live() { return live; }, get seconds() { return seconds; }, get rec() { return rec; }, get tucked() { return tucked; }, get answer() { return answer; }, set answer(a) { answer = a; }, get wanted() { return wanted.style; }, get quality() { return quality; }, get guessing() { return guessing; }, noGuess, set framed(v) { framed = v; } };
+</script>
+</body>
+</html>
